@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#090d16">
   <title>Loading game — Arcade</title>
 
-  <link rel="stylesheet" href="styles.css?v=20261215a">
+  <link rel="stylesheet" href="styles.css?v=20261215b">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
-  <script defer src="game.js?v=20261215a"></script>
+  <script defer src="game.js?v=20261215b"></script>
 </head>
 
 <body class="game-page">
@@ -26,7 +26,7 @@
     <div class="topbar-right">
       <span class="live-dot"></span>
       <span class="topbar-label">NOW PLAYING</span>
-    </div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">☀ LIGHT</button></div>
   </header>
 
   <main class="player-shell">
@@ -110,6 +110,17 @@
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
 
-  <div class="site-version" aria-label="Website version 17.0.0">ARCADE <span>v17.0.1</span></div>
+  <div class="site-version" aria-label="Website version 17.0.3">ARCADE <span>v17.0.3</span></div>
+
+<script id="arcade-theme-script">
+(() => {
+  const key = "arcade-theme";
+  const button = document.getElementById("theme-toggle");
+  const apply = (theme) => { document.documentElement.dataset.theme = theme; if (button) { button.textContent = theme === "dark" ? "☀ LIGHT" : "☾ DARK"; button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode"); } };
+  let saved = "dark"; try { saved = localStorage.getItem(key) || "dark"; } catch (_) {}
+  apply(saved);
+  button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
+})();
+</script>
 </body>
 </html>
