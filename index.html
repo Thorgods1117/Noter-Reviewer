@@ -56,6 +56,15 @@
         <div class="loading-card"><span class="loader"></span><p>Loading your games...</p></div>
       </div>
       <div id="empty-state" class="empty-state hidden"><div class="empty-icon">⌕</div><h3>No games found</h3><p>Try another search or choose a different genre.</p></div>
+
+      <section id="academic-section" class="academic-section hidden" aria-labelledby="academic-title">
+        <div class="section-heading academic-heading">
+          <div><p class="eyebrow">LEARN &amp; EXPLORE</p><h2 id="academic-title">Academic <span class="count" id="academic-count">✦</span></h2></div>
+          <p class="academic-description">Educational games and learning resources.</p>
+        </div>
+        <div id="academic-grid" class="game-grid games-locked" aria-live="polite"></div>
+        <div id="academic-empty" class="empty-state hidden"><p>No academic games match your search.</p></div>
+      </section>
       <div id="error-state" class="error-state hidden"></div>
     </section>
   </main>
@@ -65,7 +74,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 17.0.3">ARCADE <span>v17.0.3</span></div>
+  <div class="site-version" aria-label="Website version 17.0.3">ARCADE <span>v17.1.0</span></div>
 
 <script id="arcade-theme-script">
 (() => {
