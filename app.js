@@ -284,5 +284,57 @@
     });
   }
 
+
+
+  function launchAlfredTour() {
+    if (!exploreButton || document.getElementById("alfred-home-tour")) return;
+
+    const robot = document.createElement("div");
+    robot.id = "alfred-home-tour";
+    robot.className = "alfred-home-tour";
+    robot.innerHTML = `
+      <div class="robot-bubble robot-home-bubble">
+        <div class="robot-heading">ALFRED HERE!</div>
+        <p class="robot-message">Ready to play? I'll take you to the games!</p>
+      </div>
+      <div class="robot-character" aria-label="Alfred the game guide">
+        <span class="robot-antenna"></span>
+        <span class="robot-face" aria-hidden="true">
+          <span class="robot-eyes"><i></i><i></i></span>
+          <span class="robot-mouth"></span>
+        </span>
+        <span class="robot-name-tag">ALFRED</span>
+      </div>`;
+    document.body.append(robot);
+
+    // Start just off the right edge, then fly toward the Explore button.
+    window.setTimeout(() => {
+      const rect = exploreButton.getBoundingClientRect();
+      const startLeft = window.innerWidth - 24 - 82;
+      const startTop = window.innerHeight - 24 - 82;
+      const targetX = rect.left + rect.width / 2 - 41;
+      const targetY = rect.top + rect.height / 2 - 41;
+      const dx = targetX - startLeft;
+      const dy = targetY - startTop;
+      robot.style.setProperty("--alfred-fly-x", `${dx}px`);
+      robot.style.setProperty("--alfred-fly-y", `${dy}px`);
+      robot.classList.add("alfred-home-flying");
+
+      window.setTimeout(() => {
+        robot.classList.add("alfred-home-clicking");
+        exploreButton.classList.add("alfred-button-press");
+        // Trigger the same Explore handler a real click would use.
+        exploreButton.click();
+
+        window.setTimeout(() => {
+          robot.classList.remove("alfred-home-flying");
+          robot.classList.add("alfred-home-flying-out");
+          window.setTimeout(() => robot.remove(), 900);
+        }, 450);
+      }, 1450);
+    }, 900);
+  }
+
   init();
+  launchAlfredTour();
 })();
