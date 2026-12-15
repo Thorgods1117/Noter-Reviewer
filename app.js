@@ -39,7 +39,8 @@
 
   function isAcademic(row) {
     const value = field(row, ["academic", "Academic", "ACADEMIC"]);
-    return value === true || value === 1 || ["yes", "true", "1"].includes(String(value).trim().toLowerCase());
+    return value === true || value === 1 ||
+      ["yes", "true", "1"].includes(String(value).trim().toLowerCase());
   }
 
   function isVisible(row) {
@@ -197,7 +198,8 @@
         card.style.setProperty("--card-index", index);
         academicGrid.append(card);
       });
-      academicSection?.classList.toggle("hidden", games.filter(isAcademic).length === 0);
+      const hasAcademicGames = games.some(isAcademic);
+      academicSection?.classList.toggle("hidden", !hasAcademicGames);
       academicEmpty?.classList.toggle("hidden", academicGames.length !== 0);
     }
 
@@ -232,8 +234,10 @@
 
       if (error) throw error;
 
-      // Filter BEFORE making cards or calculating genres.
-      games = (data || []).filter(isVisible);
+      // Academic rows belong in the Academic section when academic = Yes.
+      // They should not disappear just because "On Home Page?" is blank/No.
+      // Regular games still require the existing home-page visibility flag.
+      games = (data || []).filter((row) => isVisible(row) || isAcademic(row));
 
       // Rebuild the genre options using only visible games.
       genreFilter.innerHTML = '<option value="all">All genres</option>';
