@@ -55,6 +55,7 @@
 
     const tipBubble = document.createElement("div");
     tipBubble.className = "robot-bubble robot-tip-bubble";
+    tipBubble.setAttribute("aria-live", "polite");
 
     const tipHeading = document.createElement("div");
     tipHeading.className = "robot-heading";
@@ -100,7 +101,7 @@
     window.setTimeout(() => {
       robot.classList.add("robot-fade-out");
       window.setTimeout(() => robot.remove(), 500);
-    }, 8000);
+    }, 12000);
   }
 
   function extractGamePayload(value) {
