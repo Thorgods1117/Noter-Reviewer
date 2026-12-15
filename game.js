@@ -1,363 +1,126 @@
-(() => {
-  "use strict";
-
-  const $ = (id) => document.getElementById(id);
-
-  const titleEl = $("game-title");
-  const genreEl = $("game-genre");
-  const frame = $("game-frame");
-  const loading = $("player-loading");
-  const gameMessage = $("game-message");
-  const wrap = $("player-wrap");
-  const openTabButton = $("open-game-tab-button");
-
-  let currentGame = null;
-
-  function field(row, names) {
-    for (const name of names) {
-      if (row[name] !== undefined && row[name] !== null && row[name] !== "") {
-        return row[name];
-      }
-    }
-    return "";
-  }
-
-  function showError(message) {
-    gameMessage.textContent = message;
-    gameMessage.classList.remove("hidden");
-    loading.classList.add("hidden");
-    console.error(message);
-  }
-
-  function getRandomPopupMessage(row) {
-    const messages = [];
-
-    for (let i = 1; i <= 4; i++) {
-      const value = row[`Popup Message ${i}`];
-      if (value === null || value === undefined) continue;
-
-      const text = String(value).trim();
-      if (text && text.toLowerCase() !== "null") messages.push(text);
-    }
-
-    return messages.length
-      ? messages[Math.floor(Math.random() * messages.length)]
-      : null;
-  }
-
-  function showRobot(message) {
-    const oldRobot = $("pregame-robot");
-    if (oldRobot) oldRobot.remove();
-
-    const robot = document.createElement("div");
-    robot.id = "pregame-robot";
-    robot.className = "pregame-robot";
-
-    const tipBubble = document.createElement("div");
-    tipBubble.className = "robot-bubble robot-tip-bubble";
-    tipBubble.setAttribute("aria-live", "polite");
-
-    const tipHeading = document.createElement("div");
-    tipHeading.className = "robot-heading";
-    tipHeading.textContent = "QUICK TIP";
-
-    const tipText = document.createElement("p");
-    tipText.className = "robot-message";
-    tipText.textContent = "If your game doesn't load, click OPEN GAME IN NEW TAB!";
-    tipBubble.append(tipHeading, tipText);
-    robot.append(tipBubble);
-
-    if (message) {
-      const messageBubble = document.createElement("div");
-      messageBubble.className = "robot-bubble robot-random-bubble";
-
-      const heading = document.createElement("div");
-      heading.className = "robot-heading";
-      heading.textContent = "GAME GUIDE";
-
-      const text = document.createElement("p");
-      text.className = "robot-message";
-      text.textContent = message;
-
-      messageBubble.append(heading, text);
-      robot.append(messageBubble);
-    }
-
-    const character = document.createElement("div");
-    character.className = "robot-character is-talking";
-    character.setAttribute("aria-label", "Alfred the game guide");
-    character.innerHTML = `
-      <span class="robot-antenna"></span>
-      <span class="robot-face" aria-hidden="true">
-        <span class="robot-eyes"><i></i><i></i></span>
-        <span class="robot-mouth"></span>
-      </span>
-      <span class="robot-name-tag">ALFRED</span>
-    `;
-
-    robot.append(character);
-    document.body.append(robot);
-    requestAnimationFrame(() => requestAnimationFrame(() => robot.classList.add("robot-fly-in")));
-
-    // Let Alfred fly in, stay while both messages can be read, then fly away.
-    window.setTimeout(() => {
-      robot.classList.remove("robot-fly-in");
-      robot.classList.add("robot-fly-out");
-      window.setTimeout(() => robot.remove(), 950);
-    }, 10500);
-  }
-
-  function extractGamePayload(value) {
-    if (value && typeof value === "object") return value;
-    if (typeof value !== "string") return {};
-
-    const text = value.trim();
-    if (!text) return {};
-
-    if (/^https?:\/\/\S+$/i.test(text)) return { url: text };
-
-    if (text.startsWith("{") || text.startsWith('"')) {
-      try {
-        const parsed = JSON.parse(text);
-        if (typeof parsed === "string") return extractGamePayload(parsed);
-        if (parsed && typeof parsed === "object") return parsed;
-      } catch (_) {}
-    }
-
-    return { html: value };
-  }
-
-  function prepareHtml(source) {
-    const marker = "/* ARCADE-JS-GAME */";
-
-    if (source.trimStart().startsWith(marker)) {
-      const js = source.slice(source.indexOf(marker) + marker.length);
-      const encodedCode = JSON.stringify(js).replace(/<\/script/gi, "<\\/script");
-
-      return `<!doctype html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>Loading game — Arcade</title>
+
+  <link rel="stylesheet" href="styles.css?v=20261215b">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="config.js"></script>
+  <script defer src="game.js?v=20261215b"></script>
 </head>
-<body>
-  <div id="game-root"></div>
-  <script>
-    const gameScript = document.createElement("script");
-    gameScript.textContent = ${encodedCode};
-    document.body.appendChild(gameScript);
-  <\/script>
-</body>
-</html>`;
-    }
 
-    if (/<html[\s>]/i.test(source)) return source;
+<body class="game-page">
 
-    return "<!doctype html><html><head><meta charset=\"utf-8\"></head><body>" +
-      source + "</body></html>";
-  }
+  <header class="topbar">
+    <a class="brand" href="./">
+      <span class="brand-mark">✦</span>
+      ARCADE<span class="brand-dot">.</span>
+    </a>
 
-  // Opens the game in a new about:blank tab.
-    function openGameInNewTab() {
-    if (!currentGame) return;
+    <a class="back-link" href="./">← BACK TO GAMES</a>
 
-    // Open a blank tab directly from the button click.
-    const newTab = window.open("about:blank", "_blank");
+    <div class="topbar-right">
+      <span class="live-dot"></span>
+      <span class="topbar-label">NOW PLAYING</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">☀ LIGHT</button></div>
+  </header>
 
-    if (!newTab) {
-      alert("Pop-up blocked. Please allow pop-ups for this website.");
-      return;
-    }
+  <main class="player-shell">
 
-    // HTML games
-    if (currentGame.html && currentGame.html.trim()) {
-      newTab.document.open();
-      newTab.document.write(prepareHtml(currentGame.html));
-      newTab.document.close();
-      return;
-    }
+    <div class="player-heading">
+      <div>
+        <p class="eyebrow">GAME PREVIEW</p>
+        <h1 id="game-title">Loading game...</h1>
+        <p id="game-genre" class="game-genre"></p>
+      </div>
 
-    // Link-based games
-    if (currentGame.url && currentGame.url.trim()) {
-      const gameUrl = new URL(currentGame.url);
+      <div class="player-actions">
+        <button
+          id="open-game-tab-button"
+          class="secondary-button"
+          type="button"
+          disabled>
+          ↗ OPEN GAME IN NEW TAB
+        </button>
 
-      if (!["http:", "https:"].includes(gameUrl.protocol)) {
-        newTab.close();
-        alert("This game link is not supported.");
-        return;
-      }
+        <button
+          id="fullscreen-button"
+          class="secondary-button"
+          type="button">
+          ⛶ FULLSCREEN
+        </button>
+      </div>
+    </div>
 
-      newTab.document.open();
-      newTab.document.write(`
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <title>${currentGame.name || "Arcade Game"}</title>
-          <meta name="viewport" content="width=device-width, initial-scale=1">
-          <style>
-            html, body {
-              margin: 0;
-              padding: 0;
-              width: 100%;
-              height: 100%;
-              overflow: hidden;
-            }
+    <section class="preview-window">
 
-            iframe {
-              display: block;
-              width: 100%;
-              height: 100%;
-              border: none;
-            }
-          </style>
-        </head>
-        <body>
-          <iframe
-            src="${gameUrl.href}"
-            allow="fullscreen; autoplay; gamepad"
-            allowfullscreen>
-          </iframe>
-        </body>
-        </html>
-      `);
-      newTab.document.close();
-    }
-  }
-  function loadGame(row) {
-    const rawCode = field(row, [
-      "Game Code HTML",
-      "Game Code",
-      "Game Code JSON",
-      "Game URL",
-      "URL",
-      "game_code_html",
-      "game_code",
-      "gameCode",
-      "code",
-      "html",
-      "url"
-    ]);
+      <div class="preview-toolbar">
+        <div class="preview-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
 
-    const payload = extractGamePayload(rawCode);
+        <div class="preview-address">
+          <span class="preview-status-dot"></span>
+          GAME PREVIEW
+        </div>
 
-    const html = payload.html || payload.htmlCode || payload.gameHtml || payload.content || "";
-    const url = payload.url || payload.src || payload.gameUrl || payload.iframeUrl || "";
+        <div class="preview-label">LIVE</div>
+      </div>
 
-    currentGame = {
-      html: typeof html === "string" ? html : "",
-      url: typeof url === "string" ? url : "",
-      name: titleEl.textContent
-    };
+      <div class="player-frame-wrap" id="player-wrap">
 
-    if (openTabButton) {
-      openTabButton.disabled = !(currentGame.html.trim() || currentGame.url.trim());
-    }
+        <div class="player-loading" id="player-loading">
+          <span class="loader"></span>
+          <p>Preparing your game...</p>
+        </div>
 
-    loading.classList.remove("hidden");
-    gameMessage.classList.add("hidden");
+        <iframe
+          id="game-frame"
+          title="Game preview"
+          class="game-frame"
+          allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write"
+          allowfullscreen>
+        </iframe>
 
-    frame.onload = () => loading.classList.add("hidden");
-    frame.onerror = () => showError("The game preview could not be loaded. Try opening it in a new tab.");
+      </div>
+    </section>
 
-    frame.setAttribute("allow", "fullscreen; autoplay; gamepad; clipboard-read; clipboard-write");
+    <div id="game-message" class="game-message hidden"></div>
 
-    if (currentGame.html.trim()) {
-      frame.removeAttribute("sandbox");
-      frame.srcdoc = prepareHtml(currentGame.html);
-      return;
-    }
+    <div class="player-bottom">
+      <span>Having trouble? Try refreshing the page.</span>
+      <a href="./">Browse more games →</a>
+    </div>
 
-    if (currentGame.url.trim()) {
-      let parsed;
+  </main>
 
-      try {
-        parsed = new URL(currentGame.url.trim());
-      } catch (_) {
-        showError("The game URL in Supabase is invalid.");
-        if (openTabButton) openTabButton.disabled = true;
-        return;
-      }
+  <footer class="footer">
+    <a class="brand footer-brand" href="./">
+      <span class="brand-mark">✦</span>
+      ARCADE<span class="brand-dot">.</span>
+    </a>
 
-      if (!["http:", "https:"].includes(parsed.protocol)) {
-        showError("Only HTTP and HTTPS game links are supported.");
-        if (openTabButton) openTabButton.disabled = true;
-        return;
-      }
+    <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
+    <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
+  </footer>
 
-      currentGame.url = parsed.href;
-      frame.removeAttribute("sandbox");
-      frame.src = parsed.href;
-      return;
-    }
+  <div class="site-version" aria-label="Website version 17.2.0">ARCADE <span>v17.2.0</span></div>
 
-    showError('No game HTML or URL was found. Check the "Game Code HTML" column in Supabase.');
-    if (openTabButton) openTabButton.disabled = true;
-  }
-
-  async function init() {
-    // Show Alfred immediately, even while Supabase is still loading.
-    // A successful game lookup will replace this with the game-specific message.
-    showRobot(null);
-    const cfg = window.SUPABASE_CONFIG || {};
-    const id = new URLSearchParams(location.search).get("id");
-
-    if (!id) {
-      showError("No game was selected. Return to the game library.");
-      return;
-    }
-
-    if (!window.supabase || !cfg.url || !cfg.anonKey) {
-      showError("Supabase is not configured. Check config.js.");
-      return;
-    }
-
-    try {
-      const client = window.supabase.createClient(cfg.url, cfg.anonKey);
-
-      const { data, error } = await client
-        .from(cfg.table || "Games")
-        .select("*")
-        .eq("id", id)
-        .maybeSingle();
-
-      if (error) throw error;
-
-      if (!data) {
-        showError("This game could not be found in Supabase.");
-        return;
-      }
-
-      const name = field(data, ["Name of Game", "name", "Name", "title", "game_name"]) || "Untitled game";
-      const genre = field(data, ["Genre", "genre", "category"]) || "Other";
-
-      titleEl.textContent = name;
-      genreEl.textContent = genre;
-      document.title = `${name} — Arcade`;
-
-      showRobot(getRandomPopupMessage(data));
-      loadGame(data);
-
-    } catch (error) {
-      console.error(error);
-      showError(`Could not load this game: ${error.message || "Unknown error"}`);
-    }
-  }
-
-  if (openTabButton) {
-    openTabButton.addEventListener("click", openGameInNewTab);
-  }
-
-  $("fullscreen-button").addEventListener("click", async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await wrap.requestFullscreen();
-      } else {
-        await document.exitFullscreen();
-      }
-    } catch (error) {
-      console.error("Fullscreen failed:", error);
-    }
-  });
-
-  init();
+<script id="arcade-theme-script">
+(() => {
+  const key = "arcade-theme";
+  const button = document.getElementById("theme-toggle");
+  const apply = (theme) => { document.documentElement.dataset.theme = theme; if (button) { button.textContent = theme === "dark" ? "☀ LIGHT" : "☾ DARK"; button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode"); } };
+  let saved = "dark"; try { saved = localStorage.getItem(key) || "dark"; } catch (_) {}
+  apply(saved);
+  button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
 })();
+</script>
+</body>
+</html>
