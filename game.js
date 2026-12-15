@@ -196,24 +196,26 @@ function loadGame(row) {
     frame.setAttribute("allow", "fullscreen; autoplay; gamepad");
     frame.setAttribute("allowfullscreen", "");
 
-    if (typeof html === "string" && html.trim()) {
-      frame.removeAttribute("sandbox");
-      frame.removeAttribute("sandbox");
-frame.src = "about:blank";
+if (typeof html === "string" && html.trim()) {
+  frame.removeAttribute("sandbox");
 
-frame.onload = () => {
-  try {
-    const doc = frame.contentDocument;
+  frame.onload = () => {
+    try {
+      const doc = frame.contentWindow.document;
 
-    doc.open();
-    doc.write(prepareHtml(html));
-    doc.close();
+      doc.open();
+      doc.write(prepareHtml(html));
+      doc.close();
 
-    loading.classList.add("hidden");
-  } catch (error) {
-    showError("Could not open the game: " + error.message);
-  }
-};
+      loading.classList.add("hidden");
+    } catch (error) {
+      showError("Game loading failed: " + error.message);
+    }
+  };
+
+  frame.src = "about:blank";
+  return;
+}
       return;
     }
 
