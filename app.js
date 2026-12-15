@@ -122,7 +122,10 @@
     grid.replaceChildren();
 
     filtered.forEach((row, index) => {
-      grid.append(makeCard(row, index));
+      const card = makeCard(row, index);
+      card.classList.add("game-card-enter");
+      card.style.setProperty("--card-index", index);
+      grid.append(card);
     });
 
     count.textContent = String(games.length).padStart(2, "0");
@@ -193,6 +196,19 @@
 
   search.addEventListener("input", render);
   genreFilter.addEventListener("change", render);
+
+  const exploreButton = document.querySelector(".hero-button");
+  const librarySection = $("library");
+
+  if (exploreButton && librarySection) {
+    exploreButton.addEventListener("click", (event) => {
+      event.preventDefault();
+      librarySection.scrollIntoView({ behavior: "smooth", block: "start" });
+      librarySection.classList.remove("library-arrive");
+      void librarySection.offsetWidth;
+      librarySection.classList.add("library-arrive");
+    });
+  }
 
   init();
 })();
