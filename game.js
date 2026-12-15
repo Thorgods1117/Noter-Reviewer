@@ -132,7 +132,24 @@
 </body>
 </html>`;
     }
+  function openGameInNewTab() {
+    if (!currentGame) return;
 
+    const newTab = window.open("about:blank", "_blank");
+
+    if (!newTab) {
+      alert("Pop-up blocked. Allow pop-ups for this website.");
+      return;
+    }
+
+    if (currentGame.html.trim()) {
+      newTab.document.open();
+      newTab.document.write(prepareHtml(currentGame.html));
+      newTab.document.close();
+    } else if (currentGame.url.trim()) {
+      newTab.location.href = currentGame.url;
+    }
+  }
     if (/<html[\s>]/i.test(source)) return source;
     return "<!doctype html><html><head><meta charset=\"utf-8\"></head><body>" +
       source + "</body></html>";
@@ -175,11 +192,7 @@
       newTab.document.body.appendChild(iframe);
     }
   }
-const openButton = document.getElementById("open-game-tab-button");
 
-if (openButton) {
-  openButton.addEventListener("click", openGameInNewTab);
-}
 
   function loadGame(row) {
     const rawCode = field(row, [
@@ -311,3 +324,6 @@ if (openButton) {
 
   init();
 })();
+  if (openTabButton) {
+    openTabButton.addEventListener("click", openGameInNewTab);
+  }
