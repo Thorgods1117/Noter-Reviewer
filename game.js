@@ -52,7 +52,6 @@
   function showRobot(message) {
     const oldRobot = $("pregame-robot");
     if (oldRobot) oldRobot.remove();
-
     if (!message) return;
 
     const robot = document.createElement("div");
@@ -73,9 +72,8 @@
     bubble.append(heading, text);
 
     const character = document.createElement("div");
-    character.className = "robot-character";
-
-    character.classList.add("is-talking");
+    character.className = "robot-character is-talking";
+    character.setAttribute("aria-label", "Alfred the game guide");
     character.innerHTML = `
       <span class="robot-antenna"></span>
       <span class="robot-face" aria-hidden="true">
@@ -121,16 +119,15 @@
   }
 
 
-function prepareHtml(source) {
-  const marker = "/* ARCADE-JS-GAME */";
+  function prepareHtml(source) {
+    const marker = "/* ARCADE-JS-GAME */";
 
-  if (source.trimStart().startsWith(marker)) {
-    const js = source.slice(source.indexOf(marker) + marker.length);
+    if (source.trimStart().startsWith(marker)) {
+      const js = source.slice(source.indexOf(marker) + marker.length);
+      const encodedCode = JSON.stringify(js)
+        .replace(/<\/script/gi, "<\\/script");
 
-    const encodedCode = JSON.stringify(js)
-      .replace(/<\/script/gi, "<\\/script");
-
-    return `<!DOCTYPE html>
+      return `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="UTF-8">
@@ -145,17 +142,17 @@ function prepareHtml(source) {
   <\/script>
 </body>
 </html>`;
+    }
+
+    if (/<html[\s>]/i.test(source)) {
+      return source;
+    }
+
+    return "<!DOCTYPE html><html><head></head><body>" +
+      source + "</body></html>";
   }
 
-  if (/<html[\s>]/i.test(source)) {
-    return source;
-  }
-
-return "<!DOCTYPE html><html><head></head><body>" +
-  source + "</body></html>";
-}
-
-function loadGame(row) {
+  function loadGame(row) {
     const rawCode = field(row, [
       "Game Code HTML",
       "Game Code",
