@@ -287,7 +287,7 @@
 
 
   function launchAlfredTour() {
-    if (!exploreButton || document.getElementById("alfred-home-tour")) return;
+    if (!exploreButton || !librarySection || document.getElementById("alfred-home-tour")) return;
 
     const robot = document.createElement("div");
     robot.id = "alfred-home-tour";
@@ -307,32 +307,28 @@
       </div>`;
     document.body.append(robot);
 
-    // Start just off the right edge, then fly toward the Explore button.
+    // Animate from the lower-right corner toward Explore, then press it.
     window.setTimeout(() => {
       const rect = exploreButton.getBoundingClientRect();
       const startLeft = window.innerWidth - 24 - 82;
       const startTop = window.innerHeight - 24 - 82;
       const targetX = rect.left + rect.width / 2 - 41;
       const targetY = rect.top + rect.height / 2 - 41;
-      const dx = targetX - startLeft;
-      const dy = targetY - startTop;
-      robot.style.setProperty("--alfred-fly-x", `${dx}px`);
-      robot.style.setProperty("--alfred-fly-y", `${dy}px`);
-      robot.classList.add("alfred-home-flying");
+      robot.style.setProperty("--alfred-fly-x", `${targetX - startLeft}px`);
+      robot.style.setProperty("--alfred-fly-y", `${targetY - startTop}px`);
+      requestAnimationFrame(() => requestAnimationFrame(() => robot.classList.add("alfred-home-flying")));
 
       window.setTimeout(() => {
         robot.classList.add("alfred-home-clicking");
         exploreButton.classList.add("alfred-button-press");
-        // Trigger the same Explore handler a real click would use.
         exploreButton.click();
-
         window.setTimeout(() => {
           robot.classList.remove("alfred-home-flying");
           robot.classList.add("alfred-home-flying-out");
-          window.setTimeout(() => robot.remove(), 900);
-        }, 450);
-      }, 1450);
-    }, 900);
+          window.setTimeout(() => robot.remove(), 1000);
+        }, 900);
+      }, 1800);
+    }, 450);
   }
 
   init();
