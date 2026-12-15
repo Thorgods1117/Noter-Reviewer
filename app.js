@@ -38,9 +38,24 @@
   }
 
   function isAcademic(row) {
-    const value = field(row, ["academic", "Academic", "ACADEMIC"]);
+    // Match the Supabase column even if its capitalization, spacing, or
+    // underscore formatting differs (for example "Academic", "academic ",
+    // or "academic_status"). Prefer the exact academic column when present.
+    const keys = Object.keys(row || {});
+    const academicKey = keys.find((key) =>
+      String(key).replace(/[\\s_]/g, "").toLowerCase() === "academic"
+    ) || keys.find((key) =>
+      String(key).replace(/[\\s_]/g, "").toLowerCase().startsWith("academic")
+    );
+
+    const value = academicKey ? row[academicKey] : field(row, ["academic", "Academic", "ACADEMIC"]);
+    const normalized = String(value ?? "")
+      .replace(/[\\u200B-\\u200D\\uFEFF]/g, "")
+      .trim()
+      .toLowerCase();
+
     return value === true || value === 1 ||
-      ["yes", "true", "1"].includes(String(value).trim().toLowerCase());
+      ["yes", "true", "1"].includes(normalized);
   }
 
   function isVisible(row) {
