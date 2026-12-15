@@ -75,9 +75,13 @@
     const character = document.createElement("div");
     character.className = "robot-character";
 
+    character.classList.add("is-talking");
     character.innerHTML = `
       <span class="robot-antenna"></span>
-      <span class="robot-face">🤖</span>
+      <span class="robot-face" aria-hidden="true">
+        <span class="robot-eyes"><i></i><i></i></span>
+        <span class="robot-mouth"></span>
+      </span>
       <span class="robot-name-tag">ALFRED</span>
     `;
 
@@ -216,8 +220,6 @@ if (typeof html === "string" && html.trim()) {
   frame.src = "about:blank";
   return;
 }
-      return;
-    }
 
     if (typeof url === "string" && url.trim()) {
       let parsed;
