@@ -152,9 +152,25 @@
       newTab.document.open();
       newTab.document.write(prepareHtml(currentGame.html));
       newTab.document.close();
-    } else if (currentGame.url.trim()) {
-      newTab.location.href = currentGame.url;
-    }
+} else if (currentGame.url.trim()) {
+  const iframe = newTab.document.createElement("iframe");
+
+  newTab.document.title = currentGame.name || "Arcade Game";
+
+  newTab.document.documentElement.style.cssText =
+    "width:100%;height:100%;margin:0;overflow:hidden;";
+
+  newTab.document.body.style.cssText =
+    "width:100%;height:100%;margin:0;overflow:hidden;";
+
+  iframe.src = currentGame.url;
+  iframe.allow = "fullscreen; autoplay; gamepad";
+  iframe.allowFullscreen = true;
+  iframe.style.cssText =
+    "width:100%;height:100%;border:0;";
+
+  newTab.document.body.appendChild(iframe);
+}
   }
 
   function loadGame(row) {
