@@ -1,3 +1,4 @@
+[README.md](https://github.com/user-attachments/files/36353800/README.md)
 # Arcade — Supabase + GitHub Pages
 
 A static HTML/CSS/JavaScript game library. It reads game rows from your existing Supabase `Games` table and creates a separate URL for each game.
