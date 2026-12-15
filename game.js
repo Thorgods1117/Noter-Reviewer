@@ -295,6 +295,9 @@
   }
 
   async function init() {
+    // Show Alfred immediately, even while Supabase is still loading.
+    // A successful game lookup will replace this with the game-specific message.
+    showRobot(null);
     const cfg = window.SUPABASE_CONFIG || {};
     const id = new URLSearchParams(location.search).get("id");
 
