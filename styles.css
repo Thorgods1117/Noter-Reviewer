@@ -301,6 +301,8 @@ a{color:inherit;text-decoration:none}
   }
 
 
+}
+
 /* Robot message animation */
 .pregame-robot {
   position: fixed;
@@ -539,64 +541,100 @@ a{color:inherit;text-decoration:none}
 }
 
 
-
-/* GAME CARD IMAGE / GIF PREVIEWS */
+/* Game preview image/GIF */
 .game-art {
+  position: relative;
   isolation: isolate;
 }
-
+.game-art-icon {
+  position: relative;
+  z-index: 1;
+  transition: opacity .2s ease;
+}
 .game-preview-image {
   position: absolute;
   inset: 0;
   z-index: 2;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   opacity: 0;
-  transition: opacity .22s ease;
+  transition: opacity .2s ease;
   pointer-events: none;
 }
-
 .game-card:hover .game-preview-image,
 .game-card:focus-visible .game-preview-image {
   opacity: 1;
 }
-
 .game-card:hover .game-art-icon,
 .game-card:focus-visible .game-art-icon {
   opacity: 0;
-  transition: opacity .22s ease;
 }
-
-.game-card:hover .play-overlay,
-.game-card:focus-visible .play-overlay {
+.game-card .play-overlay {
   z-index: 3;
 }
 
-@media (hover: none) {
-  .game-preview-image {
-    opacity: 1;
-  }
-
-  .game-art-icon {
-    opacity: 0;
-  }
-
-  .play-overlay {
-    z-index: 3;
-    opacity: 1;
-  }
+/* Alfred robot and talking animation */
+.pregame-robot {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 99999;
+  width: min(350px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+  opacity: 1;
 }
-
-/* ALFRED: NAME TAG AND TALKING ANIMATION */
+.robot-bubble {
+  width: 100%;
+  padding: 18px;
+  color: #f3f6fb;
+  background: #151f30;
+  border: 2px solid #9b7cff;
+  border-radius: 14px;
+  box-shadow: 0 8px 35px #0009;
+  pointer-events: auto;
+}
+.robot-heading {
+  color: #54d9e8;
+  font: 11px "DM Mono", monospace;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+.robot-message {
+  margin: 0;
+  color: #f3f6fb;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .robot-character {
-  overflow: visible;
+  position: relative;
+  display: grid !important;
+  place-items: center;
+  flex: 0 0 82px;
+  width: 82px !important;
+  height: 82px !important;
+  min-width: 82px;
+  min-height: 82px;
+  border: 3px solid #d0c3ff;
+  border-radius: 23px;
+  background: linear-gradient(145deg, #b19aff, #6954c4);
+  box-shadow: 0 8px 30px #0008;
+  overflow: visible !important;
+  pointer-events: auto;
+  animation: alfred-float 2.8s ease-in-out infinite;
 }
-
 .robot-face {
   width: 52px;
   height: 43px;
-  display: flex;
+  display: flex !important;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -607,14 +645,11 @@ a{color:inherit;text-decoration:none}
   background: linear-gradient(145deg, #263b55, #101b2c);
   box-shadow: inset 0 0 8px #54d9e833;
 }
-
 .robot-eyes {
-  width: 100%;
   display: flex;
   justify-content: center;
   gap: 13px;
 }
-
 .robot-eyes i {
   display: block;
   width: 6px;
@@ -624,27 +659,19 @@ a{color:inherit;text-decoration:none}
   box-shadow: 0 0 7px #54d9e8;
   animation: alfred-blink 4s infinite;
 }
-
-.robot-eyes i:nth-child(2) {
-  animation-delay: .08s;
-}
-
 .robot-mouth {
-  width: 17px;
+  display: block;
+  width: 15px;
   height: 3px;
   border-radius: 5px;
   background: #ffb86b;
-  transform-origin: center;
 }
-
-.robot-character.is-talking {
-  animation: alfred-talk-bob .34s ease-in-out infinite alternate;
-}
-
 .robot-character.is-talking .robot-mouth {
-  animation: alfred-mouth-talk .22s ease-in-out infinite alternate;
+  animation: alfred-mouth-talk .2s ease-in-out infinite alternate;
 }
-
+.robot-character.is-talking {
+  animation: alfred-talk-bob .35s ease-in-out infinite alternate;
+}
 .robot-name-tag {
   position: absolute;
   left: 50%;
@@ -661,22 +688,52 @@ a{color:inherit;text-decoration:none}
   white-space: nowrap;
   box-shadow: 0 3px 12px #0007;
 }
-
+.robot-antenna {
+  position: absolute;
+  top: -14px;
+  width: 4px;
+  height: 14px;
+  background: #54d9e8;
+}
+.robot-antenna::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #54d9e8;
+  box-shadow: 0 0 10px #54d9e8;
+}
+.robot-fade-out {
+  opacity: 0;
+  transform: translateY(15px);
+  transition: opacity .5s ease, transform .5s ease;
+}
 @keyframes alfred-mouth-talk {
   from { height: 2px; width: 13px; }
   to { height: 10px; width: 17px; }
 }
-
 @keyframes alfred-talk-bob {
   from { transform: translateY(0) rotate(-2deg); }
   to { transform: translateY(-4px) rotate(2deg); }
 }
-
+@keyframes alfred-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
 @keyframes alfred-blink {
   0%, 45%, 49%, 100% { transform: scaleY(1); }
   47% { transform: scaleY(.12); }
 }
-
+@media (max-width: 600px) {
+  .pregame-robot {
+    right: 12px;
+    bottom: 16px;
+    width: min(330px, calc(100vw - 24px));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .robot-character,
   .robot-character.is-talking,
