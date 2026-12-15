@@ -65,6 +65,27 @@
     icon.className = "game-art-icon";
     icon.textContent = getName(row).trim().charAt(0).toUpperCase() || "▶";
 
+    const previewUrl = String(field(row, [
+      "Game Preview",
+      "Game Preview URL",
+      "Preview Image",
+      "Preview URL",
+      "game_preview",
+      "preview_url"
+    ]) || "").trim();
+
+    // The preview image is revealed on hover/focus (and shown on touch devices).
+    if (previewUrl) {
+      const preview = document.createElement("img");
+      preview.className = "game-preview-image";
+      preview.src = previewUrl;
+      preview.alt = `${getName(row)} preview`;
+      preview.loading = "lazy";
+      preview.decoding = "async";
+      preview.onerror = () => preview.remove();
+      art.append(preview);
+    }
+
     const play = document.createElement("span");
     play.className = "play-overlay";
     play.textContent = "PLAY NOW ↗";
