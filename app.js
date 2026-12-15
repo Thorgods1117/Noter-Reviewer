@@ -4,6 +4,9 @@
 
   const $ = (id) => document.getElementById(id);
   const grid = $("game-grid");
+  const academicGrid = $("academic-grid");
+  const academicSection = $("academic-section");
+  const academicEmpty = $("academic-empty");
   const search = $("game-search");
   const genreFilter = $("genre-filter");
   const status = $("library-status");
@@ -32,6 +35,11 @@
 
   function getGenre(row) {
     return String(field(row, ["Genre", "genre", "category"]) || "Other");
+  }
+
+  function isAcademic(row) {
+    const value = field(row, ["academic", "Academic", "ACADEMIC"]);
+    return value === true || value === 1 || ["yes", "true", "1"].includes(String(value).trim().toLowerCase());
   }
 
   function isVisible(row) {
@@ -167,15 +175,31 @@
       return matchesName && matchesGenre;
     });
 
+    const regularGames = filtered.filter((row) => !isAcademic(row));
+    const academicGames = filtered.filter(isAcademic);
+
     grid.replaceChildren();
     grid.classList.toggle("games-locked", !hasExplored);
 
-    filtered.forEach((row, index) => {
+    regularGames.forEach((row, index) => {
       const card = makeCard(row, index);
       card.classList.add("game-card-enter");
       card.style.setProperty("--card-index", index);
       grid.append(card);
     });
+
+    if (academicGrid) {
+      academicGrid.replaceChildren();
+      academicGrid.classList.toggle("games-locked", !hasExplored);
+      academicGames.forEach((row, index) => {
+        const card = makeCard(row, index);
+        card.classList.add("game-card-enter");
+        card.style.setProperty("--card-index", index);
+        academicGrid.append(card);
+      });
+      academicSection?.classList.toggle("hidden", games.filter(isAcademic).length === 0);
+      academicEmpty?.classList.toggle("hidden", academicGames.length !== 0);
+    }
 
     count.textContent = String(games.length).padStart(2, "0");
     empty.classList.toggle("hidden", filtered.length !== 0);
@@ -240,6 +264,7 @@
         `Could not load games: ${err.message || "Unknown error"}`;
       errorBox.classList.remove("hidden");
       grid.replaceChildren();
+      if (academicGrid) academicGrid.replaceChildren();
     }
   }
 
@@ -272,7 +297,7 @@
       hasExplored = true;
       document.body.classList.remove("alfred-scroll-locked");
       grid.classList.remove("games-locked");
-      grid.querySelectorAll(".game-card").forEach((card, index) => {
+      [...grid.querySelectorAll(".game-card"), ...(academicGrid?.querySelectorAll(".game-card") || [])].forEach((card, index) => {
         card.classList.remove("game-card-enter");
         card.style.setProperty("--card-index", index);
         void card.offsetWidth;
