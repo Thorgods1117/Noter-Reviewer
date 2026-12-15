@@ -599,3 +599,17 @@ a{color:inherit;text-decoration:none}
 @media (max-width: 650px) {
   .site-version { left: 8px; bottom: 8px; padding: 5px 7px; font-size: 7px; }
 }
+
+
+/* v17.0.1: make Alfred's entrance reliably visible above page content. */
+.alfred-home-tour {
+  visibility: visible;
+  will-change: transform, opacity;
+}
+.alfred-home-flying {
+  visibility: visible;
+}
+.pregame-robot {
+  visibility: visible;
+  will-change: transform, opacity;
+}
