@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -10,6 +9,9 @@
   const loading = $("player-loading");
   const gameMessage = $("game-message");
   const wrap = $("player-wrap");
+  const openTabButton = $("open-game-tab-button");
+
+  let currentGame = null;
 
   function field(row, names) {
     for (const name of names) {
@@ -27,20 +29,15 @@
     console.error(message);
   }
 
-  // Alfred's random message
   function getRandomPopupMessage(row) {
     const messages = [];
 
     for (let i = 1; i <= 4; i++) {
       const value = row[`Popup Message ${i}`];
-
       if (value === null || value === undefined) continue;
 
       const text = String(value).trim();
-
-      if (text && text.toLowerCase() !== "null") {
-        messages.push(text);
-      }
+      if (text && text.toLowerCase() !== "null") messages.push(text);
     }
 
     return messages.length
@@ -48,7 +45,6 @@
       : null;
   }
 
-  // Display Alfred
   function showRobot(message) {
     const oldRobot = $("pregame-robot");
     if (oldRobot) oldRobot.remove();
@@ -68,7 +64,6 @@
     const text = document.createElement("p");
     text.className = "robot-message";
     text.textContent = message;
-
     bubble.append(heading, text);
 
     const character = document.createElement("div");
@@ -86,9 +81,9 @@
     robot.append(bubble, character);
     document.body.append(robot);
 
-    setTimeout(() => {
+    window.setTimeout(() => {
       robot.classList.add("robot-fade-out");
-      setTimeout(() => robot.remove(), 500);
+      window.setTimeout(() => robot.remove(), 500);
     }, 8000);
   }
 
@@ -99,39 +94,33 @@
     const text = value.trim();
     if (!text) return {};
 
-    if (/^https?:\/\/\S+$/i.test(text)) {
-      return { url: text };
-    }
+    if (/^https?:\/\/\S+$/i.test(text)) return { url: text };
 
     if (text.startsWith("{") || text.startsWith('"')) {
       try {
         const parsed = JSON.parse(text);
-
-        if (typeof parsed === "string") {
-          return extractGamePayload(parsed);
-        }
-
+        if (typeof parsed === "string") return extractGamePayload(parsed);
         if (parsed && typeof parsed === "object") return parsed;
-      } catch (_) {}
+      } catch (_) {
+        // Treat non-JSON text as raw HTML below.
+      }
     }
 
     return { html: value };
   }
-
 
   function prepareHtml(source) {
     const marker = "/* ARCADE-JS-GAME */";
 
     if (source.trimStart().startsWith(marker)) {
       const js = source.slice(source.indexOf(marker) + marker.length);
-      const encodedCode = JSON.stringify(js)
-        .replace(/<\/script/gi, "<\\/script");
+      const encodedCode = JSON.stringify(js).replace(/<\/script/gi, "<\\/script");
 
-      return `<!DOCTYPE html>
+      return `<!doctype html>
 <html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
 </head>
 <body>
   <div id="game-root"></div>
@@ -144,12 +133,56 @@
 </html>`;
     }
 
-    if (/<html[\s>]/i.test(source)) {
-      return source;
+    if (/<html[\s>]/i.test(source)) return source;
+    return "<!doctype html><html><head><meta charset=\"utf-8\"></head><body>" +
+      source + "</body></html>";
+  }
+
+  function openGameInNewTab() {
+    if (!currentGame) return;
+
+    // This click handler opens the tab synchronously so the browser does not
+    // treat it as an unsolicited popup.
+    const gameTab = window.open("about:blank", "_blank");
+
+    if (!gameTab) {
+      showError("Your browser blocked the new tab. Allow pop-ups for this site and try again.");
+      return;
     }
 
-    return "<!DOCTYPE html><html><head></head><body>" +
-      source + "</body></html>";
+    try {
+      gameTab.document.open();
+
+      if (currentGame.html) {
+        gameTab.document.write(prepareHtml(currentGame.html));
+      } else if (currentGame.url) {
+        const wrapper = gameTab.document;
+        wrapper.write(`<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${String(currentGame.name || "Game").replace(/[<>&"]/g, "")}</title>
+  <style>
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070b}
+    iframe{display:block;width:100%;height:100%;border:0}
+  </style>
+</head>
+<body><iframe id="external-game" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe></body>
+</html>`);
+        wrapper.close();
+        const externalFrame = gameTab.document.getElementById("external-game");
+        externalFrame.src = currentGame.url;
+        return;
+      } else {
+        gameTab.document.write("<!doctype html><title>Game unavailable</title><p>No game content was found.</p>");
+      }
+
+      gameTab.document.close();
+    } catch (error) {
+      try { gameTab.close(); } catch (_) {}
+      showError("Could not open the game in a new tab: " + error.message);
+    }
   }
 
   function loadGame(row) {
@@ -169,78 +202,56 @@
 
     const payload = extractGamePayload(rawCode);
 
-    const html =
-      payload.html ||
-      payload.htmlCode ||
-      payload.gameHtml ||
-      payload.content ||
-      "";
+    const html = payload.html || payload.htmlCode || payload.gameHtml || payload.content || "";
+    const url = payload.url || payload.src || payload.gameUrl || payload.iframeUrl || "";
 
-    const url =
-      payload.url ||
-      payload.src ||
-      payload.gameUrl ||
-      payload.iframeUrl ||
-      "";
+    currentGame = {
+      html: typeof html === "string" ? html : "",
+      url: typeof url === "string" ? url : "",
+      name: titleEl.textContent
+    };
+
+    if (openTabButton) openTabButton.disabled = !(currentGame.html.trim() || currentGame.url.trim());
 
     loading.classList.remove("hidden");
     gameMessage.classList.add("hidden");
 
-    frame.onload = () => {
-      loading.classList.add("hidden");
-    };
+    frame.onload = () => loading.classList.add("hidden");
+    frame.onerror = () => showError("The game preview could not be loaded. Try opening it in a new tab.");
 
-    frame.onerror = () => {
-      showError("The game could not be loaded. Check its HTML or hosting website.");
-    };
-
-    frame.setAttribute("allow", "fullscreen; autoplay; gamepad");
+    frame.setAttribute("allow", "fullscreen; autoplay; gamepad; clipboard-read; clipboard-write");
     frame.setAttribute("allowfullscreen", "");
 
-if (typeof html === "string" && html.trim()) {
-  frame.removeAttribute("sandbox");
-
-  frame.onload = () => {
-    try {
-      const doc = frame.contentWindow.document;
-
-      doc.open();
-      doc.write(prepareHtml(html));
-      doc.close();
-
-      loading.classList.add("hidden");
-    } catch (error) {
-      showError("Game loading failed: " + error.message);
+    if (currentGame.html.trim()) {
+      frame.removeAttribute("sandbox");
+      frame.srcdoc = prepareHtml(currentGame.html);
+      return;
     }
-  };
 
-  frame.src = "about:blank";
-  return;
-}
-
-    if (typeof url === "string" && url.trim()) {
+    if (currentGame.url.trim()) {
       let parsed;
-
       try {
-        parsed = new URL(url.trim());
+        parsed = new URL(currentGame.url.trim());
       } catch (_) {
         showError("The game URL in Supabase is invalid.");
+        if (openTabButton) openTabButton.disabled = true;
         return;
       }
 
       if (!["http:", "https:"].includes(parsed.protocol)) {
         showError("Only HTTP and HTTPS game links are supported.");
+        if (openTabButton) openTabButton.disabled = true;
         return;
       }
 
+      currentGame.url = parsed.href;
       frame.removeAttribute("sandbox");
       frame.src = parsed.href;
       return;
     }
 
-    showError(
-      'No game HTML or URL was found. Check the "Game Code HTML" column in Supabase.'
-    );
+    showError('No game HTML or URL was found. Check the "Game Code HTML" column in Supabase.');
+    if (openTabButton) openTabButton.disabled = true;
   }
 
   async function init() {
@@ -259,7 +270,6 @@ if (typeof html === "string" && html.trim()) {
 
     try {
       const client = window.supabase.createClient(cfg.url, cfg.anonKey);
-
       const { data, error } = await client
         .from(cfg.table || "Games")
         .select("*")
@@ -267,19 +277,13 @@ if (typeof html === "string" && html.trim()) {
         .maybeSingle();
 
       if (error) throw error;
-
       if (!data) {
         showError("This game could not be found in Supabase.");
         return;
       }
 
-      const name = field(data, [
-        "Name of Game", "name", "Name", "title", "game_name"
-      ]) || "Untitled game";
-
-      const genre = field(data, [
-        "Genre", "genre", "category"
-      ]) || "Other";
+      const name = field(data, ["Name of Game", "name", "Name", "title", "game_name"]) || "Untitled game";
+      const genre = field(data, ["Genre", "genre", "category"]) || "Other";
 
       titleEl.textContent = name;
       genreEl.textContent = genre;
@@ -287,13 +291,14 @@ if (typeof html === "string" && html.trim()) {
 
       showRobot(getRandomPopupMessage(data));
       loadGame(data);
-
-    } catch (err) {
-      console.error(err);
-      showError(
-        `Could not load this game: ${err.message || "Unknown error"}`
-      );
+    } catch (error) {
+      console.error(error);
+      showError(`Could not load this game: ${error.message || "Unknown error"}`);
     }
+  }
+
+  if (openTabButton) {
+    openTabButton.addEventListener("click", openGameInNewTab);
   }
 
   $("fullscreen-button").addEventListener("click", async () => {
@@ -303,11 +308,10 @@ if (typeof html === "string" && html.trim()) {
       } else {
         await document.exitFullscreen();
       }
-    } catch (err) {
-      console.error("Fullscreen failed:", err);
+    } catch (error) {
+      console.error("Fullscreen failed:", error);
     }
   });
 
   init();
 })();
-
