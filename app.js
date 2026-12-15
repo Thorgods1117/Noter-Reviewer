@@ -43,14 +43,14 @@
     // or "academic_status"). Prefer the exact academic column when present.
     const keys = Object.keys(row || {});
     const academicKey = keys.find((key) =>
-      String(key).replace(/[\\s_]/g, "").toLowerCase() === "academic"
+      String(key).replace(/[\s_]/g, "").toLowerCase() === "academic"
     ) || keys.find((key) =>
-      String(key).replace(/[\\s_]/g, "").toLowerCase().startsWith("academic")
+      String(key).replace(/[\s_]/g, "").toLowerCase().startsWith("academic")
     );
 
     const value = academicKey ? row[academicKey] : field(row, ["academic", "Academic", "ACADEMIC"]);
     const normalized = String(value ?? "")
-      .replace(/[\\u200B-\\u200D\\uFEFF]/g, "")
+      .replace(/[\u200B-\u200D\uFEFF]/g, "")
       .trim()
       .toLowerCase();
 
@@ -316,6 +316,7 @@
       hasExplored = true;
       document.body.classList.remove("alfred-scroll-locked");
       grid.classList.remove("games-locked");
+      academicGrid?.classList.remove("games-locked");
       [...grid.querySelectorAll(".game-card"), ...(academicGrid?.querySelectorAll(".game-card") || [])].forEach((card, index) => {
         card.classList.remove("game-card-enter");
         card.style.setProperty("--card-index", index);
