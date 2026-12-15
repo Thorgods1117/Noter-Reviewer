@@ -631,3 +631,48 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .academic-section { padding: 12px 0 78px; border-top:1px solid var(--line); margin-top:8px; }
 .academic-heading { margin: 30px 0 22px; }
 .academic-description { color:var(--muted); font-size:12px; margin:0 0 5px; }
+
+/* v17.3.0: restore the macOS-style game preview window. */
+.preview-window {
+  overflow: hidden;
+  border: 1px solid #30394a;
+  border-radius: 10px;
+  background: #0b101a;
+  box-shadow: 0 22px 65px rgba(0,0,0,.28), 0 1px 0 rgba(255,255,255,.04) inset;
+}
+.preview-toolbar {
+  height: 42px;
+  display: grid;
+  grid-template-columns: 1fr minmax(120px, 2fr) 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  background: linear-gradient(180deg,#202938,#151d2a);
+  border-bottom: 1px solid #30394a;
+  color: #aab7ca;
+  font: 9px var(--mono);
+  letter-spacing: .8px;
+}
+.preview-dots { display:flex; align-items:center; gap:7px; }
+.preview-dots span { width:10px; height:10px; border-radius:50%; background:#ff6058; box-shadow:0 0 0 1px #0002 inset; }
+.preview-dots span:nth-child(2) { background:#ffbd2e; }
+.preview-dots span:nth-child(3) { background:#28c840; }
+.preview-address { justify-self:center; display:flex; align-items:center; gap:8px; padding:6px 13px; min-width:150px; justify-content:center; border:1px solid #303b4e; border-radius:5px; background:#0e1521; color:#9eabc0; }
+.preview-status-dot { width:6px; height:6px; border-radius:50%; background:#35d6a0; box-shadow:0 0 8px #35d6a088; }
+.preview-label { justify-self:end; color:#6f819c; font-size:8px; }
+.player-frame-wrap { border:0; border-radius:0; }
+
+/* First-visit Alfred welcome and guided tour. */
+.alfred-tour-backdrop { position:fixed; inset:0; z-index:100100; display:grid; place-items:center; padding:20px; background:rgba(3,7,14,.76); backdrop-filter:blur(8px); }
+.alfred-tour-prompt { width:min(440px,100%); padding:30px; border:1px solid #34435a; border-radius:15px; background:linear-gradient(145deg,#182338,#0d1421); color:#edf3ff; box-shadow:0 25px 90px #000a; text-align:center; }
+.alfred-tour-spark { color:var(--cyan); font-size:30px; }
+.alfred-tour-prompt h2 { margin:8px 0 10px; font-size:25px; letter-spacing:-.8px; }
+.alfred-tour-prompt p { margin:0 auto 20px; max-width:340px; color:#aab7ca; font-size:14px; line-height:1.6; }
+.alfred-tour-skip { display:flex; justify-content:center; align-items:center; gap:8px; margin:0 0 20px; color:#9eabc0; font-size:12px; }
+.alfred-tour-skip input { accent-color:var(--cyan); }
+.alfred-tour-actions { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+.alfred-tour-actions .hero-button { border:0; cursor:pointer; }
+.alfred-tour-visible { opacity:1; transform:none; pointer-events:none; }
+.alfred-tour-next { display:block; margin-top:10px; padding:8px 11px; border:1px solid #52637c; border-radius:5px; background:#172438; color:#dce9fa; font:9px var(--mono); letter-spacing:.8px; cursor:pointer; pointer-events:auto; }
+.alfred-tour-highlight { position:relative; z-index:100050 !important; outline:3px solid #54dce5 !important; outline-offset:5px; border-radius:8px; box-shadow:0 0 0 8px #54dce522,0 0 35px #54dce566 !important; }
+@media(max-width:600px) { .preview-toolbar { grid-template-columns:1fr auto; } .preview-address { display:none; } .alfred-tour-prompt { padding:24px 18px; } }
