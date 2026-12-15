@@ -48,23 +48,39 @@
   function showRobot(message) {
     const oldRobot = $("pregame-robot");
     if (oldRobot) oldRobot.remove();
-    if (!message) return;
 
     const robot = document.createElement("div");
     robot.id = "pregame-robot";
     robot.className = "pregame-robot";
 
-    const bubble = document.createElement("div");
-    bubble.className = "robot-bubble";
+    const tipBubble = document.createElement("div");
+    tipBubble.className = "robot-bubble robot-tip-bubble";
 
-    const heading = document.createElement("div");
-    heading.className = "robot-heading";
-    heading.textContent = "GAME GUIDE";
+    const tipHeading = document.createElement("div");
+    tipHeading.className = "robot-heading";
+    tipHeading.textContent = "QUICK TIP";
 
-    const text = document.createElement("p");
-    text.className = "robot-message";
-    text.textContent = message;
-    bubble.append(heading, text);
+    const tipText = document.createElement("p");
+    tipText.className = "robot-message";
+    tipText.textContent = "If your game doesn't load, click OPEN GAME IN NEW TAB!";
+    tipBubble.append(tipHeading, tipText);
+    robot.append(tipBubble);
+
+    if (message) {
+      const messageBubble = document.createElement("div");
+      messageBubble.className = "robot-bubble robot-random-bubble";
+
+      const heading = document.createElement("div");
+      heading.className = "robot-heading";
+      heading.textContent = "GAME GUIDE";
+
+      const text = document.createElement("p");
+      text.className = "robot-message";
+      text.textContent = message;
+
+      messageBubble.append(heading, text);
+      robot.append(messageBubble);
+    }
 
     const character = document.createElement("div");
     character.className = "robot-character is-talking";
@@ -78,7 +94,7 @@
       <span class="robot-name-tag">ALFRED</span>
     `;
 
-    robot.append(bubble, character);
+    robot.append(character);
     document.body.append(robot);
 
     window.setTimeout(() => {
