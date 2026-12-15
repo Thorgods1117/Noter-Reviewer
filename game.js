@@ -132,7 +132,12 @@
 </body>
 </html>`;
     }
-  function openGameInNewTab() {
+
+    if (/<html[\s>]/i.test(source)) return source;
+    return "<!doctype html><html><head><meta charset=\"utf-8\"></head><body>" +
+      source + "</body></html>";
+    
+    function openGameInNewTab() {
     if (!currentGame) return;
 
     const newTab = window.open("about:blank", "_blank");
@@ -150,30 +155,7 @@
       newTab.location.href = currentGame.url;
     }
   }
-    if (/<html[\s>]/i.test(source)) return source;
-    return "<!doctype html><html><head><meta charset=\"utf-8\"></head><body>" +
-      source + "</body></html>";
-  }
-  function openGameInNewTab() {
-    if (!currentGame) return;
-
-    // Open the blank tab immediately so Chrome doesn't block it.
-    const newTab = window.open("about:blank", "_blank");
-
-    if (!newTab) {
-      alert("Pop-up blocked! Please allow pop-ups for this website.");
-      return;
-    }
-
-    newTab.document.title = currentGame.name || "Arcade Game";
-
-    if (currentGame.html.trim()) {
-      newTab.document.open();
-      newTab.document.write(prepareHtml(currentGame.html));
-      newTab.document.close();
-      return;
-    }
-
+  
     if (currentGame.url.trim()) {
       const iframe = newTab.document.createElement("iframe");
 
