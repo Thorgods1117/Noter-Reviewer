@@ -138,9 +138,10 @@
   }
 
   // Opens the game in a new about:blank tab.
-  function openGameInNewTab() {
+    function openGameInNewTab() {
     if (!currentGame) return;
 
+    // Open a blank tab directly from the button click.
     const newTab = window.open("about:blank", "_blank");
 
     if (!newTab) {
@@ -148,31 +149,60 @@
       return;
     }
 
-    if (currentGame.html.trim()) {
+    // HTML games
+    if (currentGame.html && currentGame.html.trim()) {
       newTab.document.open();
       newTab.document.write(prepareHtml(currentGame.html));
       newTab.document.close();
-} else if (currentGame.url.trim()) {
-  const iframe = newTab.document.createElement("iframe");
+      return;
+    }
 
-  newTab.document.title = currentGame.name || "Arcade Game";
+    // Link-based games
+    if (currentGame.url && currentGame.url.trim()) {
+      const gameUrl = new URL(currentGame.url);
 
-  newTab.document.documentElement.style.cssText =
-    "width:100%;height:100%;margin:0;overflow:hidden;";
+      if (!["http:", "https:"].includes(gameUrl.protocol)) {
+        newTab.close();
+        alert("This game link is not supported.");
+        return;
+      }
 
-  newTab.document.body.style.cssText =
-    "width:100%;height:100%;margin:0;overflow:hidden;";
+      newTab.document.open();
+      newTab.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>${currentGame.name || "Arcade Game"}</title>
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <style>
+            html, body {
+              margin: 0;
+              padding: 0;
+              width: 100%;
+              height: 100%;
+              overflow: hidden;
+            }
 
-  iframe.src = currentGame.url;
-  iframe.allow = "fullscreen; autoplay; gamepad";
-  iframe.allowFullscreen = true;
-  iframe.style.cssText =
-    "width:100%;height:100%;border:0;";
-
-  newTab.document.body.appendChild(iframe);
-}
+            iframe {
+              display: block;
+              width: 100%;
+              height: 100%;
+              border: none;
+            }
+          </style>
+        </head>
+        <body>
+          <iframe
+            src="${gameUrl.href}"
+            allow="fullscreen; autoplay; gamepad"
+            allowfullscreen>
+          </iframe>
+        </body>
+        </html>
+      `);
+      newTab.document.close();
+    }
   }
-
   function loadGame(row) {
     const rawCode = field(row, [
       "Game Code HTML",
