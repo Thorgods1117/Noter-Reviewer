@@ -333,52 +333,109 @@
 
 
   function launchAlfredTour() {
-    if (!exploreButton || !librarySection || document.getElementById("alfred-home-tour")) return;
+    if (!exploreButton || !librarySection) return;
+    const TOUR_KEY = "arcade-alfred-tour-completed-v1";
+    const SKIP_KEY = "arcade-alfred-tour-skipped-v1";
+    try {
+      if (localStorage.getItem(TOUR_KEY) === "yes" || localStorage.getItem(SKIP_KEY) === "yes") return;
+    } catch (_) {}
+    if (document.getElementById("alfred-tour-dialog")) return;
 
-    const robot = document.createElement("div");
-    robot.id = "alfred-home-tour";
-    robot.className = "alfred-home-tour";
-    robot.innerHTML = `
-      <div class="robot-bubble robot-home-bubble">
-        <div class="robot-heading">ALFRED HERE!</div>
-        <p class="robot-message">Ready to play? Follow me! I'm flying over to EXPLORE GAMES now!</p>
-      </div>
-      <div class="robot-character" aria-label="Alfred the game guide">
-        <span class="robot-antenna"></span>
-        <span class="robot-face" aria-hidden="true">
-          <span class="robot-eyes"><i></i><i></i></span>
-          <span class="robot-mouth"></span>
-        </span>
-        <span class="robot-name-tag">ALFRED</span>
-      </div>`;
-    document.body.classList.add("alfred-scroll-locked");
-    document.body.append(robot);
+    const dialog = document.createElement("div");
+    dialog.id = "alfred-tour-dialog";
+    dialog.className = "alfred-tour-backdrop";
+    dialog.innerHTML = `
+      <section class="alfred-tour-prompt" role="dialog" aria-modal="true" aria-labelledby="alfred-tour-title">
+        <div class="alfred-tour-spark">✦</div>
+        <h2 id="alfred-tour-title">Welcome to ARCADE!</h2>
+        <p>Would you like Alfred to give you a quick tour of the website?</p>
+        <label class="alfred-tour-skip"><input id="alfred-tour-skip" type="checkbox"> Don't ask me again</label>
+        <div class="alfred-tour-actions"><button type="button" class="secondary-button" id="alfred-tour-no">No, thanks</button><button type="button" class="hero-button" id="alfred-tour-yes">Yes, show me!</button></div>
+      </section>`;
+    document.body.append(dialog);
 
-    // Keep the page still while Alfred guides the visitor to Explore.
-    window.setTimeout(() => document.body.classList.remove("alfred-scroll-locked"), 12000);
+    const makeAlfred = (message, heading = "ALFRED HERE!") => {
+      let robot = document.getElementById("alfred-home-tour");
+      if (!robot) {
+        robot = document.createElement("div");
+        robot.id = "alfred-home-tour";
+        robot.className = "alfred-home-tour alfred-tour-visible";
+        robot.innerHTML = `<div class="robot-bubble robot-home-bubble"><div class="robot-heading"></div><p class="robot-message"></p><button class="alfred-tour-next" type="button">NEXT →</button></div><div class="robot-character" aria-label="Alfred the game guide"><span class="robot-antenna"></span><span class="robot-face" aria-hidden="true"><span class="robot-eyes"><i></i><i></i></span><span class="robot-mouth"></span></span><span class="robot-name-tag">ALFRED</span></div>`;
+        document.body.append(robot);
+      }
+      robot.querySelector(".robot-heading").textContent = heading;
+      robot.querySelector(".robot-message").textContent = message;
+      return robot;
+    };
 
-    // Animate from the lower-right corner toward Explore, then press it.
-    window.setTimeout(() => {
-      const rect = exploreButton.getBoundingClientRect();
-      const startLeft = window.innerWidth - 24 - 82;
-      const startTop = window.innerHeight - 24 - 82;
-      const targetX = rect.left + rect.width / 2 - 41;
-      const targetY = rect.top + rect.height / 2 - 41;
-      robot.style.setProperty("--alfred-fly-x", `${targetX - startLeft}px`);
-      robot.style.setProperty("--alfred-fly-y", `${targetY - startTop}px`);
-      requestAnimationFrame(() => requestAnimationFrame(() => robot.classList.add("alfred-home-flying")));
-
+    const finishAtExplore = (message, persistSkip) => {
+      dialog.remove();
+      if (persistSkip) { try { localStorage.setItem(SKIP_KEY, "yes"); } catch (_) {} }
+      const robot = makeAlfred(message, "ALFRED SAYS...");
+      robot.classList.add("alfred-tour-visible");
+      document.body.classList.add("alfred-scroll-locked");
       window.setTimeout(() => {
-        robot.classList.add("alfred-home-clicking");
-        exploreButton.classList.add("alfred-button-press");
-        exploreButton.click();
+        const rect = exploreButton.getBoundingClientRect();
+        const startLeft = window.innerWidth - 24 - 82;
+        const startTop = window.innerHeight - 24 - 82;
+        robot.style.setProperty("--alfred-fly-x", `${rect.left + rect.width / 2 - 41 - startLeft}px`);
+        robot.style.setProperty("--alfred-fly-y", `${rect.top + rect.height / 2 - 41 - startTop}px`);
+        requestAnimationFrame(() => requestAnimationFrame(() => robot.classList.add("alfred-home-flying")));
         window.setTimeout(() => {
-          robot.classList.remove("alfred-home-flying");
-          robot.classList.add("alfred-home-flying-out");
-          window.setTimeout(() => robot.remove(), 1000);
-        }, 900);
-      }, 1800);
-    }, 450);
+          robot.classList.add("alfred-home-clicking");
+          exploreButton.classList.add("alfred-button-press");
+          exploreButton.click();
+          document.body.classList.remove("alfred-scroll-locked");
+          window.setTimeout(() => {
+            robot.classList.remove("alfred-home-flying");
+            robot.classList.add("alfred-home-flying-out");
+            window.setTimeout(() => robot.remove(), 950);
+          }, 700);
+        }, 1750);
+      }, 2100);
+    };
+
+    dialog.querySelector("#alfred-tour-no").addEventListener("click", () => {
+      const skip = dialog.querySelector("#alfred-tour-skip").checked;
+      finishAtExplore("Have a good day!", skip);
+    });
+    dialog.querySelector("#alfred-tour-yes").addEventListener("click", () => {
+      dialog.remove();
+      const steps = [
+        { target: ".search-wrap", title: "FIND A GAME", text: "Use the search bar to quickly find a game by name." },
+        { target: ".hero-button", title: "EXPLORE GAMES", text: "Click here to jump down to the game collection." },
+        { target: "#academic-section", title: "ACADEMIC GAMES", text: "Educational games appear in their own section below the regular games." },
+        { target: "#theme-toggle", title: "MAKE IT YOURS", text: "Use this button to switch between light and dark themes." }
+      ];
+      let index = 0;
+      const robot = makeAlfred(steps[0].text, steps[0].title);
+      const next = robot.querySelector(".alfred-tour-next");
+      next.hidden = false;
+      const showStep = () => {
+        const step = steps[index];
+        robot.querySelector(".robot-heading").textContent = step.title;
+        robot.querySelector(".robot-message").textContent = step.text;
+        next.textContent = index === steps.length - 1 ? "FINISH TOUR →" : "NEXT →";
+        document.querySelectorAll(".alfred-tour-highlight").forEach(el => el.classList.remove("alfred-tour-highlight"));
+        const target = document.querySelector(step.target);
+        if (target) {
+          target.classList.add("alfred-tour-highlight");
+          if (step.target === "#academic-section") target.classList.remove("hidden");
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      };
+      showStep();
+      next.addEventListener("click", () => {
+        index++;
+        if (index >= steps.length) {
+          document.querySelectorAll(".alfred-tour-highlight").forEach(el => el.classList.remove("alfred-tour-highlight"));
+          try { localStorage.setItem(TOUR_KEY, "yes"); } catch (_) {}
+          finishAtExplore("Thanks for taking the tour! Let's explore the games.", false);
+          return;
+        }
+        showStep();
+      });
+    });
   }
 
   init();
