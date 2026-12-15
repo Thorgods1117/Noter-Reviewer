@@ -101,9 +101,7 @@
         const parsed = JSON.parse(text);
         if (typeof parsed === "string") return extractGamePayload(parsed);
         if (parsed && typeof parsed === "object") return parsed;
-      } catch (_) {
-        // Treat non-JSON text as raw HTML below.
-      }
+      } catch (_) {}
     }
 
     return { html: value };
@@ -134,16 +132,19 @@
     }
 
     if (/<html[\s>]/i.test(source)) return source;
+
     return "<!doctype html><html><head><meta charset=\"utf-8\"></head><body>" +
       source + "</body></html>";
-    
-    function openGameInNewTab() {
+  }
+
+  // Opens the game in a new about:blank tab.
+  function openGameInNewTab() {
     if (!currentGame) return;
 
     const newTab = window.open("about:blank", "_blank");
 
     if (!newTab) {
-      alert("Pop-up blocked. Allow pop-ups for this website.");
+      alert("Pop-up blocked. Please allow pop-ups for this website.");
       return;
     }
 
@@ -155,26 +156,6 @@
       newTab.location.href = currentGame.url;
     }
   }
-  
-    if (currentGame.url.trim()) {
-      const iframe = newTab.document.createElement("iframe");
-
-      newTab.document.documentElement.style.cssText =
-        "width:100%;height:100%;margin:0;overflow:hidden;";
-
-      newTab.document.body.style.cssText =
-        "width:100%;height:100%;margin:0;overflow:hidden;";
-
-      iframe.src = currentGame.url;
-      iframe.allow = "fullscreen; autoplay; gamepad";
-      iframe.allowFullscreen = true;
-      iframe.style.cssText =
-        "width:100%;height:100%;border:0;";
-
-      newTab.document.body.appendChild(iframe);
-    }
-  }
-
 
   function loadGame(row) {
     const rawCode = field(row, [
@@ -202,7 +183,9 @@
       name: titleEl.textContent
     };
 
-    if (openTabButton) openTabButton.disabled = !(currentGame.html.trim() || currentGame.url.trim());
+    if (openTabButton) {
+      openTabButton.disabled = !(currentGame.html.trim() || currentGame.url.trim());
+    }
 
     loading.classList.remove("hidden");
     gameMessage.classList.add("hidden");
@@ -211,7 +194,6 @@
     frame.onerror = () => showError("The game preview could not be loaded. Try opening it in a new tab.");
 
     frame.setAttribute("allow", "fullscreen; autoplay; gamepad; clipboard-read; clipboard-write");
-    frame.setAttribute("allowfullscreen", "");
 
     if (currentGame.html.trim()) {
       frame.removeAttribute("sandbox");
@@ -221,6 +203,7 @@
 
     if (currentGame.url.trim()) {
       let parsed;
+
       try {
         parsed = new URL(currentGame.url.trim());
       } catch (_) {
@@ -261,6 +244,7 @@
 
     try {
       const client = window.supabase.createClient(cfg.url, cfg.anonKey);
+
       const { data, error } = await client
         .from(cfg.table || "Games")
         .select("*")
@@ -268,6 +252,7 @@
         .maybeSingle();
 
       if (error) throw error;
+
       if (!data) {
         showError("This game could not be found in Supabase.");
         return;
@@ -282,6 +267,7 @@
 
       showRobot(getRandomPopupMessage(data));
       loadGame(data);
+
     } catch (error) {
       console.error(error);
       showError(`Could not load this game: ${error.message || "Unknown error"}`);
@@ -306,6 +292,3 @@
 
   init();
 })();
-  if (openTabButton) {
-    openTabButton.addEventListener("click", openGameInNewTab);
-  }
