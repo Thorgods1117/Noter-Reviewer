@@ -97,11 +97,14 @@
 
     robot.append(character);
     document.body.append(robot);
+    requestAnimationFrame(() => requestAnimationFrame(() => robot.classList.add("robot-fly-in")));
 
+    // Let Alfred fly in, stay while both messages can be read, then fly away.
     window.setTimeout(() => {
-      robot.classList.add("robot-fade-out");
-      window.setTimeout(() => robot.remove(), 500);
-    }, 12000);
+      robot.classList.remove("robot-fly-in");
+      robot.classList.add("robot-fly-out");
+      window.setTimeout(() => robot.remove(), 950);
+    }, 10500);
   }
 
   function extractGamePayload(value) {
