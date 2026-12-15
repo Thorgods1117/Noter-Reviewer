@@ -501,3 +501,101 @@ a{color:inherit;text-decoration:none}
 }
 
 .games-locked .loading-card { display:none; }
+
+
+/* Alfred's fly-in / fly-out entrances */
+.pregame-robot {
+  transform: translateX(125vw) rotate(8deg);
+  transition: transform .9s cubic-bezier(.2,.8,.2,1), opacity .35s ease;
+}
+.pregame-robot.robot-fly-in {
+  transform: translateX(0) rotate(0);
+}
+.pregame-robot.robot-fly-out {
+  opacity: 0;
+  transform: translate(125vw, -35px) rotate(12deg);
+}
+
+.alfred-home-tour {
+  position: fixed;
+  z-index: 100000;
+  right: 24px;
+  bottom: 24px;
+  width: 82px;
+  height: 82px;
+  pointer-events: none;
+  transform: translate(125vw, 35px) rotate(10deg);
+  opacity: 0;
+}
+.alfred-home-tour .robot-character {
+  width: 82px;
+  height: 82px;
+}
+.alfred-home-tour .robot-home-bubble {
+  position: absolute;
+  right: 0;
+  bottom: 100px;
+  width: min(300px, calc(100vw - 36px));
+  opacity: 0;
+  transform: translateY(10px) scale(.96);
+  transition: opacity .25s ease, transform .25s ease;
+}
+.alfred-home-flying {
+  opacity: 1;
+  transform: translate(var(--alfred-fly-x), var(--alfred-fly-y)) rotate(-4deg);
+  transition: transform 1.4s cubic-bezier(.18,.75,.25,1), opacity .25s ease;
+}
+.alfred-home-flying .robot-home-bubble {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.alfred-home-clicking .robot-character {
+  animation: alfred-button-tap .32s ease-in-out 2 alternate;
+}
+.alfred-home-flying-out {
+  opacity: 0;
+  transform: translate(125vw, -35px) rotate(12deg);
+  transition: transform .85s cubic-bezier(.55,.05,.8,.4), opacity .35s ease;
+}
+.alfred-button-press {
+  animation: explore-alfred-press .45s ease !important;
+}
+@keyframes alfred-button-tap {
+  from { transform: translateY(0) rotate(0); }
+  to { transform: translateY(8px) rotate(-8deg) scale(.94); }
+}
+@keyframes explore-alfred-press {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(3px) scale(.97); filter: brightness(1.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pregame-robot, .alfred-home-tour, .alfred-home-tour *, .alfred-button-press {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
+
+/* Small build/version label, fixed to the bottom-left on every page. */
+.site-version {
+  position: fixed;
+  left: 14px;
+  bottom: 12px;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 6px;
+  background: rgba(9,13,22,.88);
+  color: #8290a7;
+  font: 8px var(--mono);
+  letter-spacing: 1px;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
+.site-version span { color: #54dce5; }
+@media (max-width: 650px) {
+  .site-version { left: 8px; bottom: 8px; padding: 5px 7px; font-size: 7px; }
+}
