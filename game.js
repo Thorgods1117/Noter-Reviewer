@@ -198,7 +198,22 @@ function loadGame(row) {
 
     if (typeof html === "string" && html.trim()) {
       frame.removeAttribute("sandbox");
-      frame.srcdoc = prepareHtml(html);
+      frame.removeAttribute("sandbox");
+frame.src = "about:blank";
+
+frame.onload = () => {
+  try {
+    const doc = frame.contentDocument;
+
+    doc.open();
+    doc.write(prepareHtml(html));
+    doc.close();
+
+    loading.classList.add("hidden");
+  } catch (error) {
+    showError("Could not open the game: " + error.message);
+  }
+};
       return;
     }
 
