@@ -74,7 +74,6 @@
       "preview_url"
     ]) || "").trim();
 
-    // The preview image is revealed on hover/focus (and shown on touch devices).
     if (previewUrl) {
       const preview = document.createElement("img");
       preview.className = "game-preview-image";
