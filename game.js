@@ -138,52 +138,11 @@
       source + "</body></html>";
   }
 
-  function openGameInNewTab() {
-    if (!currentGame) return;
+const openButton = document.getElementById("open-game-tab-button");
 
-    // This click handler opens the tab synchronously so the browser does not
-    // treat it as an unsolicited popup.
-    const gameTab = window.open("about:blank", "_blank");
-
-    if (!gameTab) {
-      showError("Your browser blocked the new tab. Allow pop-ups for this site and try again.");
-      return;
-    }
-
-    try {
-      gameTab.document.open();
-
-      if (currentGame.html) {
-        gameTab.document.write(prepareHtml(currentGame.html));
-      } else if (currentGame.url) {
-        const wrapper = gameTab.document;
-        wrapper.write(`<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${String(currentGame.name || "Game").replace(/[<>&"]/g, "")}</title>
-  <style>
-    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070b}
-    iframe{display:block;width:100%;height:100%;border:0}
-  </style>
-</head>
-<body><iframe id="external-game" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe></body>
-</html>`);
-        wrapper.close();
-        const externalFrame = gameTab.document.getElementById("external-game");
-        externalFrame.src = currentGame.url;
-        return;
-      } else {
-        gameTab.document.write("<!doctype html><title>Game unavailable</title><p>No game content was found.</p>");
-      }
-
-      gameTab.document.close();
-    } catch (error) {
-      try { gameTab.close(); } catch (_) {}
-      showError("Could not open the game in a new tab: " + error.message);
-    }
-  }
+if (openButton) {
+  openButton.addEventListener("click", openGameInNewTab);
+}
 
   function loadGame(row) {
     const rawCode = field(row, [
