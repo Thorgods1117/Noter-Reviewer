@@ -10,8 +10,12 @@
   const count = $("game-count");
   const empty = $("empty-state");
   const errorBox = $("error-state");
+  const suggestions = $("search-suggestions");
+  const librarySection = $("library");
+  const exploreButton = document.querySelector(".hero-button");
 
   let games = [];
+  let hasExplored = false;
 
   function field(row, names) {
     for (const name of names) {
@@ -107,6 +111,50 @@
     return link;
   }
 
+
+  function renderSuggestions() {
+    if (!suggestions) return;
+    const term = search.value.trim().toLowerCase();
+    if (!term) {
+      suggestions.classList.add("hidden");
+      suggestions.replaceChildren();
+      return;
+    }
+
+    const matches = games
+      .filter((row) => getName(row).toLowerCase().includes(term) ||
+        getGenre(row).toLowerCase().includes(term))
+      .slice(0, 7);
+
+    suggestions.replaceChildren();
+    if (!matches.length) {
+      const none = document.createElement("div");
+      none.className = "suggestion-empty";
+      none.textContent = "No matching games";
+      suggestions.append(none);
+    } else {
+      matches.forEach((row) => {
+        const item = document.createElement("a");
+        item.className = "search-suggestion";
+        item.href = `game.html?id=${encodeURIComponent(row.id)}`;
+        item.setAttribute("role", "option");
+
+        const title = document.createElement("span");
+        title.className = "suggestion-title";
+        title.textContent = getName(row);
+        const genre = document.createElement("span");
+        genre.className = "suggestion-genre";
+        genre.textContent = getGenre(row);
+        const arrow = document.createElement("span");
+        arrow.className = "suggestion-arrow";
+        arrow.textContent = "↗";
+        item.append(title, genre, arrow);
+        suggestions.append(item);
+      });
+    }
+    suggestions.classList.remove("hidden");
+  }
+
   function render() {
     const term = search.value.trim().toLowerCase();
     const selectedGenre = genreFilter.value;
@@ -120,6 +168,7 @@
     });
 
     grid.replaceChildren();
+    grid.classList.toggle("games-locked", !hasExplored);
 
     filtered.forEach((row, index) => {
       const card = makeCard(row, index);
@@ -194,15 +243,40 @@
     }
   }
 
-  search.addEventListener("input", render);
+  search.addEventListener("input", () => {
+    render();
+    renderSuggestions();
+  });
+  search.addEventListener("focus", renderSuggestions);
+  search.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      suggestions?.classList.add("hidden");
+      search.blur();
+    }
+    if (event.key === "Enter") {
+      const first = suggestions?.querySelector(".search-suggestion");
+      if (first) location.href = first.href;
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".header-search") &&
+        !event.target.closest("#search-suggestions")) {
+      suggestions?.classList.add("hidden");
+    }
+  });
   genreFilter.addEventListener("change", render);
-
-  const exploreButton = document.querySelector(".hero-button");
-  const librarySection = $("library");
 
   if (exploreButton && librarySection) {
     exploreButton.addEventListener("click", (event) => {
       event.preventDefault();
+      hasExplored = true;
+      grid.classList.remove("games-locked");
+      grid.querySelectorAll(".game-card").forEach((card, index) => {
+        card.classList.remove("game-card-enter");
+        card.style.setProperty("--card-index", index);
+        void card.offsetWidth;
+        card.classList.add("game-card-enter");
+      });
       librarySection.scrollIntoView({ behavior: "smooth", block: "start" });
       librarySection.classList.remove("library-arrive");
       void librarySection.offsetWidth;
