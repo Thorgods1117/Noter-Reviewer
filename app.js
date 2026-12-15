@@ -270,6 +270,7 @@
     exploreButton.addEventListener("click", (event) => {
       event.preventDefault();
       hasExplored = true;
+      document.body.classList.remove("alfred-scroll-locked");
       grid.classList.remove("games-locked");
       grid.querySelectorAll(".game-card").forEach((card, index) => {
         card.classList.remove("game-card-enter");
@@ -295,7 +296,7 @@
     robot.innerHTML = `
       <div class="robot-bubble robot-home-bubble">
         <div class="robot-heading">ALFRED HERE!</div>
-        <p class="robot-message">Ready to play? I'll take you to the games!</p>
+        <p class="robot-message">Ready to play? Follow me! I'm flying over to EXPLORE GAMES now!</p>
       </div>
       <div class="robot-character" aria-label="Alfred the game guide">
         <span class="robot-antenna"></span>
@@ -305,7 +306,11 @@
         </span>
         <span class="robot-name-tag">ALFRED</span>
       </div>`;
+    document.body.classList.add("alfred-scroll-locked");
     document.body.append(robot);
+
+    // Keep the page still while Alfred guides the visitor to Explore.
+    window.setTimeout(() => document.body.classList.remove("alfred-scroll-locked"), 12000);
 
     // Animate from the lower-right corner toward Explore, then press it.
     window.setTimeout(() => {
