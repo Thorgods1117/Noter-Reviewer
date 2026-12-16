@@ -18,6 +18,7 @@
   const exploreButton = document.querySelector(".hero-button");
 
   let games = [];
+  let supabaseClient = null;
   const TOUR_KEY = "arcade-alfred-tour-completed-v1";
   const SKIP_KEY = "arcade-alfred-tour-skipped-v1";
   // Returning visitors who completed or permanently skipped the tour should
@@ -250,7 +251,18 @@
     }
 
     try {
-      const client = window.supabase.createClient(cfg.url, cfg.anonKey);
+      supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+      const client = supabaseClient;
+
+      // The navigation label follows the current Supabase login session.
+      const communityNav = $("community-nav");
+      const updateCommunityNav = (session) => {
+        if (!communityNav) return;
+        communityNav.textContent = session?.user ? "COMMUNITY ↗" : "SIGN UP / SIGN IN ↗";
+        communityNav.setAttribute("aria-label", session?.user ? "Open the community chat" : "Sign up or sign in to join the community");
+      };
+      client.auth.getSession().then(({ data }) => updateCommunityNav(data?.session || null));
+      client.auth.onAuthStateChange((_event, session) => updateCommunityNav(session));
 
       const { data, error } = await client
         .from(cfg.table || "Games")
@@ -420,7 +432,8 @@
         { target: ".search-wrap", title: "FIND A GAME", text: "Use the search bar to quickly find a game by name." },
         { target: ".hero-button", title: "EXPLORE GAMES", text: "I'll click this button to reveal the game collection." },
         { target: "#academic-section", title: "ACADEMIC GAMES", text: "Educational games appear in their own section below the regular games." },
-        { target: "#theme-toggle", title: "MAKE IT YOURS", text: "Use this button to switch between light and dark themes." }
+        { target: "#theme-toggle", title: "MAKE IT YOURS", text: "Use this button to switch between light and dark themes." },
+        { target: "#community-nav", title: "JOIN THE COMMUNITY", text: "When you're signed out, this link lets you create an account or sign in. Once you're signed in, it becomes the Community tab where you can chat with other players." }
       ];
       let index = 0;
       const robot = makeAlfred(steps[0].text, steps[0].title);
