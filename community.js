@@ -78,6 +78,14 @@
     if (!profile) throw new Error("Your profile is not ready yet. Please refresh in a moment.");
     currentProfile = profile; $("current-username").textContent = profile.username;
     authPanel.classList.add("hidden"); chatPanel.classList.remove("hidden");
+
+    // Initialize the website-wide public room as soon as a member signs in.
+    // The room was implemented below, but this setup call was missing, so
+    // users only saw the direct/group conversation composer.
+    buildGlobalChat();
+    await loadGlobalMessages();
+    subscribeGlobalChat();
+
     await loadConversations();
   }
 
