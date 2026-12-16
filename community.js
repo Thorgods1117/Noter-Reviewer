@@ -10,7 +10,8 @@
     authStatus.textContent = "Supabase is not configured. Check config.js."; return;
   }
   const client = window.supabase.createClient(cfg.url, cfg.anonKey);
-  let currentUser = null, currentProfile = null, realtimeChannel = null, globalRealtime = null;\n  const avatarCache = new Map();
+  let currentUser = null, currentProfile = null, realtimeChannel = null, globalRealtime = null;
+  const avatarCache = new Map();
   let activeConversationId = null, lastSentAt = 0;
   const seenMessages = new Set(), conversationCache = new Map();
 
@@ -60,7 +61,8 @@
     currentUser = session?.user || null;
     if (!currentUser) {
       authPanel.classList.remove("hidden"); chatPanel.classList.add("hidden");
-      currentProfile = null; activeConversationId = null; avatarCache.clear();\n      if (globalRealtime) { await client.removeChannel(globalRealtime); globalRealtime = null; }
+      currentProfile = null; activeConversationId = null; avatarCache.clear();
+      if (globalRealtime) { await client.removeChannel(globalRealtime); globalRealtime = null; }
       if (realtimeChannel) { await client.removeChannel(realtimeChannel); realtimeChannel = null; }
       return;
     }
@@ -83,7 +85,8 @@
     const { data: memberships, error: memberError } = await client.from("conversation_members")
       .select("conversation_id,notifications_silenced").eq("user_id", currentUser.id);
     if (memberError) throw memberError;
-    const ids = (memberships || []).map(row => row.conversation_id);\n    const membershipSettings = new Map((memberships || []).map(row => [row.conversation_id, !!row.notifications_silenced]));
+    const ids = (memberships || []).map(row => row.conversation_id);
+    const membershipSettings = new Map((memberships || []).map(row => [row.conversation_id, !!row.notifications_silenced]));
     const list = $("conversation-list"); list.replaceChildren(); conversationCache.clear();
     if (!ids.length) {
       const empty = document.createElement("p"); empty.className = "chat-empty";
@@ -100,9 +103,10 @@
     if (allMembersError) throw allMembersError;
     const userIds = [...new Set((allMembers || []).map(row => row.user_id))];
     const { data: profiles, error: profilesError } = await client.from("profiles")
-      .select("id,username").in("id", userIds);
+      .select("id,username,avatar_url").in("id", userIds);
     if (profilesError) throw profilesError;
-    const names = new Map((profiles || []).map(p => [p.id,p.username]));\n    (profiles || []).forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
+    const names = new Map((profiles || []).map(p => [p.id,p.username]));
+    (profiles || []).forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
     (conversations || []).forEach(conversation => {
       const memberRows = (allMembers || []).filter(row => row.conversation_id === conversation.id);
       const otherNames = memberRows.filter(row => row.user_id !== currentUser.id)
@@ -180,7 +184,8 @@
       const { data: profiles, error: profileError } = await client.from("profiles")
         .select("id,username,avatar_url").in("id",senderIds);
       if (profileError) throw profileError;
-      byId = new Map((profiles || []).map(p => [p.id,p.username]));\n      (profiles || []).forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
+      byId = new Map((profiles || []).map(p => [p.id,p.username]));
+      (profiles || []).forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
     }
     (data || []).forEach(message => addMessage(message,byId.get(message.sender_id)));
     if (!data?.length) {
@@ -195,7 +200,7 @@
   }
 
   function buildProfileControls() {
-    if ($("profile-controls")) return;
+    if ($("profile-controls")) { $("profile-avatar-preview").src = currentProfile.avatar_url || defaultAvatar(); return; }
     const box = document.createElement("section"); box.id = "profile-controls"; box.className = "profile-controls";
     const image = document.createElement("img"); image.id = "profile-avatar-preview"; image.className = "profile-avatar";
     image.alt = "Your profile picture"; image.src = currentProfile.avatar_url || defaultAvatar();
@@ -323,7 +328,9 @@
       .neq("id",currentUser.id).order("username").limit(200);
     if (error) return setChatStatus(error.message,true);
     if (!profiles?.length) return setChatStatus("No other accounts are available yet.");
-    const chosen = window.prompt("Enter the exact username of the person you want to message:\n\n" +
+    const chosen = window.prompt("Enter the exact username of the person you want to message:
+
+" +
       profiles.map(p => p.username).join(", "));
     if (!chosen?.trim()) return;
     const target = profiles.find(p => p.username.toLowerCase() === chosen.trim().toLowerCase());
@@ -345,7 +352,9 @@
     const groupName = window.prompt("What should the group be called? (1–60 characters)");
     if (!groupName?.trim()) return;
     if (groupName.trim().length > 60) return setChatStatus("Group names must be 60 characters or fewer.",true);
-    const entered = window.prompt("Enter usernames to add, separated by commas:\n\n" + profiles.map(p => p.username).join(", "));
+    const entered = window.prompt("Enter usernames to add, separated by commas:
+
+" + profiles.map(p => p.username).join(", "));
     if (!entered?.trim()) return;
     const wanted = entered.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
     const selected = profiles.filter(p => wanted.includes(p.username.toLowerCase()));
