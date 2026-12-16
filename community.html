@@ -9,7 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261216a"></script>
-  <script defer src="community.js?v=20261216i"></script>
+  <script defer src="community.js?v=20261216k"></script>
 </head>
 <body>
   <header class="topbar">
@@ -53,6 +53,12 @@
       <div class="chat-safety-note"><strong>Keep it safe:</strong> Don't post your real name, address, school, phone number, passwords, or other private information. Be respectful. Use Report if a message seems inappropriate.</div>
       <div class="messaging-layout">
         <aside class="conversation-sidebar">
+          <div class="conversation-sidebar-heading"><strong>FIND PLAYERS</strong></div>
+          <div class="community-user-search">
+            <label class="sr-only" for="community-user-search-input">Search users by username</label>
+            <input id="community-user-search-input" type="search" maxlength="20" autocomplete="off" placeholder="Search usernames...">
+            <div id="community-user-search-results" class="community-user-search-results" aria-live="polite"></div>
+          </div>
           <div class="conversation-sidebar-heading"><strong>CONVERSATIONS</strong></div>
           <div class="conversation-actions">
             <button id="new-direct-button" class="secondary-button" type="button">+ DIRECT CHAT</button>
