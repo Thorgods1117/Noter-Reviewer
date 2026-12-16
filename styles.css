@@ -1111,3 +1111,22 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .community-user-result:hover{border-color:var(--cyan);background:var(--panel)}
 .community-user-result img{width:30px;height:30px;flex:0 0 30px;object-fit:cover;border-radius:50%}
 .community-user-result span{min-width:0;overflow-wrap:anywhere;font-size:12px}
+
+
+/* Desmos calculator selection page and Academic tool card */
+.calculator-tool-symbol{position:relative;z-index:1;color:#fff;font-size:64px;font-weight:600;text-shadow:0 5px 25px #0005}
+.calculator-page-shell{width:min(1120px,calc(100% - 48px));margin:55px auto 90px}
+.calculator-page-heading{max-width:700px;margin-bottom:34px}
+.calculator-page-heading h1{font-size:clamp(34px,6vw,62px);line-height:1.02;letter-spacing:-2px;margin:12px 0}
+.calculator-page-heading h1 span{color:var(--cyan)}
+.calculator-page-heading>p:last-child{color:var(--muted);line-height:1.7}
+.calculator-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.calculator-choice-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:270px;padding:25px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--text);text-decoration:none;transition:transform .2s,border-color .2s}
+.calculator-choice-card:hover,.calculator-choice-card:focus-visible{transform:translateY(-4px);border-color:var(--cyan);outline:none}
+.calculator-choice-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:8px;background:#54d9e814;color:var(--cyan);font-size:29px;font-weight:700;margin-bottom:22px}
+.calculator-choice-label{font:10px var(--mono);letter-spacing:1.4px;color:var(--cyan)}
+.calculator-choice-card h2{font-size:19px;margin:9px 0}
+.calculator-choice-card p{font-size:13px;line-height:1.65;color:var(--muted);margin:0 0 24px}
+.calculator-choice-action{font:10px var(--mono);letter-spacing:1px;color:var(--cyan);margin-top:auto}
+.calculator-page-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:25px}
+@media(max-width:760px){.calculator-choice-grid{grid-template-columns:1fr}.calculator-choice-card{min-height:220px}.calculator-page-shell{width:calc(100% - 36px);margin:35px auto 60px}.calculator-page-heading h1{letter-spacing:-1px}}
