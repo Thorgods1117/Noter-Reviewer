@@ -14,6 +14,10 @@
   const avatarCache = new Map();
   let activeConversationId = null, lastSentAt = 0;
   const seenMessages = new Set(), conversationCache = new Map();
+  let selectedConversationFile = null, selectedGlobalFile = null;
+  const IMAGE_LIMIT = 8 * 1024 * 1024, VIDEO_LIMIT = 20 * 1024 * 1024;
+  const IMAGE_TYPES = ["image/jpeg","image/png","image/webp","image/gif"];
+  const VIDEO_TYPES = ["video/mp4","video/webm","video/quicktime"];
 
   function setAuthStatus(message, error = false) {
     authStatus.textContent = message; authStatus.classList.toggle("is-error", error);
@@ -172,7 +176,31 @@
       });
   }
 
-  function addMessage(message, username, role) {
+  function validateChatFile(file) {
+    if (!file) return "Choose a file first."; 
+    if (IMAGE_TYPES.includes(file.type) && file.size <= IMAGE_LIMIT) return "";
+    if (VIDEO_TYPES.includes(file.type) && file.size <= VIDEO_LIMIT) return "";
+    if (![...IMAGE_TYPES,...VIDEO_TYPES].includes(file.type)) return "Choose a JPG, PNG, WEBP, GIF, MP4, WEBM, or MOV file.";
+    return IMAGE_TYPES.includes(file.type) ? "Images must be 8 MB or smaller." : "Videos must be 20 MB or smaller."; 
+  }
+  async function uploadChatAttachment(file, scope) {
+    const issue = validateChatFile(file); if (issue) throw new Error(issue);
+    const ext = (file.name.split(".").pop() || "file").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8) || "file";
+    const path = scope === "global" ? "global/" + currentUser.id + "/" + crypto.randomUUID() + "." + ext : "conversations/" + activeConversationId + "/" + currentUser.id + "/" + crypto.randomUUID() + "." + ext;
+    const { error } = await client.storage.from("chat-attachments").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+    if (error) throw error;
+    return { attachment_path:path, attachment_type:file.type, attachment_name:file.name.slice(0,180) };
+  }
+  async function renderMessageAttachment(row,message) {
+    if (!message.attachment_path) return;
+    const { data, error } = await client.storage.from("chat-attachments").createSignedUrl(message.attachment_path,3600);
+    if (error) { const note=document.createElement("p"); note.className="chat-attachment-error"; note.textContent="Attachment unavailable."; row.append(note); return; }
+    const wrap=document.createElement("div"); wrap.className="chat-attachment";
+    if ((message.attachment_type || "").startsWith("image/")) { const img=document.createElement("img"); img.src=data.signedUrl; img.alt=message.attachment_name || "Image attachment"; img.loading="lazy"; img.className="chat-attachment-image"; wrap.append(img); }
+    else if ((message.attachment_type || "").startsWith("video/")) { const video=document.createElement("video"); video.src=data.signedUrl; video.controls=true; video.preload="metadata"; video.className="chat-attachment-video"; video.setAttribute("aria-label",message.attachment_name || "Video attachment"); wrap.append(video); }
+    row.append(wrap);
+  }
+  async function addMessage(message, username, role) {
     if (!message || seenMessages.has(message.id)) return;
     seenMessages.add(message.id);
     const row = document.createElement("article"); row.className = "chat-message";
@@ -183,15 +211,16 @@
     const time = document.createElement("time"); const date = new Date(message.created_at);
     time.dateTime = message.created_at; time.textContent = date.toLocaleString([], {dateStyle:"short",timeStyle:"short"});
     meta.append(avatar,name,time);
-    const body = document.createElement("p"); body.className = "chat-message-content"; body.textContent = message.content;
-    const report = makeButton("REPORT","chat-report-button",() => reportMessage(message.id));
-    row.append(meta,body,report); messagesBox.append(row); messagesBox.scrollTop = messagesBox.scrollHeight;
+    if (message.content) { const body=document.createElement("p"); body.className="chat-message-content"; body.textContent=message.content; row.append(body); }
+    const report=makeButton("REPORT","chat-report-button",() => reportMessage(message.id));
+    row.append(meta,report); messagesBox.append(row);
+    await renderMessageAttachment(row,message); messagesBox.scrollTop=messagesBox.scrollHeight;
   }
 
   async function renderMessages(conversationId) {
     messagesBox.replaceChildren(); seenMessages.clear();
     const { data, error } = await client.from("conversation_messages")
-      .select("id,sender_id,content,created_at").eq("conversation_id",conversationId)
+      .select("id,sender_id,content,created_at,attachment_path,attachment_type,attachment_name").eq("conversation_id",conversationId)
       .order("created_at",{ascending:true}).limit(150);
     if (error) throw error;
     const senderIds = [...new Set((data || []).map(m => m.sender_id))];
@@ -267,9 +296,11 @@
   function buildGlobalChat() {
     if ($("global-chat-panel")) return;
     const panel = document.createElement("section"); panel.id = "global-chat-panel"; panel.className = "global-chat-panel";
-    panel.innerHTML = '<div class="global-chat-heading"><div><p class="eyebrow">OPEN TO EVERYONE</p><h3>Community chat</h3></div><span class="community-badge">PUBLIC ROOM</span></div><p class="global-chat-note">Everyone signed in can read and join this conversation. Keep it respectful and do not share private details.</p><div id="global-chat-messages" class="chat-messages" aria-label="Community chat messages" aria-live="polite"><p class="chat-empty">Loading community chat...</p></div><form id="global-chat-form" class="chat-composer"><label class="sr-only" for="global-chat-input">Write to everyone</label><textarea id="global-chat-input" maxlength="500" rows="2" placeholder="Message everyone (500 characters max)..." required></textarea><div class="chat-composer-bottom"><span id="global-chat-count">0 / 500</span><button class="hero-button" type="submit">SEND TO EVERYONE ↗</button></div></form>';
+    panel.innerHTML = '<div class="global-chat-heading"><div><p class="eyebrow">OPEN TO EVERYONE</p><h3>Community chat</h3></div><span class="community-badge">PUBLIC ROOM</span></div><p class="global-chat-note">Everyone signed in can read and join this conversation. Keep it respectful and do not share private details.</p><div id="global-chat-messages" class="chat-messages" aria-label="Community chat messages" aria-live="polite"><p class="chat-empty">Loading community chat...</p></div><form id="global-chat-form" class="chat-composer"><label class="sr-only" for="global-chat-input">Write to everyone</label><textarea id="global-chat-input" maxlength="500" rows="2" placeholder="Message everyone (500 characters max)..."></textarea><div class="chat-composer-bottom"><span id="global-chat-count">0 / 500</span><div class="chat-composer-actions"><input id="global-chat-file" class="chat-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><button id="global-chat-attach" class="secondary-button" type="button">＋ ATTACH</button><span id="global-chat-file-name" class="chat-file-name"></span><button class="hero-button" type="submit">SEND TO EVERYONE ↗</button></div></div></form>';
     $("chat-panel").querySelector(".messaging-layout").before(panel);
     $("global-chat-input").addEventListener("input",() => $("global-chat-count").textContent = $("global-chat-input").value.length + " / 500");
+    $("global-chat-attach").addEventListener("click",() => $("global-chat-file").click());
+    $("global-chat-file").addEventListener("change",event => { selectedGlobalFile=event.target.files?.[0]||null; $("global-chat-file-name").textContent=selectedGlobalFile?.name||""; });
     $("global-chat-form").addEventListener("submit",sendGlobalMessage);
   }
 
@@ -279,7 +310,7 @@
   function isChatAdmin() {
     return ["admin","owner"].includes(currentProfile?.role);
   }
-  function addGlobalMessage(message, profile = {}) {
+  async function addGlobalMessage(message, profile = {}) {
     const box = $("global-chat-messages"); if (!box || !message) return;
     const row = document.createElement("article"); row.className = "chat-message";
     row.dataset.globalMessage = message.id;
@@ -288,15 +319,16 @@
     const name = document.createElement("strong"); name.textContent = profile.username || "ARCADE Player"; applyRoleStyle(name, profile.role);
     const time = document.createElement("time"); time.textContent = new Date(message.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
     meta.append(avatar,name,time);
-    const body = document.createElement("p"); body.className = "chat-message-content"; body.textContent = message.content;
+    if (message.content) { const body=document.createElement("p"); body.className="chat-message-content"; body.textContent=message.content; row.append(body); }
     const actions = document.createElement("div"); actions.className = "chat-message-actions";
     actions.append(makeButton("REPORT","chat-report-button",() => reportMessage(message.id)));
     if (isChatAdmin()) actions.append(makeButton("DELETE","chat-delete-button",() => deleteGlobalMessage(message.id)));
-    row.append(meta,body,actions); box.append(row);
+    row.append(meta,actions); box.append(row);
+    await renderMessageAttachment(row,message);
   }
   async function loadGlobalMessages() {
     const box = $("global-chat-messages"); if (!box) return;
-    const { data, error } = await client.from("chat_messages").select("id,sender_id,content,created_at").order("created_at",{ascending:true}).limit(100);
+    const { data, error } = await client.from("chat_messages").select("id,sender_id,content,created_at,attachment_path,attachment_type,attachment_name").order("created_at",{ascending:true}).limit(100);
     if (error) { box.textContent = "Could not load the community chat: " + error.message; return; }
     box.replaceChildren();
     const ids = [...new Set((data || []).map(m => m.sender_id))];
@@ -371,10 +403,16 @@
     const input = $("global-chat-input"), content = input.value.trim();
     if (!content || content.length > 500) return;
     const button = $("global-chat-form").querySelector("button[type=submit]"); button.disabled = true;
-    const { error } = await client.from("chat_messages").insert({sender_id:currentUser.id,content});
-    button.disabled = false;
-    if (error) return setChatStatus(error.message,true);
-    input.value = ""; $("global-chat-count").textContent = "0 / 500";
+    const file=selectedGlobalFile;
+    if(!content&&!file) { button.disabled=false; return setChatStatus("Write a message or attach a file.",true); }
+    try {
+      let attachment={}; if(file) attachment=await uploadChatAttachment(file,"global");
+      const { error } = await client.from("chat_messages").insert({sender_id:currentUser.id,content,...attachment});
+      if(error) throw error;
+      input.value=""; selectedGlobalFile=null; $("global-chat-file").value=""; $("global-chat-file-name").textContent="";
+      $("global-chat-count").textContent="0 / 500"; setChatStatus("Message sent.");
+    } catch(error) { setChatStatus(error.message||"Could not send your message.",true); }
+    finally { button.disabled=false; }
   }
 
   function subscribeGlobalChat() {
@@ -454,20 +492,26 @@
     await loadConversations(activeConversationId);
   });
 
+  $("chat-attach").addEventListener("click",()=>$("chat-file").click());
+  $("chat-file").addEventListener("change",event=>{ selectedConversationFile=event.target.files?.[0]||null; $("chat-file-name").textContent=selectedConversationFile?.name||""; });
   chatInput.addEventListener("input", () => { charCount.textContent = chatInput.value.length + " / 500"; });
   chatForm.addEventListener("submit", async event => {
     event.preventDefault();
     const content = chatInput.value.trim();
-    if (!content || !activeConversationId) return;
+    const file=selectedConversationFile;
+    if ((!content&&!file) || !activeConversationId) return;
     if (content.length > 500) return setChatStatus("Messages must be 500 characters or fewer.",true);
     if (Date.now() - lastSentAt < 1500) return setChatStatus("Please wait a moment before sending another message.");
     const button = chatForm.querySelector("button[type=submit]"); button.disabled = true;
     try {
+      let attachment={}; if(file) attachment=await uploadChatAttachment(file,activeConversationId);
       const { error } = await client.from("conversation_messages").insert({
-        conversation_id:activeConversationId, sender_id:currentUser.id, content
+        conversation_id:activeConversationId, sender_id:currentUser.id, content,...attachment
       });
       if (error) throw error;
-      lastSentAt = Date.now(); chatInput.value = ""; charCount.textContent = "0 / 500"; setChatStatus("Message sent.");
+      lastSentAt=Date.now(); chatInput.value=""; selectedConversationFile=null;
+      $("chat-file").value=""; $("chat-file-name").textContent="";
+      charCount.textContent="0 / 500"; setChatStatus("Message sent.");
     } catch (error) { setChatStatus(error.message || "Could not send your message.",true); }
     finally { button.disabled = false; chatInput.focus(); }
   });
