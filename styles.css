@@ -792,7 +792,7 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 }
 
 
-/* v17.5.0 — Account and community chat */
+/* v17.5.1 — Account-aware community navigation and tour */
 .community-link {
   display:inline-flex; align-items:center; justify-content:center;
   padding:9px 13px; border:1px solid var(--line); border-radius:6px;
@@ -849,3 +849,8 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
   .community-panel-heading { align-items:flex-start; }
   .chat-messages { height:55vh; }
 }
+
+/* v17.5.1 — Give the longer signed-out navigation label room without
+   shifting the existing search, theme control, or logo. */
+#community-nav { min-width: 116px; text-align: center; }
+@media(max-width:700px) { #community-nav { min-width: 0; } }
