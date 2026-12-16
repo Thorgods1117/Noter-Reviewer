@@ -873,3 +873,24 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .conversation-main .chat-messages{height:min(48vh,480px);margin-top:0}
 .conversation-main .chat-composer{margin-bottom:0}
 @media(max-width:760px){.messaging-layout{grid-template-columns:1fr}.conversation-list{max-height:190px}.conversation-main .chat-messages{height:42vh}}
+
+/* v17.7.0 — profile pictures, public community room, and per-chat notification controls */
+.profile-controls{display:flex;align-items:center;gap:14px;margin:-7px 0 22px;padding:13px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.profile-avatar,.chat-avatar{width:38px;height:38px;flex:0 0 38px;object-fit:cover;border-radius:50%;border:1px solid var(--line);background:var(--panel2)}
+.profile-avatar{width:58px;height:58px;flex-basis:58px}
+.avatar-upload-label{display:flex;flex-direction:column;gap:7px;color:var(--cyan);font:10px var(--mono);letter-spacing:1px}
+.avatar-upload-label input{max-width:220px;color:var(--muted);font:11px var(--sans)}
+.profile-controls small,#avatar-status{color:var(--muted);font-size:10px}
+#avatar-status{margin-left:auto}
+.global-chat-panel{margin:0 0 20px;padding:18px;border:1px solid var(--line);border-radius:9px;background:linear-gradient(145deg,var(--panel2),var(--panel))}
+.global-chat-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.global-chat-heading h3{margin:0;font-size:22px}
+.global-chat-note{color:var(--muted);font-size:12px;line-height:1.6}
+.global-chat-panel .chat-messages{height:min(42vh,400px);min-height:220px}
+.chat-message-meta{justify-content:flex-start}
+.chat-message-meta time{margin-left:auto}
+.conversation-row{display:flex;align-items:stretch;gap:5px}
+.conversation-row .conversation-item{flex:1;min-width:0}
+.conversation-mute-button{align-self:center;max-width:84px;padding:7px 5px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--muted);font:7px var(--mono);cursor:pointer}
+.conversation-mute-button:hover{border-color:var(--cyan);color:var(--cyan)}
+@media(max-width:700px){.profile-controls{flex-wrap:wrap}.global-chat-panel{padding:13px}#avatar-status{width:100%;margin-left:72px}}
