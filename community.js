@@ -401,10 +401,9 @@
   async function sendGlobalMessage(event) {
     event.preventDefault();
     const input = $("global-chat-input"), content = input.value.trim();
-    if (!content || content.length > 500) return;
-    const button = $("global-chat-form").querySelector("button[type=submit]"); button.disabled = true;
     const file=selectedGlobalFile;
-    if(!content&&!file) { button.disabled=false; return setChatStatus("Write a message or attach a file.",true); }
+    if ((!content&&!file) || content.length > 500) return;
+    const button = $("global-chat-form").querySelector("button[type=submit]"); button.disabled = true;
     try {
       let attachment={}; if(file) attachment=await uploadChatAttachment(file,"global");
       const { error } = await client.from("chat_messages").insert({sender_id:currentUser.id,content,...attachment});
