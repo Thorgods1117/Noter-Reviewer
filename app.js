@@ -485,7 +485,7 @@
       const steps = [
         { target: ".search-wrap", title: "FIND A GAME", text: "Use the search bar to quickly find a game by name." },
         { target: ".hero-button", title: "EXPLORE GAMES", text: "I'll click this button to reveal the game collection." },
-        { target: "#favorites-section", title: "YOUR FAVORITES", text: "When you're signed in, favorite games from their game pages and find them saved here." },
+        { target: "#library", title: "YOUR FAVORITES", text: "Sign in, open any game, and press its star button. Your saved games will appear in the Your Favorites section on this page." },
         { target: "#popular-section", title: "MOST POPULAR", text: "These games are ranked by visitors who spend at least 30 seconds actively playing. You don't need an account to count." },
         { target: "#academic-section", title: "ACADEMIC GAMES", text: "Educational games appear in their own section below the regular games." },
         { target: "#theme-toggle", title: "MAKE IT YOURS", text: "Use this button to switch between light and dark themes." },
