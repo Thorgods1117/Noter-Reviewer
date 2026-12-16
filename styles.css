@@ -1053,3 +1053,27 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .profile-view-role,.profile-view-joined { color:var(--muted,#aab3c5); margin:6px 0; }
 .profile-view-actions { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:20px; }
 .profile-visibility-setting { margin:18px 0; }
+
+
+/* Profile description and opt-in game activity */
+.profile-description-form textarea {
+  width:100%; min-height:88px; resize:vertical; padding:12px;
+  border:1px solid var(--line,rgba(255,255,255,.16)); border-radius:10px;
+  background:var(--surface,rgba(255,255,255,.04)); color:inherit; font:inherit;
+}
+.profile-view-description {
+  margin:16px auto 18px; max-width:520px; line-height:1.6;
+  white-space:pre-wrap; overflow-wrap:anywhere; color:var(--text,#fff);
+}
+.profile-play-section {
+  margin:18px 0 4px; padding-top:16px; border-top:1px solid var(--line,rgba(255,255,255,.14));
+  text-align:left;
+}
+.profile-play-section h4 { margin:0 0 10px; font-size:.78rem; letter-spacing:.12em; }
+.profile-play-list { display:flex; flex-wrap:wrap; gap:8px; }
+.profile-play-list a {
+  display:inline-flex; padding:7px 11px; border-radius:999px;
+  background:rgba(139,92,246,.14); border:1px solid rgba(139,92,246,.35);
+  color:inherit; text-decoration:none; font-size:.88rem;
+}
+.profile-play-list a:hover { border-color:var(--accent,#8b5cf6); }
