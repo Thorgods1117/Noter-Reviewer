@@ -77,7 +77,7 @@
       if (realtimeChannel) { await client.removeChannel(realtimeChannel); realtimeChannel = null; }
       return;
     }
-    const { data: profile, error } = await client.from("profiles").select("id,username,avatar_url,role").eq("id", currentUser.id).maybeSingle();
+    const { data: profile, error } = await client.from("profiles").select("id,username,avatar_url,role,is_profile_public").eq("id", currentUser.id).maybeSingle();
     if (error) throw error;
     if (!profile) throw new Error("Your profile is not ready yet. Please refresh in a moment.");
     currentProfile = profile; $("current-username").textContent = profile.username;
@@ -157,6 +157,7 @@
     $("active-chat-title").textContent = conversation.displayName;
     $("rename-group-button").classList.toggle("hidden",
       !conversation.is_group || conversation.created_by !== currentUser.id);
+    $("leave-group-button").classList.toggle("hidden", !conversation.is_group);
     [...$("conversation-list").querySelectorAll(".conversation-item")].forEach(button => {
       button.classList.toggle("is-active", button.closest(".conversation-row")?.dataset?.conversationId === id);
     });
@@ -207,7 +208,7 @@
     const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const avatar = document.createElement("img"); avatar.className = "chat-avatar";
     avatar.alt = ""; avatar.src = avatarCache.get(message.sender_id) || defaultAvatar();
-    const name = document.createElement("strong"); name.textContent = username || "ARCADE Player"; applyRoleStyle(name, role);
+    const name = document.createElement("button"); name.type="button"; name.className="chat-profile-link"; name.textContent = username || "ARCADE Player"; applyRoleStyle(name, role); name.addEventListener("click",()=>openPublicProfile(message.sender_id));
     const time = document.createElement("time"); const date = new Date(message.created_at);
     time.dateTime = message.created_at; time.textContent = date.toLocaleString([], {dateStyle:"short",timeStyle:"short"});
     meta.append(avatar,name,time);
@@ -286,6 +287,56 @@
     event.target.value = "";
   }
 
+  async function openPublicProfile(userId) {
+    if (!userId || userId === currentUser.id) return;
+    const { data: profile, error } = await client.from("profiles")
+      .select("id,username,avatar_url,role,created_at,is_profile_public").eq("id",userId).maybeSingle();
+    if (error) return setChatStatus(error.message,true);
+    if (!profile || !profile.is_profile_public) return setChatStatus("This profile is private or unavailable.");
+    const { data: blockRow, error: blockError } = await client.from("user_blocks")
+      .select("blocked_id").eq("blocked_id",userId).maybeSingle();
+    if (blockError) return setChatStatus(blockError.message,true);
+    const isBlocked = !!blockRow;
+    const dialog = document.createElement("dialog"); dialog.className="profile-view-dialog";
+    const card=document.createElement("div"); card.className="profile-view-card";
+    const avatar=document.createElement("img"); avatar.className="profile-view-avatar"; avatar.alt=""; avatar.src=profile.avatar_url||defaultAvatar();
+    const heading=document.createElement("h3"); heading.textContent=profile.username;
+    const role=document.createElement("p"); role.className="profile-view-role"; role.textContent=(profile.role||"member").replace("-"," ").toUpperCase();
+    const joined=document.createElement("p"); joined.className="profile-view-joined"; joined.textContent="ARCADE member since "+new Date(profile.created_at).toLocaleDateString();
+    const actions=document.createElement("div"); actions.className="profile-view-actions";
+    const blockButton=makeButton(isBlocked?"UNBLOCK USER":"BLOCK USER",isBlocked?"secondary-button":"chat-delete-button",async()=>{
+      blockButton.disabled=true;
+      try {
+        const result = isBlocked
+          ? await client.from("user_blocks").delete().eq("blocked_id",userId)
+          : await client.from("user_blocks").insert({blocker_id:currentUser.id,blocked_id:userId});
+        if(result.error) throw result.error;
+        dialog.close(); dialog.remove();
+        setChatStatus(isBlocked?"User unblocked.":"User blocked. Direct messaging between you will be disabled.");
+        if(activeConversationId) await loadConversations(activeConversationId);
+      } catch(e){setChatStatus(e.message||"Could not update block settings.",true);blockButton.disabled=false;}
+    });
+    const close=makeButton("CLOSE","secondary-button",()=>{dialog.close();dialog.remove();});
+    actions.append(blockButton,close); card.append(avatar,heading,role,joined,actions); dialog.append(card);
+    document.body.append(dialog); dialog.addEventListener("click",e=>{if(e.target===dialog){dialog.close();dialog.remove();}});
+    dialog.showModal();
+  }
+
+  async function leaveActiveGroup() {
+    const conversation=conversationCache.get(activeConversationId);
+    if(!conversation?.is_group) return;
+    if(!window.confirm("Leave "+conversation.displayName+"? You will no longer see its messages unless someone adds you again.")) return;
+    const leavingId=activeConversationId;
+    if(realtimeChannel){await client.removeChannel(realtimeChannel);realtimeChannel=null;}
+    const {error}=await client.from("conversation_members").delete()
+      .eq("conversation_id",leavingId).eq("user_id",currentUser.id);
+    if(error) return setChatStatus(error.message||"Could not leave this group.",true);
+    activeConversationId=null; messagesBox.replaceChildren();
+    $("active-chat-title").textContent="Choose a conversation";
+    await loadConversations();
+    setChatStatus("You left the group.");
+  }
+
   async function toggleConversationMute(id, muted) {
     const { error } = await client.from("conversation_members").update({notifications_silenced:muted})
       .eq("conversation_id",id).eq("user_id",currentUser.id);
@@ -316,7 +367,7 @@
     row.dataset.globalMessage = message.id;
     const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const avatar = document.createElement("img"); avatar.className = "chat-avatar"; avatar.alt = ""; avatar.src = profile.avatar_url || defaultAvatar();
-    const name = document.createElement("strong"); name.textContent = profile.username || "ARCADE Player"; applyRoleStyle(name, profile.role);
+    const name = document.createElement("button"); name.type="button"; name.className="chat-profile-link"; name.textContent = profile.username || "ARCADE Player"; applyRoleStyle(name, profile.role); name.addEventListener("click",()=>openPublicProfile(message.sender_id));
     const time = document.createElement("time"); time.textContent = new Date(message.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
     meta.append(avatar,name,time);
     if (message.content) { const body=document.createElement("p"); body.className="chat-message-content"; body.textContent=message.content; row.append(body); }
@@ -479,6 +530,8 @@
       await loadConversations(id);
     } catch (error) { setChatStatus(error.message || "Could not create the group.",true); }
   });
+
+  $("leave-group-button").addEventListener("click",leaveActiveGroup);
 
   $("rename-group-button").addEventListener("click", async () => {
     const conversation = conversationCache.get(activeConversationId);
