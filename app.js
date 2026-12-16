@@ -418,15 +418,19 @@
       const flyToTarget = (target) => {
         if (!target) return;
         const rect = target.getBoundingClientRect();
-        const current = robot.getBoundingClientRect();
-        const startLeft = current.left + current.width / 2;
-        const startTop = current.top + current.height / 2;
-        const endLeft = Math.max(45, Math.min(window.innerWidth - 45, rect.left + rect.width / 2));
-        const endTop = Math.max(105, Math.min(window.innerHeight - 45, rect.top + rect.height / 2));
+        // The robot's fixed starting anchor is the lower-right corner. Always
+        // calculate transforms from that anchor, not its already-transformed box.
+        // This prevents the teleport that occurred after the first tour stop.
+        const anchorLeft = window.innerWidth - 24 - 82;
+        const anchorTop = window.innerHeight - 24 - 82;
+        const endLeft = Math.max(24, Math.min(window.innerWidth - 106, rect.left + rect.width / 2 - 41));
+        const endTop = Math.max(24, Math.min(window.innerHeight - 106, rect.top + rect.height / 2 - 41));
+        const bubble = robot.querySelector(".robot-home-bubble");
+        bubble.classList.toggle("alfred-bubble-below", endTop < 190);
         robot.classList.remove("alfred-home-flying", "alfred-home-flying-out", "alfred-tour-positioned");
         robot.classList.add("alfred-tour-visible");
-        robot.style.setProperty("--alfred-fly-x", `${endLeft - startLeft}px`);
-        robot.style.setProperty("--alfred-fly-y", `${endTop - startTop}px`);
+        robot.style.setProperty("--alfred-fly-x", `${endLeft - anchorLeft}px`);
+        robot.style.setProperty("--alfred-fly-y", `${endTop - anchorTop}px`);
         void robot.offsetWidth;
         requestAnimationFrame(() => robot.classList.add("alfred-home-flying"));
         window.setTimeout(() => {
@@ -464,7 +468,16 @@
         if (index >= steps.length) {
           document.querySelectorAll(".alfred-tour-highlight").forEach(el => el.classList.remove("alfred-tour-highlight"));
           try { localStorage.setItem(TOUR_KEY, "yes"); } catch (_) {}
-          finishAtExplore("Thanks for taking the tour! Let's explore the games.", false);
+          // Finish from the current location. Do not send Alfred back to the
+          // lower-right corner or leave the Explore button highlighted.
+          robot.querySelector(".robot-heading").textContent = "TOUR COMPLETE!";
+          robot.querySelector(".robot-message").textContent = "Thanks for taking the tour! Enjoy exploring ARCADE.";
+          next.hidden = true;
+          window.setTimeout(() => {
+            robot.classList.remove("alfred-home-flying", "alfred-tour-positioned");
+            robot.classList.add("alfred-home-flying-out");
+            window.setTimeout(() => robot.remove(), 950);
+          }, 1700);
           return;
         }
         showStep();
