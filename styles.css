@@ -995,3 +995,14 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .settings-form .submission-confirm{display:flex;align-items:flex-start;gap:10px;width:100%;min-width:0;}
 .settings-form .submission-confirm input[type="checkbox"]{width:17px;min-width:17px;height:17px;flex:0 0 17px;margin:3px 0 0;padding:0;}
 .settings-form .submission-confirm span{display:block;flex:1;min-width:0;overflow-wrap:anywhere;}
+
+
+/* Coming soon card at the end of the complete game collection */
+.coming-soon-wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:18px}
+.coming-soon-card{cursor:default;opacity:.88}
+.coming-soon-card:hover{transform:none;border-color:var(--line)}
+.coming-soon-card .game-art{background:linear-gradient(135deg,#202b3c,#39445a)}
+.coming-soon-icon{position:relative;z-index:1;display:grid;place-items:center;width:66px;height:66px;border:2px dashed #b8c3d6;border-radius:18px;color:#e0e7f2;font-size:42px;font-weight:400}
+.coming-soon-spark{position:absolute;top:20px;right:calc(50% - 58px);z-index:1;color:#54d9e8;font-size:22px}
+@media(max-width:900px){.coming-soon-wrap{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.coming-soon-wrap{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
