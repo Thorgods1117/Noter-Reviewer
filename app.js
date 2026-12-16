@@ -277,14 +277,23 @@
         card.style.setProperty("--card-index", index);
         academicGrid.append(card);
       });
-      const hasAcademicGames = games.some(isAcademic);
-      academicSection?.classList.toggle("hidden", !hasAcademicGames);
-      academicEmpty?.classList.toggle("hidden", academicGames.length !== 0);
+      // The Desmos calculator tool is always available in Academic, even
+      // when there are no academic game rows or a game search is active.
+      const calculatorCard = document.createElement("a");
+      calculatorCard.className = "game-card calculator-tool-card game-card-enter";
+      calculatorCard.href = "calculator.html";
+      calculatorCard.style.setProperty("--card-index", academicGames.length);
+      calculatorCard.setAttribute("aria-label", "Open Desmos calculators");
+      calculatorCard.innerHTML = `<div class="game-art tile-blue"><span class="calculator-tool-symbol" aria-hidden="true">∑</span><span class="play-overlay">CHOOSE A CALCULATOR ↗</span></div><div class="game-card-details"><h3>DESMOS CALCULATORS</h3><span class="genre-tag">MATH TOOLS</span></div>`;
+      academicGrid.append(calculatorCard);
+
+      academicSection?.classList.remove("hidden");
+      academicEmpty?.classList.toggle("hidden", academicGames.length !== 0 || term.length === 0);
     }
 
     count.textContent = String(regularGames.length).padStart(2, "0");
     const academicCount = $("academic-count");
-    if (academicCount) academicCount.textContent = String(academicGames.length).padStart(2, "0");
+    if (academicCount) academicCount.textContent = String(academicGames.length + 1).padStart(2, "0");
     empty.classList.toggle("hidden", filtered.length !== 0);
 
     if (filtered.length === 0) {
