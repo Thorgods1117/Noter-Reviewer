@@ -779,3 +779,14 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
   z-index: 100202 !important;
   pointer-events: auto !important;
 }
+
+
+/* v17.4.4: Place Alfred's theme-toggle speech bubble to the left so it never
+   gets clipped by the right edge of the browser window. */
+.alfred-home-tour .robot-home-bubble.alfred-bubble-left {
+  left: auto !important;
+  right: calc(100% + 14px) !important;
+  top: 0 !important;
+  bottom: auto !important;
+  transform: none !important;
+}
