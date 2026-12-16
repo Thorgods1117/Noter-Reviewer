@@ -60,6 +60,30 @@
 
   if (window.supabase && cfg.url && cfg.anonKey) {
     client = window.supabase.createClient(cfg.url, cfg.anonKey);
+    function defaultAvatar() {
+      return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#26364d"/><circle cx="32" cy="23" r="12" fill="#9aabc2"/><path d="M10 60c2-14 10-21 22-21s20 7 22 21" fill="#9aabc2"/></svg>');
+    }
+    $("settings-avatar-upload").addEventListener("change", async event => {
+      const file=event.target.files?.[0]; if(!file||!currentUser) return;
+      const message=$("settings-avatar-status");
+      const allowed=["image/png","image/jpeg","image/webp","image/gif"];
+      if(!allowed.includes(file.type)||file.size>2*1024*1024) {
+        status(message,"Choose a PNG, JPG, WEBP, or GIF image under 2 MB.",true); event.target.value=""; return;
+      }
+      const input=$("settings-avatar-upload"); input.disabled=true; status(message,"Uploading profile picture...");
+      try {
+        const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"}[file.type];
+        const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+        const {error:uploadError}=await client.storage.from("avatars").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+        if(uploadError) throw uploadError;
+        const {data}=client.storage.from("avatars").getPublicUrl(path);
+        const {error:updateError}=await client.from("profiles").update({avatar_url:data.publicUrl}).eq("id",currentUser.id);
+        if(updateError) throw updateError;
+        $("settings-avatar-preview").src=data.publicUrl;
+        status(message,"Profile picture updated!");
+      } catch(error) { status(message,error.message||"Could not upload your profile picture.",true); }
+      finally { input.disabled=false; event.target.value=""; }
+    });
     async function loadAccount(session) {
       currentUser = session?.user || null;
       $("account-signed-in").classList.toggle("hidden", !currentUser);
@@ -72,11 +96,12 @@
       }
       $("account-email").textContent = currentUser.email || "Email unavailable";
       $("recovery-email").value = currentUser.email || "";
-      const { data, error } = await client.from("profiles").select("username").eq("id", currentUser.id).maybeSingle();
+      const { data, error } = await client.from("profiles").select("username,avatar_url").eq("id", currentUser.id).maybeSingle();
       if (error) status(accountStatus, "Could not load your profile: " + error.message, true);
       else {
         $("account-username").textContent = data?.username || "Player";
         $("new-username").value = data?.username || "";
+        $("settings-avatar-preview").src = data?.avatar_url || defaultAvatar();
       }
     }
     client.auth.getSession().then(({ data }) => loadAccount(data?.session || null));
