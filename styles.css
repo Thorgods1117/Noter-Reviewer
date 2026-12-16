@@ -700,3 +700,10 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
   opacity: 0;
   transform: translate(125vw, -35px) rotate(12deg);
 }
+
+/* v17.4.0: keep Alfred at the section he has flown to between tour steps. */
+.alfred-home-tour.alfred-tour-positioned {
+  opacity: 1;
+  transform: translate(var(--alfred-fly-x), var(--alfred-fly-y));
+  transition: transform .35s ease, opacity .25s ease;
+}
