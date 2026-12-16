@@ -714,3 +714,50 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
   top: 92px;
   bottom: auto;
 }
+
+
+/* v17.4.2: stable Alfred tour positioning. The robot moves with left/top,
+   not accumulated transforms, so each stop starts from the actual last stop. */
+.alfred-home-tour {
+  left: auto;
+  top: auto;
+  right: 24px;
+  bottom: 24px;
+  width: 82px;
+  height: 82px;
+  transform: none !important;
+  transition: left 1.2s cubic-bezier(.18,.75,.25,1), top 1.2s cubic-bezier(.18,.75,.25,1), opacity .3s ease !important;
+  opacity: 1;
+}
+.alfred-home-tour.alfred-tour-visible {
+  transform: none !important;
+  opacity: 1;
+}
+.alfred-home-tour .robot-home-bubble {
+  left: 50%;
+  right: auto;
+  bottom: calc(100% + 14px);
+  top: auto;
+  width: min(300px, calc(100vw - 24px));
+  max-height: min(45vh, 260px);
+  overflow-y: auto;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+.alfred-home-tour .robot-home-bubble.alfred-bubble-below {
+  top: calc(100% + 14px);
+  bottom: auto;
+}
+.alfred-home-tour.alfred-home-flying-out {
+  left: calc(100vw + 110px) !important;
+  top: -120px !important;
+  right: auto !important;
+  bottom: auto !important;
+  opacity: 0;
+  transform: none !important;
+  transition: left .9s ease-in, top .9s ease-in, opacity .35s ease !important;
+}
+.alfred-home-tour .robot-home-bubble { opacity: 1; visibility: visible; }
+@media (max-width: 600px) {
+  .alfred-home-tour .robot-home-bubble { width: min(270px, calc(100vw - 24px)); }
+}
