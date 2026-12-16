@@ -19,6 +19,11 @@
 
   let games = [];
   let supabaseClient = null;
+  let currentSession = null;
+  const favoritesSection = $("favorites-section");
+  const favoritesGrid = $("favorites-grid");
+  const popularSection = $("popular-section");
+  const popularGrid = $("popular-grid");
   const TOUR_KEY = "arcade-alfred-tour-completed-v1";
   const SKIP_KEY = "arcade-alfred-tour-skipped-v1";
   // Returning visitors who completed or permanently skipped the tour should
@@ -143,6 +148,50 @@
   }
 
 
+
+  async function renderFavorites() {
+    if (!favoritesSection || !favoritesGrid || !supabaseClient) return;
+    const user = currentSession?.user;
+    favoritesSection.classList.toggle("hidden", !user);
+    favoritesGrid.replaceChildren();
+    if (!user) return;
+    const { data, error } = await supabaseClient
+      .from("game_favorites").select("game_id").eq("user_id", user.id);
+    if (error) { console.warn("Could not load favorites:", error.message); return; }
+    const ids = new Set((data || []).map((item) => String(item.game_id)));
+    const rows = games.filter((row) => ids.has(String(row.id)));
+    rows.forEach((row, index) => favoritesGrid.append(makeCard(row, index)));
+    const emptyFavorites = $("favorites-empty");
+    if (emptyFavorites) emptyFavorites.classList.toggle("hidden", rows.length > 0);
+  }
+
+  async function renderPopularGames() {
+    if (!popularGrid || !supabaseClient) return;
+    popularGrid.replaceChildren();
+    const { data, error } = await supabaseClient
+      .from("game_play_events").select("game_id");
+    if (error) { console.warn("Could not load popular games:", error.message); return; }
+    const counts = new Map();
+    (data || []).forEach((item) => {
+      const key = String(item.game_id);
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    const ranked = games
+      .filter((row) => (counts.get(String(row.id)) || 0) > 0)
+      .sort((a, b) => (counts.get(String(b.id)) || 0) - (counts.get(String(a.id)) || 0))
+      .slice(0, 6);
+    ranked.forEach((row, index) => {
+      const card = makeCard(row, index);
+      const badge = document.createElement("span");
+      badge.className = "popular-play-count";
+      badge.textContent = (counts.get(String(row.id)) || 0) + " PLAYERS";
+      card.querySelector(".game-card-details")?.append(badge);
+      popularGrid.append(card);
+    });
+    const noPopular = $("popular-empty");
+    if (noPopular) noPopular.classList.toggle("hidden", ranked.length > 0);
+  }
+
   function renderSuggestions() {
     if (!suggestions) return;
     const term = search.value.trim().toLowerCase();
@@ -259,8 +308,13 @@
         communityNav.textContent = session?.user ? "COMMUNITY ↗" : "SIGN UP / SIGN IN ↗";
         communityNav.setAttribute("aria-label", session?.user ? "Open the community chat" : "Sign up or sign in to join the community");
       };
-      client.auth.getSession().then(({ data }) => updateCommunityNav(data?.session || null));
-      client.auth.onAuthStateChange((_event, session) => updateCommunityNav(session));
+      const applySession = (session) => {
+        currentSession = session || null;
+        updateCommunityNav(currentSession);
+        renderFavorites();
+      };
+      client.auth.getSession().then(({ data }) => applySession(data?.session || null));
+      client.auth.onAuthStateChange((_event, session) => applySession(session));
 
       const { data, error } = await client
         .from(cfg.table || "Games")
@@ -289,6 +343,8 @@
 
       setStatus("LIVE FROM SUPABASE");
       render();
+      await renderFavorites();
+      await renderPopularGames();
 
       if (games.length === 0) {
         empty.querySelector("h3").textContent = "No games to display";
@@ -429,6 +485,8 @@
       const steps = [
         { target: ".search-wrap", title: "FIND A GAME", text: "Use the search bar to quickly find a game by name." },
         { target: ".hero-button", title: "EXPLORE GAMES", text: "I'll click this button to reveal the game collection." },
+        { target: "#favorites-section", title: "YOUR FAVORITES", text: "When you're signed in, favorite games from their game pages and find them saved here." },
+        { target: "#popular-section", title: "MOST POPULAR", text: "These games are ranked by visitors who spend at least 30 seconds actively playing. You don't need an account to count." },
         { target: "#academic-section", title: "ACADEMIC GAMES", text: "Educational games appear in their own section below the regular games." },
         { target: "#theme-toggle", title: "MAKE IT YOURS", text: "Use this button to switch between light and dark themes." },
         { target: "#community-nav", title: "JOIN THE COMMUNITY", text: "When you're signed out, this link lets you create an account or sign in. Once you're signed in, it becomes the Community tab where you can chat with other players." }
