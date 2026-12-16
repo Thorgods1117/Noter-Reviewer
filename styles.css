@@ -914,3 +914,14 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .chat-role-co-designer{color:#c9a0ff;text-shadow:0 0 9px #a66bff88}
 .chat-role-co-designer::before{display:inline-block;content:"CO-DESIGNER";background:#a66bff18}
 @keyframes arcade-owner-glow{0%,100%{text-shadow:0 0 5px #ffbd4366}50%{text-shadow:0 0 13px #ffbd43,0 0 20px #ffbd4366}}
+
+
+/* v18.0.0 — favorites and popularity sections */
+.feature-section{margin:0 0 48px;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.feature-section .game-grid{margin-top:16px}
+.popular-play-count{display:inline-block;margin-top:7px;color:var(--cyan);font:9px var(--mono);letter-spacing:.8px}
+.favorite-game-button{padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--text);font:10px var(--mono);letter-spacing:.7px;cursor:pointer}
+.favorite-game-button:hover,.favorite-game-button.is-favorite{border-color:#f5c84c;color:#f5c84c}
+.favorite-game-button:disabled{opacity:.6;cursor:wait}
+.player-actions{flex-wrap:wrap}
+@media(max-width:650px){.feature-section{padding:14px}.favorite-game-button{width:100%}}
