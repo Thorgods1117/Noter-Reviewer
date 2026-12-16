@@ -23,11 +23,9 @@
   const SKIP_KEY = "arcade-alfred-tour-skipped-v1";
   // Returning visitors who completed or permanently skipped the tour should
   // see the game library immediately, without pressing Explore again.
-  let hasExplored = (() => {
-    try {
-      return localStorage.getItem(TOUR_KEY) === "yes" || localStorage.getItem(SKIP_KEY) === "yes";
-    } catch (_) { return false; }
-  })();
+  // Always show the game library immediately. Alfred's first-visit tour
+  // remains available, but visitors do not have to finish it to see games.
+  let hasExplored = true;
 
   function field(row, names) {
     for (const name of names) {
