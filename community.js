@@ -328,9 +328,7 @@
       .neq("id",currentUser.id).order("username").limit(200);
     if (error) return setChatStatus(error.message,true);
     if (!profiles?.length) return setChatStatus("No other accounts are available yet.");
-    const chosen = window.prompt("Enter the exact username of the person you want to message:
-
-" +
+    const chosen = window.prompt("Enter the exact username of the person you want to message:\n\n" +
       profiles.map(p => p.username).join(", "));
     if (!chosen?.trim()) return;
     const target = profiles.find(p => p.username.toLowerCase() === chosen.trim().toLowerCase());
@@ -352,9 +350,7 @@
     const groupName = window.prompt("What should the group be called? (1–60 characters)");
     if (!groupName?.trim()) return;
     if (groupName.trim().length > 60) return setChatStatus("Group names must be 60 characters or fewer.",true);
-    const entered = window.prompt("Enter usernames to add, separated by commas:
-
-" + profiles.map(p => p.username).join(", "));
+    const entered = window.prompt("Enter usernames to add, separated by commas:\n\n" + profiles.map(p => p.username).join(", "));
     if (!entered?.trim()) return;
     const wanted = entered.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
     const selected = profiles.filter(p => wanted.includes(p.username.toLowerCase()));
