@@ -900,3 +900,17 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .arcade-notification-toast.is-visible{opacity:1;transform:translateY(0);pointer-events:auto}
 .arcade-notification-toast:hover{background:var(--panel2);border-color:var(--accent)}
 :root[data-theme="light"] .arcade-notification-toast{box-shadow:0 14px 42px #17223522}
+
+
+/* v17.8.0 — verified staff role name effects */
+.chat-name{position:relative;display:inline-flex;align-items:center;gap:7px;isolation:isolate}
+.chat-name::before{content:"";display:none;flex:0 0 auto;padding:3px 5px;border:1px solid currentColor;border-radius:4px;font:700 7px var(--mono);letter-spacing:.8px;line-height:1}
+.chat-role-admin{color:#ff7777;text-shadow:0 0 8px #ff3b3b88}
+.chat-role-admin::before{display:inline-block;content:"ADMIN";background:#ff3b3b18}
+.chat-role-moderator{color:#64d9f2;text-shadow:0 0 8px #36c9ef88}
+.chat-role-moderator::before{display:inline-block;content:"MOD";background:#36c9ef18}
+.chat-role-owner{color:#ffd36b;text-shadow:0 0 10px #ffbd4388;animation:arcade-owner-glow 2.8s ease-in-out infinite}
+.chat-role-owner::before{display:inline-block;content:"OWNER";background:#ffc84a20}
+.chat-role-co-designer{color:#c9a0ff;text-shadow:0 0 9px #a66bff88}
+.chat-role-co-designer::before{display:inline-block;content:"CO-DESIGNER";background:#a66bff18}
+@keyframes arcade-owner-glow{0%,100%{text-shadow:0 0 5px #ffbd4366}50%{text-shadow:0 0 13px #ffbd43,0 0 20px #ffbd4366}}
