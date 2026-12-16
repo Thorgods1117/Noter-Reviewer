@@ -278,7 +278,7 @@
       meta.append(avatar,name,time);
       const body = document.createElement("p"); body.className = "chat-message-content"; body.textContent = message.content;
       const report = makeButton("REPORT","chat-report-button",() => reportMessage(message.id));
-      row.append(meta,body,report); box.append(row);
+      row.dataset.globalMessage = message.id; row.append(meta,body,report); box.append(row);
     });
     if (!data?.length) { const empty = document.createElement("p"); empty.className = "chat-empty"; empty.textContent = "No messages yet. Start the conversation!"; box.append(empty); }
     box.scrollTop = box.scrollHeight;
