@@ -1101,3 +1101,13 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 
 /* Profile preview button in account settings */
 .profile-preview-trigger{margin:0 0 18px}
+
+
+/* Community player search */
+.community-user-search{margin:-4px 0 16px}
+.community-user-search input{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--text);font:11px var(--font)}
+.community-user-search-results{display:grid;gap:6px;margin-top:8px}
+.community-user-result{display:flex;align-items:center;gap:9px;width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--text);text-align:left;cursor:pointer}
+.community-user-result:hover{border-color:var(--cyan);background:var(--panel)}
+.community-user-result img{width:30px;height:30px;flex:0 0 30px;object-fit:cover;border-radius:50%}
+.community-user-result span{min-width:0;overflow-wrap:anywhere;font-size:12px}
