@@ -84,6 +84,7 @@
     // users only saw the direct/group conversation composer.
     buildGlobalChat();
     await loadGlobalMessages();
+    await loadReportQueue();
     subscribeGlobalChat();
 
     await loadConversations();
@@ -272,6 +273,27 @@
     $("global-chat-form").addEventListener("submit",sendGlobalMessage);
   }
 
+  function isReportStaff() {
+    return ["moderator","admin","co-designer","owner"].includes(currentProfile?.role);
+  }
+  function isChatAdmin() {
+    return ["admin","owner"].includes(currentProfile?.role);
+  }
+  function addGlobalMessage(message, profile = {}) {
+    const box = $("global-chat-messages"); if (!box || !message) return;
+    const row = document.createElement("article"); row.className = "chat-message";
+    row.dataset.globalMessage = message.id;
+    const meta = document.createElement("div"); meta.className = "chat-message-meta";
+    const avatar = document.createElement("img"); avatar.className = "chat-avatar"; avatar.alt = ""; avatar.src = profile.avatar_url || defaultAvatar();
+    const name = document.createElement("strong"); name.textContent = profile.username || "ARCADE Player"; applyRoleStyle(name, profile.role);
+    const time = document.createElement("time"); time.textContent = new Date(message.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
+    meta.append(avatar,name,time);
+    const body = document.createElement("p"); body.className = "chat-message-content"; body.textContent = message.content;
+    const actions = document.createElement("div"); actions.className = "chat-message-actions";
+    actions.append(makeButton("REPORT","chat-report-button",() => reportMessage(message.id)));
+    if (isChatAdmin()) actions.append(makeButton("DELETE","chat-delete-button",() => deleteGlobalMessage(message.id)));
+    row.append(meta,body,actions); box.append(row);
+  }
   async function loadGlobalMessages() {
     const box = $("global-chat-messages"); if (!box) return;
     const { data, error } = await client.from("chat_messages").select("id,sender_id,content,created_at").order("created_at",{ascending:true}).limit(100);
@@ -286,20 +308,62 @@
     }
     const byId = new Map(profiles.map(p => [p.id,p]));
     profiles.forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
-    (data || []).forEach(message => {
-      const profile = byId.get(message.sender_id) || {};
-      const row = document.createElement("article"); row.className = "chat-message";
-      const meta = document.createElement("div"); meta.className = "chat-message-meta";
-      const avatar = document.createElement("img"); avatar.className = "chat-avatar"; avatar.alt = ""; avatar.src = profile.avatar_url || defaultAvatar();
-      const name = document.createElement("strong"); name.textContent = profile.username || "ARCADE Player"; applyRoleStyle(name, profile.role);
-      const time = document.createElement("time"); time.textContent = new Date(message.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
-      meta.append(avatar,name,time);
-      const body = document.createElement("p"); body.className = "chat-message-content"; body.textContent = message.content;
-      const report = makeButton("REPORT","chat-report-button",() => reportMessage(message.id));
-      row.dataset.globalMessage = message.id; row.append(meta,body,report); box.append(row);
-    });
+    (data || []).forEach(message => addGlobalMessage(message,byId.get(message.sender_id) || {}));
     if (!data?.length) { const empty = document.createElement("p"); empty.className = "chat-empty"; empty.textContent = "No messages yet. Start the conversation!"; box.append(empty); }
     box.scrollTop = box.scrollHeight;
+  }
+  async function deleteGlobalMessage(messageId) {
+    if (!isChatAdmin()) return setChatStatus("Only admins and owners can delete community messages.",true);
+    if (!window.confirm("Delete this community message? This cannot be undone.")) return;
+    const { error } = await client.from("chat_messages").delete().eq("id",messageId);
+    if (error) return setChatStatus(error.message || "Could not delete the message.",true);
+    document.querySelector('[data-global-message="' + messageId + '"]')?.remove();
+    setChatStatus("Community message deleted.");
+  }
+  async function loadReportQueue() {
+    if (!isReportStaff()) return;
+    let panel = $("community-report-panel");
+    if (!panel) {
+      panel = document.createElement("section"); panel.id = "community-report-panel"; panel.className = "community-report-panel";
+      panel.innerHTML = '<div class="global-chat-heading"><div><p class="eyebrow">STAFF TOOLS</p><h3>Reported messages</h3></div><button id="refresh-reports" class="secondary-button" type="button">REFRESH</button></div><p class="global-chat-note">Review reports below. Removing a message deletes it from the public chat; the report keeps a copy for the moderation record.</p><div id="community-report-list" class="community-report-list"><p class="chat-empty">Loading reports...</p></div>';
+      $("global-chat-panel")?.after(panel);
+      $("refresh-reports").addEventListener("click",loadReportQueue);
+    }
+    const list = $("community-report-list");
+    const { data: reports, error } = await client.from("chat_reports")
+      .select("id,message_id,reporter_id,reason,created_at,status,message_content_snapshot,message_sender_username_snapshot,message_created_at_snapshot")
+      .eq("status","pending").order("created_at",{ascending:false}).limit(100);
+    if (error) { list.textContent = "Could not load reports: " + error.message; return; }
+    list.replaceChildren();
+    if (!reports?.length) { const empty=document.createElement("p"); empty.className="chat-empty"; empty.textContent="No pending reports. You're all caught up."; list.append(empty); return; }
+    const reporterIds=[...new Set(reports.map(r=>r.reporter_id))];
+    const { data: reporters } = await client.from("profiles").select("id,username").in("id",reporterIds);
+    const reporterNames=new Map((reporters||[]).map(p=>[p.id,p.username]));
+    reports.forEach(report => {
+      const card=document.createElement("article"); card.className="community-report-card";
+      const heading=document.createElement("div"); heading.className="community-report-meta";
+      const who=document.createElement("strong"); who.textContent="Reported by "+(reporterNames.get(report.reporter_id)||"Player");
+      const when=document.createElement("time"); when.textContent=new Date(report.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
+      heading.append(who,when);
+      const author=document.createElement("p"); author.className="community-report-author"; author.textContent="Original author: "+(report.message_sender_username_snapshot||"Unknown");
+      const content=document.createElement("blockquote"); content.className="community-report-content"; content.textContent=report.message_content_snapshot||"[Message content unavailable]";
+      const reason=document.createElement("p"); reason.className="community-report-reason"; reason.textContent="Reason: "+report.reason;
+      const actions=document.createElement("div"); actions.className="chat-message-actions";
+      if (report.message_id) actions.append(makeButton("DELETE MESSAGE","chat-delete-button",async()=>{
+        if (!window.confirm("Delete this reported message from the public chat?")) return;
+        const {error:removeError}=await client.rpc("remove_reported_community_message",{p_report_id:report.id});
+        if(removeError) return setChatStatus(removeError.message,true);
+        document.querySelector('[data-global-message="'+report.message_id+'"]')?.remove();
+        setChatStatus("Reported message removed.");
+        await loadReportQueue();
+      }));
+      actions.append(makeButton("DISMISS REPORT","chat-report-dismiss-button",async()=>{
+        const {error:updateError}=await client.from("chat_reports").update({status:"dismissed",reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id}).eq("id",report.id);
+        if(updateError) return setChatStatus(updateError.message,true);
+        await loadReportQueue();
+      }));
+      card.append(heading,author,content,reason,actions); list.append(card);
+    });
   }
 
   async function sendGlobalMessage(event) {
@@ -320,15 +384,12 @@
         const box = $("global-chat-messages");
         if (!box || document.querySelector('[data-global-message="' + payload.new.id + '"]')) return;
         const { data: profile } = await client.from("profiles").select("username,avatar_url,role").eq("id",payload.new.sender_id).maybeSingle();
-        const row = document.createElement("article"); row.className = "chat-message"; row.dataset.globalMessage = payload.new.id;
-        const meta = document.createElement("div"); meta.className = "chat-message-meta";
-        const avatar = document.createElement("img"); avatar.className = "chat-avatar"; avatar.alt = ""; avatar.src = profile?.avatar_url || defaultAvatar();
-        const name = document.createElement("strong"); name.textContent = profile?.username || "ARCADE Player"; applyRoleStyle(name, profile?.role);
-        const time = document.createElement("time"); time.textContent = new Date(payload.new.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
-        meta.append(avatar,name,time);
-        const body = document.createElement("p"); body.className = "chat-message-content"; body.textContent = payload.new.content;
-        const report = makeButton("REPORT","chat-report-button",() => reportMessage(payload.new.id));
-        row.append(meta,body,report); box.append(row); box.scrollTop = box.scrollHeight;
+        addGlobalMessage(payload.new,profile||{});
+        box.scrollTop = box.scrollHeight;
+      })
+      .on("postgres_changes",{event:"DELETE",schema:"public",table:"chat_messages"},payload => {
+        const oldId=payload.old?.id;
+        if(oldId) document.querySelector('[data-global-message="'+oldId+'"]')?.remove();
       }).subscribe();
   }
 
