@@ -1004,3 +1004,17 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .coming-soon-card .game-art{background:linear-gradient(135deg,#202b3c,#39445a)}
 .coming-soon-icon{position:relative;z-index:1;display:grid;place-items:center;width:66px;height:66px;border:2px dashed #b8c3d6;border-radius:18px;color:#e0e7f2;font-size:42px;font-weight:400}
 .coming-soon-spark{position:absolute;top:20px;right:calc(50% - 58px);z-index:1;color:#54d9e8;font-size:22px}
+
+
+/* Community chat moderation tools */
+.chat-message-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chat-delete-button,.chat-report-dismiss-button{padding:6px 9px;border:1px solid #b85d5d;border-radius:4px;background:transparent;color:#e58b8b;font:9px var(--mono);letter-spacing:.6px;cursor:pointer}
+.chat-delete-button:hover{background:rgba(184,93,93,.12);border-color:#e58b8b}
+.chat-report-dismiss-button{border-color:var(--line);color:var(--muted)}
+.community-report-panel{margin:0 0 20px;padding:18px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.community-report-panel h3{margin:0;font-size:22px}
+.community-report-list{display:grid;gap:10px;margin-top:14px}
+.community-report-card{padding:14px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.community-report-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font:10px var(--mono)}
+.community-report-author,.community-report-reason{margin:9px 0;color:var(--muted);font-size:12px}
+.community-report-content{margin:8px 0;padding:11px;border-left:3px solid var(--cyan);background:var(--panel);color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
