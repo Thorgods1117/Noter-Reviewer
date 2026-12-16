@@ -96,18 +96,29 @@
       }
       $("account-email").textContent = currentUser.email || "Email unavailable";
       $("recovery-email").value = currentUser.email || "";
-      const { data, error } = await client.from("profiles").select("username,avatar_url").eq("id", currentUser.id).maybeSingle();
+      const { data, error } = await client.from("profiles").select("username,avatar_url,is_profile_public").eq("id", currentUser.id).maybeSingle();
       if (error) status(accountStatus, "Could not load your profile: " + error.message, true);
       else {
         $("account-username").textContent = data?.username || "Player";
         $("new-username").value = data?.username || "";
         $("settings-avatar-preview").src = data?.avatar_url || defaultAvatar();
+        $("profile-visibility").checked = data?.is_profile_public !== false;
       }
     }
     client.auth.getSession().then(({ data }) => loadAccount(data?.session || null));
     client.auth.onAuthStateChange((event, session) => {
       loadAccount(session);
       if (event === "PASSWORD_RECOVERY") showPasswordUpdate();
+    });
+    $("profile-visibility").addEventListener("change",async event=>{
+      if(!currentUser) return;
+      const toggle=event.target; toggle.disabled=true;
+      try {
+        const {error}=await client.from("profiles").update({is_profile_public:toggle.checked}).eq("id",currentUser.id);
+        if(error) throw error;
+        status(accountStatus,toggle.checked?"Your profile is now visible to other signed-in members.":"Your profile is now private.");
+      } catch(error){toggle.checked=!toggle.checked;status(accountStatus,error.message||"Could not update profile visibility.",true);}
+      finally{toggle.disabled=false;}
     });
     $("username-form").addEventListener("submit", async (event) => {
       event.preventDefault();
