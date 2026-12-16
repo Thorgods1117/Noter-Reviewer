@@ -707,3 +707,10 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
   transform: translate(var(--alfred-fly-x), var(--alfred-fly-y));
   transition: transform .35s ease, opacity .25s ease;
 }
+
+
+/* v17.4.1: keep Alfred's speech bubble visible when he visits upper sections. */
+.alfred-home-tour .robot-home-bubble.alfred-bubble-below {
+  top: 92px;
+  bottom: auto;
+}
