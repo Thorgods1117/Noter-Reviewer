@@ -7,7 +7,7 @@
   const prefs = () => window.ArcadePreferences?.get() || { ...defaults };
   const savePrefs = (next) => { window.ArcadePreferences?.save(next); window.ArcadePreferences?.apply(); };
   const cfg = window.SUPABASE_CONFIG || {};
-  let client = null, currentUser = null;
+  let client = null, currentUser = null, currentProfileData = null;
   const accountStatus = $("account-status"), passwordStatus = $("password-status");
   const recoveryForm = $("recovery-form"), newPasswordForm = $("new-password-form");
 
@@ -96,9 +96,10 @@
       }
       $("account-email").textContent = currentUser.email || "Email unavailable";
       $("recovery-email").value = currentUser.email || "";
-      const { data, error } = await client.from("profiles").select("username,avatar_url,is_profile_public,profile_description,show_play_activity").eq("id", currentUser.id).maybeSingle();
+      const { data, error } = await client.from("profiles").select("username,avatar_url,role,created_at,is_profile_public,profile_description,show_play_activity").eq("id", currentUser.id).maybeSingle();
       if (error) status(accountStatus, "Could not load your profile: " + error.message, true);
       else {
+        currentProfileData = data || {};
         $("account-username").textContent = data?.username || "Player";
         $("new-username").value = data?.username || "";
         $("settings-avatar-preview").src = data?.avatar_url || defaultAvatar();
@@ -107,6 +108,52 @@
         $("show-play-activity").checked = data?.show_play_activity === true;
       }
     }
+    $("preview-my-profile").addEventListener("click", async () => {
+      if (!currentUser || !currentProfileData) return status(accountStatus, "Your profile is still loading. Try again in a moment.", true);
+      const profile = currentProfileData;
+      const dialog = document.createElement("dialog");
+      dialog.className = "profile-view-dialog";
+      const card = document.createElement("div"); card.className = "profile-view-card";
+      const avatar = document.createElement("img"); avatar.className = "profile-view-avatar"; avatar.alt = ""; avatar.src = profile.avatar_url || defaultAvatar();
+      const heading = document.createElement("h3"); heading.textContent = profile.username || "Player";
+      const role = document.createElement("p"); role.className = "profile-view-role"; role.textContent = (profile.role || "member").replace("-", " ").toUpperCase();
+      const joined = document.createElement("p"); joined.className = "profile-view-joined"; joined.textContent = profile.created_at ? "ARCADE member since " + new Date(profile.created_at).toLocaleDateString() : "ARCADE member";
+      const description = document.createElement("p"); description.className = "profile-view-description"; description.textContent = profile.profile_description?.trim() || "This player hasn't added a description yet.";
+      card.append(avatar, heading, role, joined, description);
+      if (profile.is_profile_public && profile.show_play_activity) {
+        const section = document.createElement("section"); section.className = "profile-play-section";
+        const title = document.createElement("h4"); title.textContent = "GAMES THEY PLAY";
+        const list = document.createElement("div"); list.className = "profile-play-list"; list.textContent = "Loading games...";
+        section.append(title, list); card.append(section);
+        const { data, error } = await client.rpc("get_public_play_activity", { p_profile_id: currentUser.id });
+        if (error) list.textContent = "Game activity is unavailable right now.";
+        else {
+          const ids = [...new Set((data || []).map(row => String(row.game_id)))];
+          if (!ids.length) list.textContent = "No games played yet.";
+          else {
+            const { data: games, error: gamesError } = await client.from("Games").select("*").in("id", ids);
+            list.replaceChildren();
+            if (gamesError) list.textContent = "Game activity is unavailable right now.";
+            else {
+              games.forEach(game => {
+                const link = document.createElement("a"); link.href = "game.html?id=" + encodeURIComponent(game.id);
+                link.textContent = String(game["Name of Game"] || game.name || game.Name || game.title || "Game");
+                list.append(link);
+              });
+              if (!list.children.length) list.textContent = "No games played yet.";
+            }
+          }
+        }
+      } else if (profile.show_play_activity && !profile.is_profile_public) {
+        const note = document.createElement("p"); note.className = "profile-view-joined"; note.textContent = "Your profile is private, so other members cannot see it."; card.append(note);
+      }
+      const actions = document.createElement("div"); actions.className = "profile-view-actions";
+      const close = document.createElement("button"); close.type = "button"; close.className = "secondary-button"; close.textContent = "CLOSE";
+      close.addEventListener("click", () => { dialog.close(); dialog.remove(); });
+      actions.append(close); card.append(actions); dialog.append(card); document.body.append(dialog);
+      dialog.addEventListener("click", event => { if (event.target === dialog) { dialog.close(); dialog.remove(); } });
+      dialog.showModal();
+    });
     client.auth.getSession().then(({ data }) => loadAccount(data?.session || null));
     client.auth.onAuthStateChange((event, session) => {
       loadAccount(session);
