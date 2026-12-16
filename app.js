@@ -370,42 +370,45 @@
       return robot;
     };
 
+    const clearHighlights = () => document.querySelectorAll(".alfred-tour-highlight").forEach(el => el.classList.remove("alfred-tour-highlight"));
+
     const finishAtExplore = (message, persistSkip) => {
       dialog.remove();
       if (persistSkip) { try { localStorage.setItem(SKIP_KEY, "yes"); } catch (_) {} }
       const robot = makeAlfred(message, "ALFRED SAYS...");
       robot.classList.add("alfred-tour-visible");
-      document.body.classList.add("alfred-scroll-locked");
+      const startLeft = Math.max(12, window.innerWidth - 106);
+      const startTop = Math.max(12, window.innerHeight - 106);
+      robot.style.left = `${startLeft}px`;
+      robot.style.top = `${startTop}px`;
+      robot.classList.remove("alfred-home-flying-out");
       window.setTimeout(() => {
         const rect = exploreButton.getBoundingClientRect();
-        const startLeft = window.innerWidth - 24 - 82;
-        const startTop = window.innerHeight - 24 - 82;
-        robot.style.setProperty("--alfred-fly-x", `${rect.left + rect.width / 2 - 41 - startLeft}px`);
-        robot.style.setProperty("--alfred-fly-y", `${rect.top + rect.height / 2 - 41 - startTop}px`);
-        requestAnimationFrame(() => requestAnimationFrame(() => robot.classList.add("alfred-home-flying")));
+        const x = Math.max(165, Math.min(window.innerWidth - 165, rect.left + rect.width / 2));
+        const y = Math.max(100, Math.min(window.innerHeight - 100, rect.top + rect.height / 2));
+        robot.style.left = `${x - 41}px`;
+        robot.style.top = `${y - 41}px`;
         window.setTimeout(() => {
-          robot.classList.add("alfred-home-clicking");
-          exploreButton.classList.add("alfred-button-press");
           exploreButton.click();
-          document.body.classList.remove("alfred-scroll-locked");
+          clearHighlights();
           window.setTimeout(() => {
-            robot.classList.remove("alfred-home-flying");
             robot.classList.add("alfred-home-flying-out");
-            window.setTimeout(() => robot.remove(), 950);
-          }, 700);
-        }, 1750);
-      }, 2100);
+            window.setTimeout(() => robot.remove(), 1000);
+          }, 650);
+        }, 1350);
+      }, 1800);
     };
 
     dialog.querySelector("#alfred-tour-no").addEventListener("click", () => {
       const skip = dialog.querySelector("#alfred-tour-skip").checked;
       finishAtExplore("Have a good day!", skip);
     });
+
     dialog.querySelector("#alfred-tour-yes").addEventListener("click", () => {
       dialog.remove();
       const steps = [
         { target: ".search-wrap", title: "FIND A GAME", text: "Use the search bar to quickly find a game by name." },
-        { target: ".hero-button", title: "EXPLORE GAMES", text: "Click here to jump down to the game collection." },
+        { target: ".hero-button", title: "EXPLORE GAMES", text: "I'll click this button to reveal the game collection." },
         { target: "#academic-section", title: "ACADEMIC GAMES", text: "Educational games appear in their own section below the regular games." },
         { target: "#theme-toggle", title: "MAKE IT YOURS", text: "Use this button to switch between light and dark themes." }
       ];
@@ -413,30 +416,28 @@
       const robot = makeAlfred(steps[0].text, steps[0].title);
       const next = robot.querySelector(".alfred-tour-next");
       next.hidden = false;
+      const bubble = robot.querySelector(".robot-home-bubble");
+      let flightTimer = 0;
 
-      // Alfred starts at the lower-right corner, then flies to each item he explains.
-      const flyToTarget = (target) => {
-        if (!target) return;
+      const flyToTarget = (target, onArrive) => {
+        if (!target) { if (onArrive) onArrive(); return; }
         const rect = target.getBoundingClientRect();
-        // The robot's fixed starting anchor is the lower-right corner. Always
-        // calculate transforms from that anchor, not its already-transformed box.
-        // This prevents the teleport that occurred after the first tour stop.
-        const anchorLeft = window.innerWidth - 24 - 82;
-        const anchorTop = window.innerHeight - 24 - 82;
-        const endLeft = Math.max(24, Math.min(window.innerWidth - 106, rect.left + rect.width / 2 - 41));
-        const endTop = Math.max(24, Math.min(window.innerHeight - 106, rect.top + rect.height / 2 - 41));
-        const bubble = robot.querySelector(".robot-home-bubble");
-        bubble.classList.toggle("alfred-bubble-below", endTop < 190);
-        robot.classList.remove("alfred-home-flying", "alfred-home-flying-out", "alfred-tour-positioned");
+        const width = window.innerWidth;
+        const centerX = Math.max(165, Math.min(width - 165, rect.left + rect.width / 2));
+        const centerY = Math.max(105, Math.min(window.innerHeight - 105, rect.top + rect.height / 2));
+        const endLeft = centerX - 41;
+        const endTop = centerY - 41;
+        // Move the fixed-position robot itself. This avoids transform-origin/stacked
+        // transform calculations that previously snapped Alfred back to the corner.
+        bubble.classList.toggle("alfred-bubble-below", centerY < 230);
+        robot.classList.remove("alfred-home-flying-out");
         robot.classList.add("alfred-tour-visible");
-        robot.style.setProperty("--alfred-fly-x", `${endLeft - anchorLeft}px`);
-        robot.style.setProperty("--alfred-fly-y", `${endTop - anchorTop}px`);
-        void robot.offsetWidth;
-        requestAnimationFrame(() => robot.classList.add("alfred-home-flying"));
-        window.setTimeout(() => {
-          robot.classList.remove("alfred-home-flying");
-          robot.classList.add("alfred-tour-positioned");
-        }, 1450);
+        robot.style.left = `${endLeft}px`;
+        robot.style.top = `${endTop}px`;
+        window.clearTimeout(flightTimer);
+        flightTimer = window.setTimeout(() => {
+          if (onArrive) onArrive();
+        }, 1250);
       };
 
       const showStep = () => {
@@ -444,39 +445,36 @@
         robot.querySelector(".robot-heading").textContent = step.title;
         robot.querySelector(".robot-message").textContent = step.text;
         next.textContent = index === steps.length - 1 ? "FINISH TOUR →" : "NEXT →";
-        document.querySelectorAll(".alfred-tour-highlight").forEach(el => el.classList.remove("alfred-tour-highlight"));
+        clearHighlights();
         const target = document.querySelector(step.target);
-        if (target) {
-          target.classList.add("alfred-tour-highlight");
-          if (step.target === "#academic-section") target.classList.remove("hidden");
-          target.scrollIntoView({ behavior: "smooth", block: "center" });
-          // Wait for scrolling to settle before calculating the flight destination.
-          window.setTimeout(() => flyToTarget(target), 650);
-          // Alfred physically presses Explore so the game cards are revealed during the tour.
-          if (step.target === ".hero-button") {
-            window.setTimeout(() => {
+        if (!target) return;
+        if (step.target === "#academic-section") target.classList.remove("hidden");
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        window.setTimeout(() => {
+          flyToTarget(target, () => {
+            target.classList.add("alfred-tour-highlight");
+            if (step.target === ".hero-button") {
+              // Alfred presses Explore only after reaching the button.
               exploreButton.classList.add("alfred-button-press");
               exploreButton.click();
               window.setTimeout(() => exploreButton.classList.remove("alfred-button-press"), 550);
-            }, 2200);
-          }
-        }
+            }
+          });
+        }, 700);
       };
+
       showStep();
       next.addEventListener("click", () => {
+        clearHighlights();
         index++;
         if (index >= steps.length) {
-          document.querySelectorAll(".alfred-tour-highlight").forEach(el => el.classList.remove("alfred-tour-highlight"));
           try { localStorage.setItem(TOUR_KEY, "yes"); } catch (_) {}
-          // Finish from the current location. Do not send Alfred back to the
-          // lower-right corner or leave the Explore button highlighted.
           robot.querySelector(".robot-heading").textContent = "TOUR COMPLETE!";
           robot.querySelector(".robot-message").textContent = "Thanks for taking the tour! Enjoy exploring ARCADE.";
           next.hidden = true;
           window.setTimeout(() => {
-            robot.classList.remove("alfred-home-flying", "alfred-tour-positioned");
             robot.classList.add("alfred-home-flying-out");
-            window.setTimeout(() => robot.remove(), 950);
+            window.setTimeout(() => robot.remove(), 1000);
           }, 1700);
           return;
         }
