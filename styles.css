@@ -961,3 +961,31 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .visited-game-row small{flex:0 0 auto;color:var(--muted);font:9px var(--mono)}
 .settings-status{min-height:17px;margin:12px 0 0;color:var(--cyan);font-size:11px;line-height:1.5}.settings-status.is-error{color:#ff8585}
 @media(max-width:700px){.settings-shell{width:calc(100% - 28px);padding:35px 0 60px}.settings-card{padding:17px}.settings-account-summary,.visited-games{grid-template-columns:1fr}.settings-inline{align-items:stretch;flex-direction:column}.settings-inline .secondary-button{width:100%}.settings-card-heading{align-items:flex-start}.topbar{gap:12px;padding:0 12px}.settings-nav{font-size:8px;padding:7px}}
+
+
+/* v18.2.0 — moderated game submissions */
+.submission-code-heading{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.submission-code-heading small{color:var(--muted);font-size:11px}
+.submission-code-input{width:100%;min-height:260px;padding:13px;border:1px solid var(--line);border-radius:7px;background:#080c14;color:#dce8f7;font:11px/1.55 var(--mono);resize:vertical;tab-size:2}
+:root[data-theme="light"] .submission-code-input{background:#f4f6fa;color:#202b3c}
+#submission-file{padding:10px;border:1px dashed var(--line);border-radius:6px;background:var(--panel2);color:var(--muted);font:11px var(--font)}
+.submission-confirm{display:flex;align-items:flex-start;gap:10px;color:var(--muted);font-size:11px;line-height:1.6}
+.submission-confirm input{flex:0 0 auto;margin-top:3px;accent-color:var(--accent)}
+.submission-list{display:flex;flex-direction:column;gap:12px}
+.submission-item{padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);min-width:0}
+.submission-item-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.submission-item-head h3{margin:0;font-size:16px;overflow-wrap:anywhere}
+.submission-status{flex:0 0 auto;padding:5px 7px;border:1px solid var(--line);border-radius:4px;font:8px var(--mono);letter-spacing:.8px}
+.submission-pending{color:#f4c76b;border-color:#f4c76b66}
+.submission-approved{color:#58dfaa;border-color:#58dfaa66}
+.submission-rejected{color:#ff8585;border-color:#ff858566}
+.submission-description{font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.submission-review-note{padding:9px;border-left:2px solid var(--cyan);background:var(--panel);color:var(--muted);font-size:11px;line-height:1.5}
+.submission-preview-link{display:inline-block;color:var(--cyan);font-size:11px;margin:4px 0 10px}
+.submission-code-details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.submission-code-details summary{color:var(--cyan);font:10px var(--mono);letter-spacing:.4px;cursor:pointer}
+.submission-code-details pre{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:6px;background:#080c14;color:#dce8f7;font:10px/1.5 var(--mono)}
+.submission-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.submission-actions button{cursor:pointer}
+.submission-actions button:disabled{opacity:.5;cursor:wait}
+@media(max-width:700px){.submission-item-head{align-items:flex-start;flex-direction:column}.submission-actions{flex-direction:column}.submission-actions button{width:100%}}
