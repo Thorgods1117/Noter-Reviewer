@@ -10,7 +10,7 @@
     authStatus.textContent = "Supabase is not configured. Check config.js."; return;
   }
   const client = window.supabase.createClient(cfg.url, cfg.anonKey);
-  let currentUser = null, currentProfile = null, realtimeChannel = null;
+  let currentUser = null, currentProfile = null, realtimeChannel = null, globalRealtime = null;\n  const avatarCache = new Map();
   let activeConversationId = null, lastSentAt = 0;
   const seenMessages = new Set(), conversationCache = new Map();
 
@@ -60,11 +60,11 @@
     currentUser = session?.user || null;
     if (!currentUser) {
       authPanel.classList.remove("hidden"); chatPanel.classList.add("hidden");
-      currentProfile = null; activeConversationId = null;
+      currentProfile = null; activeConversationId = null; avatarCache.clear();\n      if (globalRealtime) { await client.removeChannel(globalRealtime); globalRealtime = null; }
       if (realtimeChannel) { await client.removeChannel(realtimeChannel); realtimeChannel = null; }
       return;
     }
-    const { data: profile, error } = await client.from("profiles").select("id,username").eq("id", currentUser.id).maybeSingle();
+    const { data: profile, error } = await client.from("profiles").select("id,username,avatar_url").eq("id", currentUser.id).maybeSingle();
     if (error) throw error;
     if (!profile) throw new Error("Your profile is not ready yet. Please refresh in a moment.");
     currentProfile = profile; $("current-username").textContent = profile.username;
@@ -81,9 +81,9 @@
   async function loadConversations(selectId = null) {
     setChatStatus("Loading your conversations...");
     const { data: memberships, error: memberError } = await client.from("conversation_members")
-      .select("conversation_id").eq("user_id", currentUser.id);
+      .select("conversation_id,notifications_silenced").eq("user_id", currentUser.id);
     if (memberError) throw memberError;
-    const ids = (memberships || []).map(row => row.conversation_id);
+    const ids = (memberships || []).map(row => row.conversation_id);\n    const membershipSettings = new Map((memberships || []).map(row => [row.conversation_id, !!row.notifications_silenced]));
     const list = $("conversation-list"); list.replaceChildren(); conversationCache.clear();
     if (!ids.length) {
       const empty = document.createElement("p"); empty.className = "chat-empty";
@@ -102,7 +102,7 @@
     const { data: profiles, error: profilesError } = await client.from("profiles")
       .select("id,username").in("id", userIds);
     if (profilesError) throw profilesError;
-    const names = new Map((profiles || []).map(p => [p.id,p.username]));
+    const names = new Map((profiles || []).map(p => [p.id,p.username]));\n    (profiles || []).forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
     (conversations || []).forEach(conversation => {
       const memberRows = (allMembers || []).filter(row => row.conversation_id === conversation.id);
       const otherNames = memberRows.filter(row => row.user_id !== currentUser.id)
@@ -113,7 +113,13 @@
         () => openConversation(conversation.id));
       const title = document.createElement("strong"); title.textContent = displayName;
       const sub = document.createElement("small"); sub.textContent = conversation.is_group ? "GROUP CHAT" : "DIRECT MESSAGE";
-      button.append(title, sub); list.append(button);
+      button.append(title, sub);
+      const wrapper = document.createElement("div"); wrapper.className = "conversation-row";
+      wrapper.dataset.conversationId = conversation.id; wrapper.append(button);
+      const muted = membershipSettings.get(conversation.id);
+      const muteButton = makeButton(muted ? "MUTED" : "NOTIFICATIONS ON", "conversation-mute-button", () => toggleConversationMute(conversation.id, !muted));
+      muteButton.setAttribute("aria-label", muted ? "Turn notifications on" : "Silence notifications");
+      wrapper.append(muteButton); list.append(wrapper);
     });
     const nextId = selectId && conversationCache.has(selectId) ? selectId :
       (activeConversationId && conversationCache.has(activeConversationId) ? activeConversationId : conversations?.[0]?.id);
@@ -128,7 +134,7 @@
     $("rename-group-button").classList.toggle("hidden",
       !conversation.is_group || conversation.created_by !== currentUser.id);
     [...$("conversation-list").querySelectorAll(".conversation-item")].forEach(button => {
-      button.classList.toggle("is-active", button.querySelector("strong")?.textContent === conversation.displayName);
+      button.classList.toggle("is-active", button.closest(".conversation-row")?.dataset?.conversationId === id);
     });
     await renderMessages(id);
     if (realtimeChannel) await client.removeChannel(realtimeChannel);
@@ -151,10 +157,12 @@
     seenMessages.add(message.id);
     const row = document.createElement("article"); row.className = "chat-message";
     const meta = document.createElement("div"); meta.className = "chat-message-meta";
+    const avatar = document.createElement("img"); avatar.className = "chat-avatar";
+    avatar.alt = ""; avatar.src = avatarCache.get(message.sender_id) || defaultAvatar();
     const name = document.createElement("strong"); name.textContent = username || "ARCADE Player";
     const time = document.createElement("time"); const date = new Date(message.created_at);
     time.dateTime = message.created_at; time.textContent = date.toLocaleString([], {dateStyle:"short",timeStyle:"short"});
-    meta.append(name,time);
+    meta.append(avatar,name,time);
     const body = document.createElement("p"); body.className = "chat-message-content"; body.textContent = message.content;
     const report = makeButton("REPORT","chat-report-button",() => reportMessage(message.id));
     row.append(meta,body,report); messagesBox.append(row); messagesBox.scrollTop = messagesBox.scrollHeight;
@@ -170,15 +178,135 @@
     let byId = new Map();
     if (senderIds.length) {
       const { data: profiles, error: profileError } = await client.from("profiles")
-        .select("id,username").in("id",senderIds);
+        .select("id,username,avatar_url").in("id",senderIds);
       if (profileError) throw profileError;
-      byId = new Map((profiles || []).map(p => [p.id,p.username]));
+      byId = new Map((profiles || []).map(p => [p.id,p.username]));\n      (profiles || []).forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
     }
     (data || []).forEach(message => addMessage(message,byId.get(message.sender_id)));
     if (!data?.length) {
       const empty = document.createElement("p"); empty.className = "chat-empty";
       empty.textContent = "No messages here yet. Say hello!"; messagesBox.append(empty);
     }
+  }
+
+
+  function defaultAvatar() {
+    return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#26364d"/><circle cx="32" cy="23" r="12" fill="#9aabc2"/><path d="M10 60c2-14 10-21 22-21s20 7 22 21" fill="#9aabc2"/></svg>');
+  }
+
+  function buildProfileControls() {
+    if ($("profile-controls")) return;
+    const box = document.createElement("section"); box.id = "profile-controls"; box.className = "profile-controls";
+    const image = document.createElement("img"); image.id = "profile-avatar-preview"; image.className = "profile-avatar";
+    image.alt = "Your profile picture"; image.src = currentProfile.avatar_url || defaultAvatar();
+    const label = document.createElement("label"); label.className = "avatar-upload-label";
+    label.textContent = "PROFILE PICTURE";
+    const input = document.createElement("input"); input.type = "file"; input.accept = "image/png,image/jpeg,image/webp,image/gif"; input.id = "avatar-upload";
+    label.append(input);
+    const note = document.createElement("small"); note.textContent = "PNG, JPG, WEBP, or GIF · up to 2 MB";
+    const status = document.createElement("span"); status.id = "avatar-status"; status.setAttribute("role","status");
+    box.append(image,label,note,status);
+    $("chat-panel").querySelector(".community-panel-heading").after(box);
+    input.addEventListener("change", uploadAvatar);
+  }
+
+  async function uploadAvatar(event) {
+    const file = event.target.files?.[0]; if (!file) return;
+    const status = $("avatar-status");
+    if (!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type) || file.size > 2*1024*1024) {
+      status.textContent = "Choose a PNG, JPG, WEBP, or GIF image under 2 MB."; event.target.value = ""; return;
+    }
+    status.textContent = "Uploading picture...";
+    try {
+      const ext = ({ "image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif" })[file.type];
+      const path = currentUser.id + "/" + crypto.randomUUID() + "." + ext;
+      const { error: uploadError } = await client.storage.from("avatars").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+      if (uploadError) throw uploadError;
+      const { data } = client.storage.from("avatars").getPublicUrl(path);
+      const avatarUrl = data.publicUrl;
+      const { error: updateError } = await client.from("profiles").update({avatar_url:avatarUrl}).eq("id",currentUser.id);
+      if (updateError) throw updateError;
+      currentProfile.avatar_url = avatarUrl; avatarCache.set(currentUser.id,avatarUrl);
+      $("profile-avatar-preview").src = avatarUrl;
+      status.textContent = "Profile picture updated!";
+    } catch (error) { status.textContent = error.message || "Could not upload your picture."; }
+    event.target.value = "";
+  }
+
+  async function toggleConversationMute(id, muted) {
+    const { error } = await client.from("conversation_members").update({notifications_silenced:muted})
+      .eq("conversation_id",id).eq("user_id",currentUser.id);
+    if (error) return setChatStatus(error.message,true);
+    await loadConversations(id);
+  }
+
+  function buildGlobalChat() {
+    if ($("global-chat-panel")) return;
+    const panel = document.createElement("section"); panel.id = "global-chat-panel"; panel.className = "global-chat-panel";
+    panel.innerHTML = '<div class="global-chat-heading"><div><p class="eyebrow">OPEN TO EVERYONE</p><h3>Community chat</h3></div><span class="community-badge">PUBLIC ROOM</span></div><p class="global-chat-note">Everyone signed in can read and join this conversation. Keep it respectful and do not share private details.</p><div id="global-chat-messages" class="chat-messages" aria-label="Community chat messages" aria-live="polite"><p class="chat-empty">Loading community chat...</p></div><form id="global-chat-form" class="chat-composer"><label class="sr-only" for="global-chat-input">Write to everyone</label><textarea id="global-chat-input" maxlength="500" rows="2" placeholder="Message everyone (500 characters max)..." required></textarea><div class="chat-composer-bottom"><span id="global-chat-count">0 / 500</span><button class="hero-button" type="submit">SEND TO EVERYONE ↗</button></div></form>';
+    $("chat-panel").querySelector(".messaging-layout").before(panel);
+    $("global-chat-input").addEventListener("input",() => $("global-chat-count").textContent = $("global-chat-input").value.length + " / 500");
+    $("global-chat-form").addEventListener("submit",sendGlobalMessage);
+  }
+
+  async function loadGlobalMessages() {
+    const box = $("global-chat-messages"); if (!box) return;
+    const { data, error } = await client.from("chat_messages").select("id,sender_id,content,created_at").order("created_at",{ascending:true}).limit(100);
+    if (error) { box.textContent = "Could not load the community chat: " + error.message; return; }
+    box.replaceChildren();
+    const ids = [...new Set((data || []).map(m => m.sender_id))];
+    let profiles = [];
+    if (ids.length) {
+      const result = await client.from("profiles").select("id,username,avatar_url").in("id",ids);
+      if (result.error) { box.textContent = result.error.message; return; }
+      profiles = result.data || [];
+    }
+    const byId = new Map(profiles.map(p => [p.id,p]));
+    profiles.forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
+    (data || []).forEach(message => {
+      const profile = byId.get(message.sender_id) || {};
+      const row = document.createElement("article"); row.className = "chat-message";
+      const meta = document.createElement("div"); meta.className = "chat-message-meta";
+      const avatar = document.createElement("img"); avatar.className = "chat-avatar"; avatar.alt = ""; avatar.src = profile.avatar_url || defaultAvatar();
+      const name = document.createElement("strong"); name.textContent = profile.username || "ARCADE Player";
+      const time = document.createElement("time"); time.textContent = new Date(message.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
+      meta.append(avatar,name,time);
+      const body = document.createElement("p"); body.className = "chat-message-content"; body.textContent = message.content;
+      const report = makeButton("REPORT","chat-report-button",() => reportMessage(message.id));
+      row.append(meta,body,report); box.append(row);
+    });
+    if (!data?.length) { const empty = document.createElement("p"); empty.className = "chat-empty"; empty.textContent = "No messages yet. Start the conversation!"; box.append(empty); }
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendGlobalMessage(event) {
+    event.preventDefault();
+    const input = $("global-chat-input"), content = input.value.trim();
+    if (!content || content.length > 500) return;
+    const button = $("global-chat-form").querySelector("button[type=submit]"); button.disabled = true;
+    const { error } = await client.from("chat_messages").insert({sender_id:currentUser.id,content});
+    button.disabled = false;
+    if (error) return setChatStatus(error.message,true);
+    input.value = ""; $("global-chat-count").textContent = "0 / 500";
+  }
+
+  function subscribeGlobalChat() {
+    if (globalRealtime) client.removeChannel(globalRealtime);
+    globalRealtime = client.channel("arcade-global-community")
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},async payload => {
+        const box = $("global-chat-messages");
+        if (!box || document.querySelector('[data-global-message="' + payload.new.id + '"]')) return;
+        const { data: profile } = await client.from("profiles").select("username,avatar_url").eq("id",payload.new.sender_id).maybeSingle();
+        const row = document.createElement("article"); row.className = "chat-message"; row.dataset.globalMessage = payload.new.id;
+        const meta = document.createElement("div"); meta.className = "chat-message-meta";
+        const avatar = document.createElement("img"); avatar.className = "chat-avatar"; avatar.alt = ""; avatar.src = profile?.avatar_url || defaultAvatar();
+        const name = document.createElement("strong"); name.textContent = profile?.username || "ARCADE Player";
+        const time = document.createElement("time"); time.textContent = new Date(payload.new.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
+        meta.append(avatar,name,time);
+        const body = document.createElement("p"); body.className = "chat-message-content"; body.textContent = payload.new.content;
+        const report = makeButton("REPORT","chat-report-button",() => reportMessage(payload.new.id));
+        row.append(meta,body,report); box.append(row); box.scrollTop = box.scrollHeight;
+      }).subscribe();
   }
 
   async function reportMessage(messageId) {
