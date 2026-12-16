@@ -115,7 +115,7 @@
   function updateFavoriteButton(isFavorite, signedIn) {
     const button = $("favorite-game-button");
     if (!button) return;
-    button.disabled = !signedIn;
+    button.disabled = false;
     button.classList.toggle("is-favorite", !!isFavorite);
     button.setAttribute("aria-pressed", String(!!isFavorite));
     button.textContent = signedIn
@@ -131,6 +131,7 @@
     currentUser = sessionData?.session?.user || null;
     if (!currentUser) {
       updateFavoriteButton(false, false);
+      button.addEventListener("click", () => { location.href = "community.html"; });
       return;
     }
     const { data, error } = await client.from("game_favorites")
