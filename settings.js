@@ -96,19 +96,42 @@
       }
       $("account-email").textContent = currentUser.email || "Email unavailable";
       $("recovery-email").value = currentUser.email || "";
-      const { data, error } = await client.from("profiles").select("username,avatar_url,is_profile_public").eq("id", currentUser.id).maybeSingle();
+      const { data, error } = await client.from("profiles").select("username,avatar_url,is_profile_public,profile_description,show_play_activity").eq("id", currentUser.id).maybeSingle();
       if (error) status(accountStatus, "Could not load your profile: " + error.message, true);
       else {
         $("account-username").textContent = data?.username || "Player";
         $("new-username").value = data?.username || "";
         $("settings-avatar-preview").src = data?.avatar_url || defaultAvatar();
         $("profile-visibility").checked = data?.is_profile_public !== false;
+        $("profile-description").value = data?.profile_description || "";
+        $("show-play-activity").checked = data?.show_play_activity === true;
       }
     }
     client.auth.getSession().then(({ data }) => loadAccount(data?.session || null));
     client.auth.onAuthStateChange((event, session) => {
       loadAccount(session);
       if (event === "PASSWORD_RECOVERY") showPasswordUpdate();
+    });
+    $("save-profile-description").addEventListener("click",async()=>{
+      if(!currentUser) return status(accountStatus,"Sign in to edit your profile.",true);
+      const button=$("save-profile-description"); button.disabled=true;
+      try{
+        const description=$("profile-description").value.trim();
+        const {error}=await client.from("profiles").update({profile_description:description}).eq("id",currentUser.id);
+        if(error) throw error;
+        status(accountStatus,"Profile description saved.");
+      }catch(error){status(accountStatus,error.message||"Could not save your description.",true);}
+      finally{button.disabled=false;}
+    });
+    $("show-play-activity").addEventListener("change",async event=>{
+      if(!currentUser) return;
+      const toggle=event.target; toggle.disabled=true;
+      try{
+        const {error}=await client.from("profiles").update({show_play_activity:toggle.checked}).eq("id",currentUser.id);
+        if(error) throw error;
+        status(accountStatus,toggle.checked?"Your game activity will appear on your visible profile.":"Your game activity is hidden.");
+      }catch(error){toggle.checked=!toggle.checked;status(accountStatus,error.message||"Could not update game activity setting.",true);}
+      finally{toggle.disabled=false;}
     });
     $("profile-visibility").addEventListener("change",async event=>{
       if(!currentUser) return;
