@@ -15,6 +15,7 @@
     }
     toast.textContent = count + (count===1 ? " new message" : " new messages") + " · " + [...new Set(names)].slice(0,2).join(", ") + " — OPEN COMMUNITY ↗";
     toast.classList.add("is-visible");
+    window.ArcadePreferences?.playNotificationSound();
   }
   async function checkMessages() {
     if (!userId) return;
