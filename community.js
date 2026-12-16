@@ -290,7 +290,7 @@
   async function openPublicProfile(userId) {
     if (!userId || userId === currentUser.id) return;
     const { data: profile, error } = await client.from("profiles")
-      .select("id,username,avatar_url,role,created_at,is_profile_public").eq("id",userId).maybeSingle();
+      .select("id,username,avatar_url,role,created_at,is_profile_public,profile_description,show_play_activity").eq("id",userId).maybeSingle();
     if (error) return setChatStatus(error.message,true);
     if (!profile || !profile.is_profile_public) return setChatStatus("This profile is private or unavailable.");
     const { data: blockRow, error: blockError } = await client.from("user_blocks")
@@ -303,6 +303,30 @@
     const heading=document.createElement("h3"); heading.textContent=profile.username;
     const role=document.createElement("p"); role.className="profile-view-role"; role.textContent=(profile.role||"member").replace("-"," ").toUpperCase();
     const joined=document.createElement("p"); joined.className="profile-view-joined"; joined.textContent="ARCADE member since "+new Date(profile.created_at).toLocaleDateString();
+    const description=document.createElement("p"); description.className="profile-view-description"; description.textContent=profile.profile_description?.trim()||"This player hasn't added a description yet.";
+    card.append(avatar,heading,role,joined,description);
+    if(profile.show_play_activity){
+      const playSection=document.createElement("section"); playSection.className="profile-play-section";
+      const playHeading=document.createElement("h4"); playHeading.textContent="GAMES THEY PLAY";
+      const playList=document.createElement("div"); playList.className="profile-play-list"; playList.textContent="Loading games...";
+      playSection.append(playHeading,playList); card.append(playSection);
+      client.rpc("get_public_play_activity",{p_profile_id:userId}).then(async({data,error})=>{
+        playList.replaceChildren();
+        if(error){playList.textContent="Game activity is unavailable right now.";return;}
+        const ids=[...new Set((data||[]).map(row=>String(row.game_id)))];
+        if(!ids.length){playList.textContent="No games played yet.";return;}
+        const {data:games, error:gamesError}=await client.from("Games").select("*").in("id",ids);
+        if(gamesError){playList.textContent="Game activity is unavailable right now.";return;}
+        const byId=new Map((games||[]).map(game=>[String(game.id),game]));
+        ids.forEach(id=>{
+          const game=byId.get(id); if(!game)return;
+          const link=document.createElement("a"); link.href="game.html?id="+encodeURIComponent(id);
+          link.textContent=String(game["Name of Game"]||game.name||game.Name||game.title||"Game");
+          playList.append(link);
+        });
+        if(!playList.children.length) playList.textContent="No games played yet.";
+      });
+    }
     const actions=document.createElement("div"); actions.className="profile-view-actions";
     const blockButton=makeButton(isBlocked?"UNBLOCK USER":"BLOCK USER",isBlocked?"secondary-button":"chat-delete-button",async()=>{
       blockButton.disabled=true;
@@ -317,7 +341,7 @@
       } catch(e){setChatStatus(e.message||"Could not update block settings.",true);blockButton.disabled=false;}
     });
     const close=makeButton("CLOSE","secondary-button",()=>{dialog.close();dialog.remove();});
-    actions.append(blockButton,close); card.append(avatar,heading,role,joined,actions); dialog.append(card);
+    actions.append(blockButton,close); card.append(actions); dialog.append(card);
     document.body.append(dialog); dialog.addEventListener("click",e=>{if(e.target===dialog){dialog.close();dialog.remove();}});
     dialog.showModal();
   }
