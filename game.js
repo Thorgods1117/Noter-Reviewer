@@ -157,13 +157,16 @@
 
   function startPlayTimer(client, gameId) {
     let visitorId;
+    const accountKey = currentUser?.id ? "-user-" + currentUser.id : "";
+    const visitorKey = "arcade-visitor-id" + accountKey;
+    const countedKey = "arcade-play-counted-" + gameId + accountKey;
     try {
-      visitorId = localStorage.getItem("arcade-visitor-id");
+      visitorId = localStorage.getItem(visitorKey);
       if (!visitorId) {
         visitorId = crypto.randomUUID();
-        localStorage.setItem("arcade-visitor-id", visitorId);
+        localStorage.setItem(visitorKey, visitorId);
       }
-      if (localStorage.getItem("arcade-play-counted-" + gameId) === "yes") playRecorded = true;
+      if (localStorage.getItem(countedKey) === "yes") playRecorded = true;
     } catch (_) {
       visitorId = null;
     }
@@ -174,9 +177,9 @@
       window.clearInterval(timer);
       try {
         const { error } = await client.from("game_play_events")
-          .upsert({ game_id: Number(gameId), visitor_id: visitorId }, { onConflict: "game_id,visitor_id", ignoreDuplicates: true });
+          .upsert({ game_id: Number(gameId), visitor_id: visitorId, user_id: currentUser?.id || null }, { onConflict: "game_id,visitor_id", ignoreDuplicates: true });
         if (error) throw error;
-        localStorage.setItem("arcade-play-counted-" + gameId, "yes");
+        localStorage.setItem(countedKey, "yes");
       } catch (error) {
         console.warn("Could not record play session:", error.message);
       }
