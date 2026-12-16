@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
   <title>Settings — Arcade</title>
-  <link rel="stylesheet" href="styles.css?v=20261216d">
+  <link rel="stylesheet" href="styles.css?v=20261216e">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261216a"></script>
-  <script defer src="settings.js?v=20261216a"></script>
+  <script defer src="settings.js?v=20261216b"></script>
 </head>
 <body>
   <header class="topbar">
@@ -33,6 +33,10 @@
       <div class="settings-card-heading"><div><p class="eyebrow">ACCOUNT</p><h2 id="account-title">Your account</h2></div><span class="settings-pill" id="account-state">CHECKING...</span></div>
       <div id="account-signed-in" class="hidden">
         <div class="settings-account-summary"><div><span class="settings-label">EMAIL</span><strong id="account-email">—</strong></div><div><span class="settings-label">CURRENT USERNAME</span><strong id="account-username">—</strong></div></div>
+        <div class="settings-profile-picture">
+          <img id="settings-avatar-preview" class="settings-avatar-preview" alt="Your profile picture">
+          <div class="settings-avatar-controls"><label for="settings-avatar-upload">Profile picture</label><input id="settings-avatar-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small>PNG, JPG, WEBP, or GIF · up to 2 MB</small><p id="settings-avatar-status" class="settings-status" role="status" aria-live="polite"></p></div>
+        </div>
         <form id="username-form" class="settings-form">
           <label for="new-username">Change username</label>
           <div class="settings-inline"><input id="new-username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" required><button class="secondary-button" type="submit">SAVE USERNAME</button></div>
