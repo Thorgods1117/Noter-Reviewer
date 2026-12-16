@@ -260,6 +260,14 @@
       grid.append(card);
     });
 
+    // Keep the Coming Soon tile inside the actual game grid so it appears
+    // immediately after the final regular game card, not at the page bottom.
+    const comingSoon = document.createElement("div");
+    comingSoon.className = "game-card coming-soon-card";
+    comingSoon.setAttribute("role", "note");
+    comingSoon.innerHTML = `<div class="game-art tile-purple"><span class="coming-soon-spark" aria-hidden="true">✦</span><span class="coming-soon-icon" aria-hidden="true">＋</span></div><div class="game-card-details"><h3>COMING SOON</h3><span class="genre-tag">MORE GAMES ON THE WAY</span></div>`;
+    grid.append(comingSoon);
+
     if (academicGrid) {
       academicGrid.replaceChildren();
       academicGrid.classList.toggle("games-locked", !hasExplored);
