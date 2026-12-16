@@ -409,6 +409,13 @@
 
       titleEl.textContent = name;
       genreEl.textContent = genre;
+      try {
+        const key = "arcade-visited-games";
+        const history = JSON.parse(localStorage.getItem(key) || "[]");
+        const next = [{ id: String(id), name: String(name), visitedAt: new Date().toISOString() },
+          ...history.filter((item) => String(item.id) !== String(id))].slice(0, 30);
+        localStorage.setItem(key, JSON.stringify(next));
+      } catch (_) {}
       document.title = `${name} — Arcade`;
 
       showRobot(getRandomPopupMessage(data));
