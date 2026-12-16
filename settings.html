@@ -9,7 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261216a"></script>
-  <script defer src="settings.js?v=20261216b"></script>
+  <script defer src="settings.js?v=20261216c"></script>
 </head>
 <body>
   <header class="topbar">
@@ -37,6 +37,7 @@
           <img id="settings-avatar-preview" class="settings-avatar-preview" alt="Your profile picture">
           <div class="settings-avatar-controls"><label for="settings-avatar-upload">Profile picture</label><input id="settings-avatar-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small>PNG, JPG, WEBP, or GIF · up to 2 MB</small><p id="settings-avatar-status" class="settings-status" role="status" aria-live="polite"></p></div>
         </div>
+        <label class="settings-check profile-visibility-setting"><input id="profile-visibility" type="checkbox" checked><span><strong>Visible profile</strong><small>When enabled, signed-in ARCADE members can open your profile to see your username, profile picture, role, and join date. Turn this off to make your profile private.</small></span></label>
         <form id="username-form" class="settings-form">
           <label for="new-username">Change username</label>
           <div class="settings-inline"><input id="new-username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" required><button class="secondary-button" type="submit">SAVE USERNAME</button></div>
