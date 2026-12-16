@@ -12,6 +12,10 @@
   const openTabButton = $("open-game-tab-button");
 
   let currentGame = null;
+  let supabaseClient = null;
+  let currentUser = null;
+  let activeSeconds = 0;
+  let playRecorded = false;
 
   function field(row, names) {
     for (const name of names) {
@@ -105,6 +109,77 @@
       robot.classList.add("robot-fly-out");
       window.setTimeout(() => robot.remove(), 950);
     }, 10500);
+  }
+
+
+  function updateFavoriteButton(isFavorite, signedIn) {
+    const button = $("favorite-game-button");
+    if (!button) return;
+    button.disabled = !signedIn;
+    button.classList.toggle("is-favorite", !!isFavorite);
+    button.setAttribute("aria-pressed", String(!!isFavorite));
+    button.textContent = signedIn
+      ? (isFavorite ? "★ FAVORITED" : "☆ ADD TO FAVORITES")
+      : "SIGN IN TO FAVORITE";
+    button.title = signedIn ? "Save or remove this game from your favorites" : "Sign in to save favorites";
+  }
+
+  async function setupFavorites(client, gameId) {
+    const button = $("favorite-game-button");
+    if (!button) return;
+    const { data: sessionData } = await client.auth.getSession();
+    currentUser = sessionData?.session?.user || null;
+    if (!currentUser) {
+      updateFavoriteButton(false, false);
+      return;
+    }
+    const { data, error } = await client.from("game_favorites")
+      .select("game_id").eq("user_id", currentUser.id).eq("game_id", gameId).maybeSingle();
+    if (error) console.warn("Favorite status could not be loaded:", error.message);
+    updateFavoriteButton(!!data, true);
+    button.addEventListener("click", async () => {
+      if (!currentUser || button.disabled) return;
+      button.disabled = true;
+      const wasFavorite = button.getAttribute("aria-pressed") === "true";
+      const result = wasFavorite
+        ? await client.from("game_favorites").delete().eq("user_id", currentUser.id).eq("game_id", gameId)
+        : await client.from("game_favorites").insert({ user_id: currentUser.id, game_id: gameId });
+      if (result.error) {
+        alert("Could not update your favorites. Please try again.");
+        console.error(result.error);
+      } else {
+        updateFavoriteButton(!wasFavorite, true);
+      }
+      button.disabled = false;
+    });
+  }
+
+  function startPlayTimer(client, gameId) {
+    let visitorId;
+    try {
+      visitorId = localStorage.getItem("arcade-visitor-id");
+      if (!visitorId) {
+        visitorId = crypto.randomUUID();
+        localStorage.setItem("arcade-visitor-id", visitorId);
+      }
+      if (localStorage.getItem("arcade-play-counted-" + gameId) === "yes") playRecorded = true;
+    } catch (_) {
+      visitorId = null;
+    }
+    if (playRecorded || !visitorId) return;
+    const timer = window.setInterval(async () => {
+      if (document.visibilityState === "visible") activeSeconds++;
+      if (activeSeconds < 30) return;
+      window.clearInterval(timer);
+      try {
+        const { error } = await client.from("game_play_events")
+          .upsert({ game_id: Number(gameId), visitor_id: visitorId }, { onConflict: "game_id,visitor_id", ignoreDuplicates: true });
+        if (error) throw error;
+        localStorage.setItem("arcade-play-counted-" + gameId, "yes");
+      } catch (error) {
+        console.warn("Could not record play session:", error.message);
+      }
+    }, 1000);
   }
 
   function extractGamePayload(value) {
@@ -313,6 +388,7 @@
 
     try {
       const client = window.supabase.createClient(cfg.url, cfg.anonKey);
+      supabaseClient = client;
 
       const { data, error } = await client
         .from(cfg.table || "Games")
@@ -335,6 +411,8 @@
       document.title = `${name} — Arcade`;
 
       showRobot(getRandomPopupMessage(data));
+      await setupFavorites(client, id);
+      startPlayTimer(client, id);
       loadGame(data);
 
     } catch (error) {
