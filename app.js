@@ -218,7 +218,9 @@
       academicEmpty?.classList.toggle("hidden", academicGames.length !== 0);
     }
 
-    count.textContent = String(games.length).padStart(2, "0");
+    count.textContent = String(regularGames.length).padStart(2, "0");
+    const academicCount = $("academic-count");
+    if (academicCount) academicCount.textContent = String(academicGames.length).padStart(2, "0");
     empty.classList.toggle("hidden", filtered.length !== 0);
 
     if (filtered.length === 0) {
