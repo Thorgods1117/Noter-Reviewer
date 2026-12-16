@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>ARCADE News — Updates &amp; Patch Notes</title>
+  <meta name="description" content="See what's new in ARCADE, including features and improvements from each update.">
+  <link rel="stylesheet" href="styles.css?v=20261216j">
+  <script defer src="preferences.js?v=20261216a"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Arcade home"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a>
+    <a class="back-link" href="./">← BACK TO GAMES</a>
+    <div class="topbar-right">
+      <a class="settings-nav" href="community.html">COMMUNITY ↗</a>
+      <a class="settings-nav" href="submit-game.html">SUBMIT GAME +</a>
+      <a class="settings-nav" href="settings.html">SETTINGS ⚙</a>
+      <span class="live-dot"></span><span class="topbar-label">NEWS</span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">☀ LIGHT</button>
+    </div>
+  </header>
+  <main class="news-shell">
+    <section class="news-intro">
+      <p class="eyebrow"><span class="eyebrow-line"></span> WHAT'S HAPPENING AT ARCADE</p>
+      <h1>UPDATE <span>NEWS.</span></h1>
+      <p>New features, improvements, and fixes—all in one place. Check back here to see what each ARCADE update brings.</p>
+    </section>
+    <section class="news-list" aria-label="ARCADE release notes">
+      <article class="news-card news-card-latest">
+        <div class="news-card-top"><span class="news-version">VERSION 18.3.0</span><span class="news-latest-badge">LATEST UPDATE</span><time class="news-date" datetime="2026-12-16">DECEMBER 16, 2026</time></div>
+        <h2>Make Your Profile Yours</h2><p>Share a little about yourself and let other players discover the games you enjoy.</p>
+        <ul><li>Add a description to your player profile.</li><li>Choose whether to show the games you play.</li><li>Game activity is private by default and only appears when your profile and activity visibility allow it.</li></ul>
+      </article>
+      <article class="news-card">
+        <div class="news-card-top"><span class="news-version">VERSION 18.2.0</span><time class="news-date" datetime="2026-12-16">DECEMBER 16, 2026</time></div>
+        <h2>Community Game Submissions</h2><p>Players can now suggest games for ARCADE.</p>
+        <ul><li>Submit a game with its name, genre, and game code.</li><li>Track whether your submission is pending, approved, or rejected.</li><li>Staff can review submissions before they are added to the library.</li></ul>
+      </article>
+      <article class="news-card">
+        <div class="news-card-top"><span class="news-version">VERSION 18.1.0</span><time class="news-date" datetime="2026-12-16">DECEMBER 16, 2026</time></div>
+        <h2>Your Settings, Your Preferences</h2><p>A new Settings page gives you more control over your ARCADE experience.</p>
+        <ul><li>Customize the font and text size.</li><li>Control sound preferences.</li><li>View recently played games and manage account settings.</li></ul>
+      </article>
+      <article class="news-card">
+        <div class="news-card-top"><span class="news-version">VERSION 18.0.0</span><time class="news-date" datetime="2026-12-16">DECEMBER 16, 2026</time></div>
+        <h2>Favorites &amp; Most Popular</h2><p>Find games you enjoy and discover what other players are playing.</p>
+        <ul><li>Save games to your Favorites.</li><li>See a Most Popular section based on play sessions.</li><li>Favorite a game directly from its game page.</li></ul>
+      </article>
+    </section>
+  </main>
+  <footer class="footer">
+    <a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a>
+    <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
+    <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
+  </footer>
+  <div class="site-version" aria-label="Website version 18.4.0">ARCADE <span>v18.4.0</span></div>
+  <script>
+  (() => {
+    const key = "arcade-theme", button = document.getElementById("theme-toggle");
+    const apply = theme => { document.documentElement.dataset.theme = theme; if (button) {
+      button.textContent = theme === "dark" ? "☀ LIGHT" : "☾ DARK";
+      button.setAttribute("aria-label",theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    }};
+    let saved = "dark"; try { saved = localStorage.getItem(key) || "dark"; } catch (_) {}
+    apply(saved); button?.addEventListener("click",() => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem(key,next); } catch (_) {} apply(next);
+    });
+  })();
+  </script>
+</body>
+</html>
