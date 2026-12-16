@@ -989,3 +989,9 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .submission-actions button{cursor:pointer}
 .submission-actions button:disabled{opacity:.5;cursor:wait}
 @media(max-width:700px){.submission-item-head{align-items:flex-start;flex-direction:column}.submission-actions{flex-direction:column}.submission-actions button{width:100%}}
+
+
+/* Fix the submission permission checkbox: keep it beside its text. */
+.settings-form .submission-confirm{display:flex;align-items:flex-start;gap:10px;width:100%;min-width:0;}
+.settings-form .submission-confirm input[type="checkbox"]{width:17px;min-width:17px;height:17px;flex:0 0 17px;margin:3px 0 0;padding:0;}
+.settings-form .submission-confirm span{display:block;flex:1;min-width:0;overflow-wrap:anywhere;}
