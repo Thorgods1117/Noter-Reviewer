@@ -279,14 +279,17 @@
     }
   });
 
-  client.auth.onAuthStateChange(async (_event, session) => {
-    try {
-      await handleSession(session);
-    } catch (error) {
-      setAuthStatus(error.message || "Could not load your account.", true);
-      authPanel.classList.remove("hidden");
-      chatPanel.classList.add("hidden");
-    }
+  client.auth.onAuthStateChange((_event, session) => {
+    // Defer Supabase queries until after the auth callback returns.
+    window.setTimeout(async () => {
+      try {
+        await handleSession(session);
+      } catch (error) {
+        setAuthStatus(error.message || "Could not load your account.", true);
+        authPanel.classList.remove("hidden");
+        chatPanel.classList.add("hidden");
+      }
+    }, 0);
   });
 
   client.auth.getSession().then(async ({ data, error }) => {
