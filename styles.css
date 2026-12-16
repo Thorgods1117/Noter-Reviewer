@@ -894,3 +894,9 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .conversation-mute-button{align-self:center;max-width:84px;padding:7px 5px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--muted);font:7px var(--mono);cursor:pointer}
 .conversation-mute-button:hover{border-color:var(--cyan);color:var(--cyan)}
 @media(max-width:700px){.profile-controls{flex-wrap:wrap}.global-chat-panel{padding:13px}#avatar-status{width:100%;margin-left:72px}}
+
+/* v17.7.0 — floating notification toast */
+.arcade-notification-toast{position:fixed;right:18px;bottom:18px;z-index:100300;display:block;max-width:min(390px,calc(100vw - 36px));padding:14px 17px;border:1px solid var(--cyan);border-radius:9px;background:var(--panel);color:var(--text);box-shadow:0 14px 42px #0008;font:10px var(--mono);letter-spacing:.45px;line-height:1.6;text-decoration:none;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}
+.arcade-notification-toast.is-visible{opacity:1;transform:translateY(0);pointer-events:auto}
+.arcade-notification-toast:hover{background:var(--panel2);border-color:var(--accent)}
+:root[data-theme="light"] .arcade-notification-toast{box-shadow:0 14px 42px #17223522}
