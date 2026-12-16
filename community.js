@@ -22,6 +22,12 @@
     chatStatus.textContent = message; chatStatus.classList.toggle("is-error", error);
   }
   function validUsername(value) { return /^[A-Za-z0-9_]{3,20}$/.test(value); }
+  function hasReservedTitle(value) { return /(admin|administrator|moderator|owner|co[_-]?designer|codesigner)/i.test(value); }
+  function applyRoleStyle(element, role) {
+    const allowed = ["admin","moderator","owner","co-designer"];
+    element.classList.add("chat-name");
+    if (allowed.includes(role)) element.classList.add("chat-role-" + role);
+  }
 
   $("signup-form").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -29,6 +35,7 @@
     const email = $("signup-email").value.trim();
     const password = $("signup-password").value;
     if (!validUsername(username)) return setAuthStatus("Username must be 3–20 characters and use only letters, numbers, or underscores.", true);
+    if (hasReservedTitle(username)) return setAuthStatus("That username contains a reserved staff title. Please choose another username.", true);
     if (password.length < 8) return setAuthStatus("Password must be at least 8 characters.", true);
     const button = event.currentTarget.querySelector("button[type=submit]");
     button.disabled = true; setAuthStatus("Creating your account...");
@@ -66,7 +73,7 @@
       if (realtimeChannel) { await client.removeChannel(realtimeChannel); realtimeChannel = null; }
       return;
     }
-    const { data: profile, error } = await client.from("profiles").select("id,username,avatar_url").eq("id", currentUser.id).maybeSingle();
+    const { data: profile, error } = await client.from("profiles").select("id,username,avatar_url,role").eq("id", currentUser.id).maybeSingle();
     if (error) throw error;
     if (!profile) throw new Error("Your profile is not ready yet. Please refresh in a moment.");
     currentProfile = profile; $("current-username").textContent = profile.username;
@@ -103,7 +110,7 @@
     if (allMembersError) throw allMembersError;
     const userIds = [...new Set((allMembers || []).map(row => row.user_id))];
     const { data: profiles, error: profilesError } = await client.from("profiles")
-      .select("id,username,avatar_url").in("id", userIds);
+      .select("id,username,avatar_url,role").in("id", userIds);
     if (profilesError) throw profilesError;
     const names = new Map((profiles || []).map(p => [p.id,p.username]));
     (profiles || []).forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
@@ -146,9 +153,9 @@
       .on("postgres_changes", { event:"INSERT", schema:"public", table:"conversation_messages",
         filter:"conversation_id=eq." + id }, async payload => {
           if (activeConversationId !== id || seenMessages.has(payload.new.id)) return;
-          const { data: sender } = await client.from("profiles").select("username")
+          const { data: sender } = await client.from("profiles").select("username,role")
             .eq("id", payload.new.sender_id).maybeSingle();
-          addMessage(payload.new, sender?.username);
+          addMessage(payload.new, sender?.username, sender?.role);
         })
       .subscribe(status => {
         if (status === "SUBSCRIBED") setChatStatus("Live chat connected.");
@@ -156,14 +163,14 @@
       });
   }
 
-  function addMessage(message, username) {
+  function addMessage(message, username, role) {
     if (!message || seenMessages.has(message.id)) return;
     seenMessages.add(message.id);
     const row = document.createElement("article"); row.className = "chat-message";
     const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const avatar = document.createElement("img"); avatar.className = "chat-avatar";
     avatar.alt = ""; avatar.src = avatarCache.get(message.sender_id) || defaultAvatar();
-    const name = document.createElement("strong"); name.textContent = username || "ARCADE Player";
+    const name = document.createElement("strong"); name.textContent = username || "ARCADE Player"; applyRoleStyle(name, role);
     const time = document.createElement("time"); const date = new Date(message.created_at);
     time.dateTime = message.created_at; time.textContent = date.toLocaleString([], {dateStyle:"short",timeStyle:"short"});
     meta.append(avatar,name,time);
@@ -182,12 +189,15 @@
     let byId = new Map();
     if (senderIds.length) {
       const { data: profiles, error: profileError } = await client.from("profiles")
-        .select("id,username,avatar_url").in("id",senderIds);
+        .select("id,username,avatar_url,role").in("id",senderIds);
       if (profileError) throw profileError;
-      byId = new Map((profiles || []).map(p => [p.id,p.username]));
+      byId = new Map((profiles || []).map(p => [p.id,p]));
       (profiles || []).forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
     }
-    (data || []).forEach(message => addMessage(message,byId.get(message.sender_id)));
+    (data || []).forEach(message => {
+      const profile = byId.get(message.sender_id) || {};
+      addMessage(message, profile.username, profile.role);
+    });
     if (!data?.length) {
       const empty = document.createElement("p"); empty.className = "chat-empty";
       empty.textContent = "No messages here yet. Say hello!"; messagesBox.append(empty);
@@ -262,7 +272,7 @@
     const ids = [...new Set((data || []).map(m => m.sender_id))];
     let profiles = [];
     if (ids.length) {
-      const result = await client.from("profiles").select("id,username,avatar_url").in("id",ids);
+      const result = await client.from("profiles").select("id,username,avatar_url,role").in("id",ids);
       if (result.error) { box.textContent = result.error.message; return; }
       profiles = result.data || [];
     }
@@ -273,7 +283,7 @@
       const row = document.createElement("article"); row.className = "chat-message";
       const meta = document.createElement("div"); meta.className = "chat-message-meta";
       const avatar = document.createElement("img"); avatar.className = "chat-avatar"; avatar.alt = ""; avatar.src = profile.avatar_url || defaultAvatar();
-      const name = document.createElement("strong"); name.textContent = profile.username || "ARCADE Player";
+      const name = document.createElement("strong"); name.textContent = profile.username || "ARCADE Player"; applyRoleStyle(name, profile.role);
       const time = document.createElement("time"); time.textContent = new Date(message.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
       meta.append(avatar,name,time);
       const body = document.createElement("p"); body.className = "chat-message-content"; body.textContent = message.content;
@@ -301,11 +311,11 @@
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages"},async payload => {
         const box = $("global-chat-messages");
         if (!box || document.querySelector('[data-global-message="' + payload.new.id + '"]')) return;
-        const { data: profile } = await client.from("profiles").select("username,avatar_url").eq("id",payload.new.sender_id).maybeSingle();
+        const { data: profile } = await client.from("profiles").select("username,avatar_url,role").eq("id",payload.new.sender_id).maybeSingle();
         const row = document.createElement("article"); row.className = "chat-message"; row.dataset.globalMessage = payload.new.id;
         const meta = document.createElement("div"); meta.className = "chat-message-meta";
         const avatar = document.createElement("img"); avatar.className = "chat-avatar"; avatar.alt = ""; avatar.src = profile?.avatar_url || defaultAvatar();
-        const name = document.createElement("strong"); name.textContent = profile?.username || "ARCADE Player";
+        const name = document.createElement("strong"); name.textContent = profile?.username || "ARCADE Player"; applyRoleStyle(name, profile?.role);
         const time = document.createElement("time"); time.textContent = new Date(payload.new.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
         meta.append(avatar,name,time);
         const body = document.createElement("p"); body.className = "chat-message-content"; body.textContent = payload.new.content;
