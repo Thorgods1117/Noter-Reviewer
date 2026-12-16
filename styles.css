@@ -676,3 +676,27 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .alfred-tour-next { display:block; margin-top:10px; padding:8px 11px; border:1px solid #52637c; border-radius:5px; background:#172438; color:#dce9fa; font:9px var(--mono); letter-spacing:.8px; cursor:pointer; pointer-events:auto; }
 .alfred-tour-highlight { position:relative; z-index:100050 !important; outline:3px solid #54dce5 !important; outline-offset:5px; border-radius:8px; box-shadow:0 0 0 8px #54dce522,0 0 35px #54dce566 !important; }
 @media(max-width:600px) { .preview-toolbar { grid-template-columns:1fr auto; } .preview-address { display:none; } .alfred-tour-prompt { padding:24px 18px; } }
+
+
+/* v17.3.1 fix: make Alfred's welcome/tour bubble visible and preserve flight states. */
+.alfred-home-tour.alfred-tour-visible {
+  opacity: 1;
+  transform: none;
+}
+.alfred-home-tour.alfred-tour-visible .robot-home-bubble {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+.alfred-home-tour.alfred-home-flying {
+  opacity: 1;
+  transform: translate(var(--alfred-fly-x), var(--alfred-fly-y)) rotate(-4deg);
+}
+.alfred-home-tour.alfred-home-flying .robot-home-bubble {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+.alfred-home-tour.alfred-home-flying-out {
+  opacity: 0;
+  transform: translate(125vw, -35px) rotate(12deg);
+}
