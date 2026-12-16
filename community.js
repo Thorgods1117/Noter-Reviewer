@@ -100,6 +100,50 @@
     return button;
   }
 
+  let userSearchTimer = null;
+  async function searchCommunityUsers() {
+    const input = $("community-user-search-input");
+    const results = $("community-user-search-results");
+    if (!input || !results) return;
+    const term = input.value.trim();
+    results.replaceChildren();
+    if (!term) return;
+    if (term.length < 2) {
+      const hint = document.createElement("p"); hint.className = "chat-empty"; hint.textContent = "Type at least 2 characters."; results.append(hint); return;
+    }
+    const loading = document.createElement("p"); loading.className = "chat-empty"; loading.textContent = "Searching players..."; results.append(loading);
+    const { data, error } = await client.from("profiles")
+      .select("id,username,avatar_url,role,is_profile_public")
+      .eq("is_profile_public", true)
+      .ilike("username", "%" + term.replace(/[%,()]/g, "") + "%")
+      .order("username", { ascending: true }).limit(12);
+    results.replaceChildren();
+    if (error) {
+      const message = document.createElement("p"); message.className = "chat-empty"; message.textContent = "Could not search users right now."; results.append(message); return;
+    }
+    if (!data?.length) {
+      const none = document.createElement("p"); none.className = "chat-empty"; none.textContent = "No visible users found."; results.append(none); return;
+    }
+    data.forEach(profile => {
+      const button = document.createElement("button"); button.type = "button"; button.className = "community-user-result";
+      const avatar = document.createElement("img"); avatar.alt = ""; avatar.src = profile.avatar_url || defaultAvatar();
+      const name = document.createElement("span"); name.textContent = profile.username || "ARCADE Player";
+      button.append(avatar, name);
+      button.addEventListener("click", () => {
+        if (profile.id === currentUser.id) {
+          setChatStatus("That's your account. You can preview your profile in Settings.");
+          return;
+        }
+        openPublicProfile(profile.id);
+      });
+      results.append(button);
+    });
+  }
+  $("community-user-search-input")?.addEventListener("input", () => {
+    clearTimeout(userSearchTimer);
+    userSearchTimer = setTimeout(searchCommunityUsers, 250);
+  });
+
   async function loadConversations(selectId = null) {
     setChatStatus("Loading your conversations...");
     const { data: memberships, error: memberError } = await client.from("conversation_members")
