@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>Math Calculators — Arcade</title>
+  <link rel="stylesheet" href="styles.css?v=20261216k">
+</head>
+<body class="game-page">
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a>
+    <a class="back-link" href="./#academic-section">← BACK TO GAMES</a>
+    <div class="topbar-right"><a class="settings-nav" href="news.html">NEWS ↗</a><a class="settings-nav" href="community.html">COMMUNITY ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">☀ LIGHT</button></div>
+  </header>
+
+  <main class="calculator-page-shell">
+    <div class="calculator-page-heading">
+      <p class="eyebrow"><span class="eyebrow-line"></span> LEARN &amp; EXPLORE</p>
+      <h1>DESMOS <span>CALCULATORS.</span></h1>
+      <p>Select the math tool you want to use. Each option opens the official Desmos calculator in a new tab.</p>
+    </div>
+
+    <section class="calculator-choice-grid" aria-label="Choose a calculator">
+      <a class="calculator-choice-card" href="https://www.desmos.com/calculator" target="_blank" rel="noopener noreferrer">
+        <span class="calculator-choice-icon" aria-hidden="true">⌁</span>
+        <span class="calculator-choice-label">GRAPHING</span>
+        <h2>Graphing Calculator</h2>
+        <p>Plot equations, explore functions, create tables, and visualize graphs.</p>
+        <span class="calculator-choice-action">OPEN GRAPHING ↗</span>
+      </a>
+      <a class="calculator-choice-card" href="https://www.desmos.com/scientific" target="_blank" rel="noopener noreferrer">
+        <span class="calculator-choice-icon" aria-hidden="true">√x</span>
+        <span class="calculator-choice-label">SCIENTIFIC</span>
+        <h2>Scientific Calculator</h2>
+        <p>Work with trigonometry, exponents, logarithms, roots, and more.</p>
+        <span class="calculator-choice-action">OPEN SCIENTIFIC ↗</span>
+      </a>
+      <a class="calculator-choice-card" href="https://www.desmos.com/fourfunction" target="_blank" rel="noopener noreferrer">
+        <span class="calculator-choice-icon" aria-hidden="true">＋</span>
+        <span class="calculator-choice-label">BASIC</span>
+        <h2>Four-Function Calculator</h2>
+        <p>Use a simple calculator for addition, subtraction, multiplication, and division.</p>
+        <span class="calculator-choice-action">OPEN FOUR-FUNCTION ↗</span>
+      </a>
+    </section>
+    <p class="calculator-page-note">Calculators are provided by Desmos and open on the Desmos website. Availability may depend on your browser or network.</p>
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a>
+    <span class="footer-credit">Math tools powered by Desmos</span>
+    <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
+  </footer>
+  <div class="site-version" aria-label="Website version 18.5.0">ARCADE <span>v18.5.0</span></div>
+  <script>
+    (() => {
+      const key = "arcade-theme";
+      const button = document.getElementById("theme-toggle");
+      const apply = theme => {
+        document.documentElement.dataset.theme = theme;
+        button.textContent = theme === "dark" ? "☀ LIGHT" : "☾ DARK";
+        button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+      };
+      let saved = "dark";
+      try { saved = localStorage.getItem(key) || "dark"; } catch (_) {}
+      apply(saved);
+      button.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        try { localStorage.setItem(key, next); } catch (_) {}
+        apply(next);
+      });
+    })();
+  </script>
+</body>
+</html>
