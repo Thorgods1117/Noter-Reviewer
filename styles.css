@@ -1097,3 +1097,7 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .news-card li::marker{color:var(--accent)}
 .news-latest-badge{font:9px var(--mono);letter-spacing:1px;background:rgba(155,124,255,.16);color:#c9baff;padding:6px 9px;border-radius:4px}
 @media(max-width:700px){.news-shell{padding:38px 18px 70px}.news-card{padding:20px 17px}.news-card h2{font-size:21px}}
+
+
+/* Profile preview button in account settings */
+.profile-preview-trigger{margin:0 0 18px}
