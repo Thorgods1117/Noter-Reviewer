@@ -761,3 +761,21 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 @media (max-width: 600px) {
   .alfred-home-tour .robot-home-bubble { width: min(270px, calc(100vw - 24px)); }
 }
+
+
+/* v17.4.3: Keep Alfred and his tour controls above highlighted sections/cards.
+   The highlight intentionally raises the target section; Alfred must remain
+   on a higher layer so the speech bubble and NEXT button stay visible/clickable. */
+#alfred-home-tour {
+  z-index: 100200 !important;
+  isolation: isolate;
+}
+#alfred-home-tour .robot-home-bubble {
+  z-index: 100201 !important;
+  pointer-events: auto !important;
+}
+#alfred-home-tour .alfred-tour-next {
+  position: relative;
+  z-index: 100202 !important;
+  pointer-events: auto !important;
+}
