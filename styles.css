@@ -1035,3 +1035,21 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .settings-avatar-controls input[type=file]{max-width:100%;color:var(--muted);font:11px var(--mono)}
 .settings-avatar-controls small{color:var(--muted);font-size:11px}
 @media(max-width:620px){.chat-composer-actions{justify-content:flex-start;width:100%}.chat-file-name{max-width:120px}.settings-profile-picture{align-items:flex-start}.chat-attachment-image,.chat-attachment-video{max-height:260px}}
+
+
+/* Community profiles, blocking, and group controls */
+.chat-profile-link {
+  border: 0; background: transparent; padding: 0; margin: 0;
+  color: inherit; font: inherit; font-weight: 700; cursor: pointer;
+  text-align: left; text-decoration: underline; text-decoration-color: transparent;
+}
+.chat-profile-link:hover,.chat-profile-link:focus-visible { text-decoration-color: currentColor; }
+.conversation-heading-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.profile-view-dialog { border:1px solid var(--line,rgba(255,255,255,.14)); border-radius:18px; padding:0; background:var(--panel,#111827); color:var(--text,#fff); width:min(92vw,380px); }
+.profile-view-dialog::backdrop { background:rgba(0,0,0,.72); }
+.profile-view-card { padding:26px; text-align:center; }
+.profile-view-avatar { width:88px; height:88px; border-radius:50%; object-fit:cover; border:2px solid var(--accent,#8b5cf6); }
+.profile-view-card h3 { margin:14px 0 6px; font-size:1.35rem; }
+.profile-view-role,.profile-view-joined { color:var(--muted,#aab3c5); margin:6px 0; }
+.profile-view-actions { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:20px; }
+.profile-visibility-setting { margin:18px 0; }
