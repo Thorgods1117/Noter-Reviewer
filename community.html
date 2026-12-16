@@ -9,7 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261216a"></script>
-  <script defer src="community.js?v=20261216g"></script>
+  <script defer src="community.js?v=20261216h"></script>
 </head>
 <body>
   <header class="topbar">
@@ -62,7 +62,7 @@
         </aside>
         <section class="conversation-main">
           <div class="conversation-heading"><h3 id="active-chat-title">Choose a conversation</h3>
-            <button id="rename-group-button" class="secondary-button hidden" type="button">RENAME GROUP</button>
+            <div class="conversation-heading-actions"><button id="leave-group-button" class="secondary-button hidden" type="button">LEAVE GROUP</button><button id="rename-group-button" class="secondary-button hidden" type="button">RENAME GROUP</button></div>
           </div>
           <div id="chat-status" class="community-status" role="status" aria-live="polite">Loading your conversations...</div>
           <div id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Conversation messages"><p class="chat-empty">Choose a conversation to see messages.</p></div>
