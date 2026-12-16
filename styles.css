@@ -854,3 +854,22 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
    shifting the existing search, theme control, or logo. */
 #community-nav { min-width: 116px; text-align: center; }
 @media(max-width:700px) { #community-nav { min-width: 0; } }
+
+/* v17.6.0 — Direct messages and group conversations */
+.messaging-layout{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:18px;margin-top:18px;min-width:0}
+.conversation-sidebar,.conversation-main{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:14px}
+.conversation-sidebar-heading,.conversation-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.conversation-sidebar-heading{color:var(--cyan);font:10px var(--mono);letter-spacing:1px;padding:3px 2px 12px}
+.conversation-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.conversation-actions .secondary-button,.conversation-heading .secondary-button{padding:9px 7px;font:9px var(--mono);cursor:pointer}
+.conversation-list{display:flex;flex-direction:column;gap:6px;max-height:460px;overflow:auto}
+.conversation-item{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;padding:11px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.conversation-item strong{font-size:12px;overflow-wrap:anywhere}
+.conversation-item small{font:8px var(--mono);letter-spacing:.8px;color:var(--muted)}
+.conversation-item:hover,.conversation-item.is-active{border-color:var(--cyan);background:var(--panel2)}
+.conversation-heading{min-height:38px}
+.conversation-heading h3{margin:0;font-size:17px;overflow-wrap:anywhere}
+.conversation-main .community-status{margin:9px 0}
+.conversation-main .chat-messages{height:min(48vh,480px);margin-top:0}
+.conversation-main .chat-composer{margin-bottom:0}
+@media(max-width:760px){.messaging-layout{grid-template-columns:1fr}.conversation-list{max-height:190px}.conversation-main .chat-messages{height:42vh}}
