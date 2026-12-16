@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>Submit a Game — Arcade</title>
+  <link rel="stylesheet" href="styles.css?v=20261216g">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="config.js"></script>
+  <script defer src="preferences.js?v=20261216a"></script>
+  <script defer src="submit-game.js?v=20261216a"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Arcade home"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a>
+    <a class="back-link" href="./">← BACK TO GAMES</a>
+    <div class="topbar-right">
+      <a class="settings-nav" href="community.html">COMMUNITY ↗</a>
+      <a class="settings-nav" href="settings.html">SETTINGS ⚙</a>
+      <span class="live-dot"></span><span class="topbar-label">GAME SUBMISSIONS</span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">☀ LIGHT</button>
+    </div>
+  </header>
+
+  <main class="settings-shell">
+    <section class="settings-intro">
+      <p class="eyebrow"><span class="eyebrow-line"></span> HELP GROW THE LIBRARY</p>
+      <h1>Submit a <span>game.</span></h1>
+      <p>Share a game with the ARCADE community. Every submission is reviewed by staff first. It will not appear in the library unless a staff member approves it.</p>
+    </section>
+
+    <section id="submit-signin" class="settings-card hidden">
+      <h2>Sign in to submit a game</h2>
+      <p class="settings-help">You need an ARCADE account to send in a game suggestion.</p>
+      <a class="hero-button" href="community.html">SIGN IN / CREATE ACCOUNT ↗</a>
+    </section>
+
+    <section id="submit-form-card" class="settings-card hidden">
+      <div class="settings-card-heading"><div><p class="eyebrow">NEW SUGGESTION</p><h2>Game information</h2></div><span class="settings-pill">STAFF REVIEW REQUIRED</span></div>
+      <form id="game-submission-form" class="settings-form">
+        <label for="submission-name">Game name *</label>
+        <input id="submission-name" type="text" maxlength="80" required placeholder="Name of the game">
+        <label for="submission-genre">Genre *</label>
+        <select id="submission-genre" required>
+          <option>Action</option><option>Adventure</option><option>Arcade</option><option>Puzzle</option><option>Strategy</option><option>Sports</option><option>Racing</option><option>Simulation</option><option>Educational</option><option>Other</option>
+        </select>
+        <label for="submission-description">Short description *</label>
+        <textarea id="submission-description" rows="3" maxlength="1000" required placeholder="What is the game about?"></textarea>
+        <label for="submission-preview">Preview image URL (optional)</label>
+        <input id="submission-preview" type="url" placeholder="https://example.com/preview.png">
+        <label class="settings-check"><input id="submission-academic" type="checkbox"><span><strong>Academic / educational game</strong><small>Suggest this for the Academic section.</small></span></label>
+        <div class="submission-code-heading"><label for="submission-code">Game HTML code *</label><small>Paste your complete HTML below or choose an .html file. Maximum 1 MB.</small></div>
+        <input id="submission-file" type="file" accept=".html,.htm,text/html">
+        <textarea id="submission-code" class="submission-code-input" rows="16" maxlength="1000000" spellcheck="false" required placeholder="Paste the complete HTML game code here..."></textarea>
+        <p id="submission-code-count" class="settings-help">0 / 1,000,000 characters</p>
+        <label class="submission-confirm"><input id="submission-confirm" type="checkbox" required><span>I have permission to submit this game and understand it will be checked by ARCADE staff before it can be published.</span></label>
+        <button id="submit-game-button" class="hero-button" type="submit">SEND FOR REVIEW ↗</button>
+      </form>
+      <p id="submission-status" class="settings-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="my-submissions-card" class="settings-card hidden">
+      <div class="settings-card-heading"><div><p class="eyebrow">YOUR SUGGESTIONS</p><h2>Submission history</h2></div></div>
+      <div id="my-submissions" class="submission-list"><p class="settings-help">Loading...</p></div>
+    </section>
+
+    <section id="staff-review-card" class="settings-card hidden">
+      <div class="settings-card-heading"><div><p class="eyebrow">STAFF ONLY</p><h2>Review game submissions</h2></div><span class="settings-pill">MODERATION</span></div>
+      <p class="settings-help">Only Admins, Moderators, Owners, and Co-Designers can approve or reject suggestions. Approved games are added to the public library.</p>
+      <div id="staff-submissions" class="submission-list"><p class="settings-help">Loading review queue...</p></div>
+      <p id="review-status" class="settings-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a>
+    <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
+    <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
+  </footer>
+  <div class="site-version" aria-label="Website version 18.2.0">ARCADE <span>v18.2.0</span></div>
+  <script>
+  (() => {
+    const key = "arcade-theme", button = document.getElementById("theme-toggle");
+    const apply = theme => { document.documentElement.dataset.theme = theme; if (button) { button.textContent = theme === "dark" ? "☀ LIGHT" : "☾ DARK"; button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode"); } };
+    let saved = "dark"; try { saved = localStorage.getItem(key) || "dark"; } catch (_) {}
+    apply(saved); button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
+  })();
+  </script>
+</body>
+</html>
