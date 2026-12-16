@@ -413,6 +413,28 @@
       const robot = makeAlfred(steps[0].text, steps[0].title);
       const next = robot.querySelector(".alfred-tour-next");
       next.hidden = false;
+
+      // Alfred starts at the lower-right corner, then flies to each item he explains.
+      const flyToTarget = (target) => {
+        if (!target) return;
+        const rect = target.getBoundingClientRect();
+        const current = robot.getBoundingClientRect();
+        const startLeft = current.left + current.width / 2;
+        const startTop = current.top + current.height / 2;
+        const endLeft = Math.max(45, Math.min(window.innerWidth - 45, rect.left + rect.width / 2));
+        const endTop = Math.max(105, Math.min(window.innerHeight - 45, rect.top + rect.height / 2));
+        robot.classList.remove("alfred-home-flying", "alfred-home-flying-out", "alfred-tour-positioned");
+        robot.classList.add("alfred-tour-visible");
+        robot.style.setProperty("--alfred-fly-x", `${endLeft - startLeft}px`);
+        robot.style.setProperty("--alfred-fly-y", `${endTop - startTop}px`);
+        void robot.offsetWidth;
+        requestAnimationFrame(() => robot.classList.add("alfred-home-flying"));
+        window.setTimeout(() => {
+          robot.classList.remove("alfred-home-flying");
+          robot.classList.add("alfred-tour-positioned");
+        }, 1450);
+      };
+
       const showStep = () => {
         const step = steps[index];
         robot.querySelector(".robot-heading").textContent = step.title;
@@ -424,6 +446,16 @@
           target.classList.add("alfred-tour-highlight");
           if (step.target === "#academic-section") target.classList.remove("hidden");
           target.scrollIntoView({ behavior: "smooth", block: "center" });
+          // Wait for scrolling to settle before calculating the flight destination.
+          window.setTimeout(() => flyToTarget(target), 650);
+          // Alfred physically presses Explore so the game cards are revealed during the tour.
+          if (step.target === ".hero-button") {
+            window.setTimeout(() => {
+              exploreButton.classList.add("alfred-button-press");
+              exploreButton.click();
+              window.setTimeout(() => exploreButton.classList.remove("alfred-button-press"), 550);
+            }, 2200);
+          }
         }
       };
       showStep();
