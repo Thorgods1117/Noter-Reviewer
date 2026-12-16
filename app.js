@@ -18,7 +18,15 @@
   const exploreButton = document.querySelector(".hero-button");
 
   let games = [];
-  let hasExplored = false;
+  const TOUR_KEY = "arcade-alfred-tour-completed-v1";
+  const SKIP_KEY = "arcade-alfred-tour-skipped-v1";
+  // Returning visitors who completed or permanently skipped the tour should
+  // see the game library immediately, without pressing Explore again.
+  let hasExplored = (() => {
+    try {
+      return localStorage.getItem(TOUR_KEY) === "yes" || localStorage.getItem(SKIP_KEY) === "yes";
+    } catch (_) { return false; }
+  })();
 
   function field(row, names) {
     for (const name of names) {
@@ -336,8 +344,6 @@
 
   function launchAlfredTour() {
     if (!exploreButton || !librarySection) return;
-    const TOUR_KEY = "arcade-alfred-tour-completed-v1";
-    const SKIP_KEY = "arcade-alfred-tour-skipped-v1";
     try {
       if (localStorage.getItem(TOUR_KEY) === "yes" || localStorage.getItem(SKIP_KEY) === "yes") return;
     } catch (_) {}
@@ -375,6 +381,10 @@
     const finishAtExplore = (message, persistSkip) => {
       dialog.remove();
       if (persistSkip) { try { localStorage.setItem(SKIP_KEY, "yes"); } catch (_) {} }
+      hasExplored = true;
+      grid?.classList.remove("games-locked");
+      academicGrid?.classList.remove("games-locked");
+      document.body.classList.remove("alfred-scroll-locked");
       const robot = makeAlfred(message, "ALFRED SAYS...");
       robot.classList.add("alfred-tour-visible");
       const startLeft = Math.max(12, window.innerWidth - 106);
@@ -430,6 +440,8 @@
         // Move the fixed-position robot itself. This avoids transform-origin/stacked
         // transform calculations that previously snapped Alfred back to the corner.
         bubble.classList.toggle("alfred-bubble-below", centerY < 230);
+        // Keep the bubble fully on-screen when Alfred visits the right-side theme control.
+        bubble.classList.toggle("alfred-bubble-left", centerX > width - 340);
         robot.classList.remove("alfred-home-flying-out");
         robot.classList.add("alfred-tour-visible");
         robot.style.left = `${endLeft}px`;
@@ -469,6 +481,10 @@
         index++;
         if (index >= steps.length) {
           try { localStorage.setItem(TOUR_KEY, "yes"); } catch (_) {}
+          hasExplored = true;
+          grid?.classList.remove("games-locked");
+          academicGrid?.classList.remove("games-locked");
+          document.body.classList.remove("alfred-scroll-locked");
           robot.querySelector(".robot-heading").textContent = "TOUR COMPLETE!";
           robot.querySelector(".robot-message").textContent = "Thanks for taking the tour! Enjoy exploring ARCADE.";
           next.hidden = true;
