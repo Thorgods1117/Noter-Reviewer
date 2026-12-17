@@ -74,6 +74,15 @@
     if(message)showToast(message,conversation);
     refreshUnread();
   }
+  async function refreshSubmissionDot(){
+    if(!client||!userId)return;
+    const links=[...document.querySelectorAll('a[href="submit-game.html"]')];
+    const {data:profile}=await client.from("profiles").select("role").eq("id",userId).maybeSingle();
+    if(!["admin","owner"].includes(profile?.role)){links.forEach(removeDot);return;}
+    const {count,error}=await client.from("game_submissions").select("id",{count:"exact",head:true}).eq("status","pending");
+    if(error){console.warn("Submission badge unavailable:",error.message);return;}
+    links.forEach(link=>count>0?addDot(link,"Pending game submissions"):removeDot(link));
+  }
   updateNewsDot();
   if(client){
     client.auth.getSession().then(({data})=>{
@@ -84,7 +93,7 @@
         .subscribe();
       window.setInterval(refreshUnread,30000);
     });
-    client.auth.onAuthStateChange((_event,session)=>{userId=session?.user?.id||null;if(userId)refreshUnread();});
+    client.auth.onAuthStateChange((_event,session)=>{userId=session?.user?.id||null;if(userId){refreshUnread();refreshSubmissionDot();}});
     window.addEventListener("arcade:conversation-read",()=>refreshUnread());
   }
 })();
