@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
   <title>Settings — Arcade</title>
-  <link rel="stylesheet" href="styles.css?v=20261216o">
+  <link rel="stylesheet" href="styles.css?v=20261216p">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261216c"></script>
-  <script defer src="settings.js?v=20261216g"></script>
+  <script defer src="settings.js?v=20261216h"></script>
   <script defer src="community-notifications.js?v=20261216e"></script>
 </head>
 <body>
@@ -77,6 +77,12 @@
         <div class="settings-range-labels"><span>Smaller</span><span>Default</span><span>Larger</span></div>
       </div>
       <p class="settings-help">These preferences are saved on this browser and apply across ARCADE pages.</p>
+      <div id="glow-designer-controls" class="settings-control hidden">
+        <label>Glow Designer colors</label>
+        <p class="settings-help">Choose two colors for your personal ARCADE glow. These colors affect your own interface only and do not change staff role badges.</p>
+        <div class="settings-inline glow-color-pickers"><label>Glow color 1 <input id="glow-color-one" type="color" value="#18d6ff"></label><label>Glow color 2 <input id="glow-color-two" type="color" value="#a855f7"></label><button id="save-glow-colors" class="secondary-button" type="button">SAVE GLOW</button></div>
+        <p id="glow-status" class="settings-status" role="status" aria-live="polite"></p>
+      </div>
       <div class="settings-control alfred-preference-control">
         <label for="alfred-enabled">Alfred assistant</label>
         <label class="settings-check"><input id="alfred-enabled" type="checkbox" checked><span><strong>Show Alfred</strong><small>Turn this off to hide Alfred game tips, pre-game messages, and the guided tour throughout ARCADE.</small></span></label>
