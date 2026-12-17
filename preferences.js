@@ -21,6 +21,14 @@
     const p = getPreferences();
     document.documentElement.style.setProperty("--arcade-font-family", fonts[p.font] || fonts.space);
     document.documentElement.style.setProperty("--arcade-font-scale", String(Math.min(130, Math.max(80, Number(p.fontScale) || 100)) / 100));
+    try {
+      const glow=JSON.parse(localStorage.getItem("arcade-glow-colors")||"{}");
+      if(/^#[0-9a-f]{6}$/i.test(glow.one||"") && /^#[0-9a-f]{6}$/i.test(glow.two||"")){
+        document.documentElement.style.setProperty("--personal-glow-one",glow.one);
+        document.documentElement.style.setProperty("--personal-glow-two",glow.two);
+        document.documentElement.classList.add("has-personal-glow");
+      }
+    } catch (_) {}
   }
   let audioContext = null;
   function tone(frequency, duration, delay, type = "sine", volume = 0.035) {
