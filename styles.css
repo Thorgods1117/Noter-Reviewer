@@ -913,8 +913,8 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .chat-role-owner::before{display:inline-block;content:"OWNER";background:#ffc84a20}
 .chat-role-co-designer{color:#c9a0ff;text-shadow:0 0 9px #a66bff88}
 .chat-role-co-designer::before{display:inline-block;content:"CO-DESIGNER";background:#a66bff18}
-.chat-role-glow-designer{color:#b7ff00;text-shadow:0 0 9px #8ad900aa}
-.chat-role-glow-designer::before{display:inline-block;content:"GLOW DESIGNER";background:#b7ff0020}
+.chat-role-special{color:#b7ff00;text-shadow:0 0 9px #8ad900aa}
+.chat-role-special::before{display:inline-block;content:"SPECIAL";background:#b7ff0020}
 :root{--personal-glow-one:#b7ff00;--personal-glow-two:#00a86b}
 @keyframes arcade-owner-glow{0%,100%{text-shadow:0 0 5px #ffbd4366}50%{text-shadow:0 0 13px #ffbd43,0 0 20px #ffbd4366}}
 
@@ -1255,7 +1255,7 @@ input,select,textarea,button{max-width:100%;min-width:0}
 @media(min-width:761px){.conversation-sidebar{min-height:560px}.community-user-directory{max-height:360px}}
 
 
-/* Glow Designer personal accent */
+/* Special personal accent */
 :root{--personal-glow-one:#18d6ff;--personal-glow-two:#a855f7}
 .has-personal-glow .game-card:hover,.has-personal-glow .hero-button:hover,.has-personal-glow .secondary-button:hover{box-shadow:0 0 0 1px var(--personal-glow-one),0 0 18px color-mix(in srgb,var(--personal-glow-one) 55%,transparent),0 0 34px color-mix(in srgb,var(--personal-glow-two) 35%,transparent)}
 .glow-color-pickers{align-items:end;flex-wrap:wrap}
