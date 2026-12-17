@@ -10,7 +10,7 @@
   const status = $("alfred-chat-status");
   const sendButton = $("alfred-send-button");
   const deleteButton = $("alfred-delete-chat");
-  const MODEL_ID = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
+  const ALFRED_API_URL = String(window.ARCADE_ALFRED_API_URL || "").trim().replace(/\/$/, "");
 
   if (!window.supabase || !cfg.url || !cfg.anonKey) {
     authGate.classList.remove("hidden");
@@ -61,7 +61,7 @@
     const title = document.createElement("h3");
     title.textContent = "Hey! I'm Alfred.";
     const copy = document.createElement("p");
-    copy.textContent = "I'm a free AI that runs right here in your browser. What would you like to ask?";
+    copy.textContent = "I'm your ARCADE AI assistant. What would you like to ask?";
     const suggestions = document.createElement("div");
     suggestions.className = "alfred-suggestions";
     [
@@ -172,7 +172,7 @@
     activeMessages = [];
     deleteButton.classList.add("hidden");
     showWelcome();
-    setStatus("New conversation. Alfred runs locally in your browser.");
+    setStatus("New conversation. " + (ALFRED_API_URL ? "Cloud AI is connected." : "Cloud AI setup is not finished yet; local AI is used temporarily."));
     await loadConversationList();
     input.focus();
   }
@@ -181,19 +181,15 @@
     if (engine) return engine;
     if (enginePromise) return enginePromise;
     if (!navigator.gpu) {
-      throw new Error("This browser or device does not support WebGPU, which Alfred needs to run the free AI locally. Try an up-to-date Chrome or Edge browser on a supported device.");
+      throw new Error("Alfred's temporary local backup needs WebGPU, which this browser or device does not support. Connect the Cloudflare Worker to use Alfred's cloud AI.");
     }
     enginePromise = (async () => {
-      setStatus("Loading Alfred's AI engine...");
+      setStatus("Loading Alfred's temporary local backup...");
       const webllm = await import("https://esm.run/@mlc-ai/web-llm");
-      const created = await webllm.CreateMLCEngine(MODEL_ID, {
-        initProgressCallback: report => {
-          const detail = report?.text || "Preparing the AI model...";
-          setStatus("First-time setup: " + detail);
-        }
+      const created = await webllm.CreateMLCEngine("Qwen2.5-0.5B-Instruct-q4f16_1-MLC", {
+        initProgressCallback: report => setStatus("Local backup setup: " + (report?.text || "Preparing the AI model..."))
       });
       engine = created;
-      setStatus("Alfred is ready. The model is saved in your browser cache.");
       return engine;
     })();
     try {
@@ -204,17 +200,34 @@
     }
   }
 
-  async function askLocalAlfred(history) {
+  const SYSTEM_PROMPT = "You are Alfred, the friendly AI assistant for the ARCADE games website. Be clear, patient, helpful, and age-appropriate. The user may be a minor. Help with games, ARCADE, learning, coding, and everyday questions. Do not request passwords, home addresses, phone numbers, school details, or account credentials. Do not provide instructions for self-harm, dangerous activities, weapons, drugs, sexual content, or wrongdoing. If a user may be in immediate danger, encourage them to contact a trusted adult or emergency services. Be honest about uncertainty and never claim to access account data.";
+
+  async function askAlfred(history) {
+    const messages = history.slice(-10).map(item => ({
+      role: item.role,
+      content: String(item.content || "").slice(0, 1600)
+    }));
+    if (ALFRED_API_URL) {
+      const { data, error } = await client.auth.getSession();
+      const accessToken = data?.session?.access_token;
+      if (error || !accessToken) throw new Error("Your sign-in expired. Please sign in again.");
+      const response = await fetch(ALFRED_API_URL + "/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + accessToken
+        },
+        body: JSON.stringify({ messages })
+      });
+      let result = {};
+      try { result = await response.json(); } catch (_) {}
+      if (!response.ok) throw new Error(result.error || "Alfred's cloud AI is temporarily unavailable.");
+      return String(result.reply || "").trim();
+    }
+
     const localEngine = await getEngine();
-    const messages = [
-      {
-        role: "system",
-        content: "You are Alfred, the friendly AI assistant for the ARCADE games website. Be clear, patient, helpful, and age-appropriate. The user may be a minor. Help with games, ARCADE, learning, and everyday questions. Do not request passwords, home addresses, phone numbers, school details, or account credentials. Do not provide instructions for self-harm, dangerous activities, weapons, drugs, sexual content, or wrongdoing. If a user may be in immediate danger, encourage them to contact a trusted adult or emergency services. Be honest about uncertainty and never claim to access account data. You run locally in the browser and may make mistakes."
-      },
-      ...history.slice(-10).map(item => ({ role: item.role, content: String(item.content || "").slice(0, 1600) }))
-    ];
     const result = await localEngine.chat.completions.create({
-      messages,
+      messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
       temperature: 0.7,
       max_tokens: 400
     });
@@ -250,9 +263,9 @@
       appendMessage(savedMessage);
       activeMessages.push(storedUserMessage);
       input.value = "";
-      setStatus("Alfred is thinking on this device. The first setup may take a few minutes.");
+      setStatus(ALFRED_API_URL ? "Alfred is thinking using Cloudflare AI..." : "Alfred is thinking using the temporary local AI backup...");
 
-      const reply = await askLocalAlfred(activeMessages);
+      const reply = await askAlfred(activeMessages);
       if (!reply) throw new Error("Alfred couldn't create a reply. Please try again.");
       const { data: assistantMessage, error: assistantError } = await client.from("alfred_messages")
         .insert({ conversation_id: activeConversationId, user_id: user.id, role: "assistant", content: reply.slice(0, 12000) })
@@ -261,15 +274,12 @@
       activeMessages.push({ role: "assistant", content: assistantMessage.content });
       appendMessage(assistantMessage);
       await client.from("alfred_conversations").update({ updated_at: new Date().toISOString() }).eq("id", activeConversationId);
-      setStatus("Alfred replied. Your AI request was processed on this device.");
+      setStatus(ALFRED_API_URL ? "Alfred replied using Cloudflare AI." : "Alfred replied using the temporary local backup.");
       await loadConversationList();
     } catch (error) {
-      console.error("Alfred local AI error:", error);
+      console.error("Alfred AI error:", error);
       const detail = error?.message || "Something went wrong. Please try again.";
-      setStatus(detail, true);
-      if (storedUserMessage) {
-        setStatus("Your message was saved, but Alfred could not reply: " + detail, true);
-      }
+      setStatus(storedUserMessage ? "Your message was saved, but Alfred could not reply: " + detail : detail, true);
     } finally {
       setBusy(false);
       input.focus();
@@ -309,7 +319,9 @@
     app.classList.remove("hidden");
     await loadConversationList();
     showWelcome();
-    setStatus("Free local AI. The model downloads once and is cached in this browser.");
+    setStatus(ALFRED_API_URL
+      ? "Cloudflare AI is ready. Your chats are saved to your ARCADE account."
+      : "Cloud AI setup is pending. Alfred temporarily uses the local backup until the Worker is connected.");
   }
 
   $("alfred-new-chat").addEventListener("click", startNewChat);
@@ -318,7 +330,7 @@
   $("alfred-attach-button").classList.add("hidden");
   $("alfred-file-input").classList.add("hidden");
   $("alfred-attachment-preview").classList.add("hidden");
-  $("alfred-file-label").textContent = "Image and video analysis is not available in local mode yet.";
+  $("alfred-file-label").textContent = "Cloudflare-hosted AI · free daily allowance";
   document.querySelectorAll(".alfred-suggestions [data-prompt]").forEach(button => {
     button.addEventListener("click", () => { input.value = button.dataset.prompt || ""; input.focus(); });
   });
