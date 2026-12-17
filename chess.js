@@ -1,0 +1,364 @@
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const boardEl = $("chess-board");
+  const statusEl = $("chess-status");
+  const turnEl = $("chess-turn-label");
+  const countEl = $("chess-move-count");
+  const opponentEl = $("chess-opponent-label");
+  const connectionEl = $("chess-connection");
+  const onlineStatus = $("chess-online-status");
+  const playerList = $("chess-player-list");
+  const inviteCard = $("chess-invite-card");
+  const ChessCtor = window.Chess;
+
+  let game = null;
+  let selectedSquare = null;
+  let legalMoves = [];
+  let mode = "none";
+  let myColor = "w";
+  let client = null;
+  let user = null;
+  let profile = null;
+  let lobby = null;
+  let matchChannel = null;
+  let activeMatchId = null;
+  let pendingInvite = null;
+  let outgoingChallenge = null;
+  let opponentName = "";
+  let aiThinking = false;
+  let lastMove = null;
+
+  const glyphs = {
+    wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
+    bk:"♚", bq:"♛", br:"♜", bb:"♝", bn:"♞", bp:"♟"
+  };
+  const pieceValues = {p:100,n:320,b:335,r:500,q:900,k:20000};
+
+  function setStatus(text) { statusEl.textContent = text; }
+  function setConnection(text, good = true) {
+    connectionEl.textContent = text;
+    connectionEl.classList.toggle("is-offline", !good);
+  }
+  function activeColor() { return game.turn(); }
+  function colorName(color) { return color === "w" ? "White" : "Black"; }
+  function isMyTurn() {
+    if (mode === "ai") return game.turn() === "w" && !aiThinking;
+    if (mode === "online") return game.turn() === myColor && !aiThinking;
+    return false;
+  }
+  function getGameStatus() {
+    if (game.in_checkmate()) return colorName(game.turn() === "w" ? "b" : "w") + " wins by checkmate.";
+    if (game.in_stalemate()) return "Draw by stalemate.";
+    if (game.in_threefold_repetition()) return "Draw by threefold repetition.";
+    if (game.insufficient_material()) return "Draw — insufficient material.";
+    if (game.in_draw()) return "The game is a draw.";
+    if (game.in_check()) return colorName(game.turn()) + " is in check.";
+    return colorName(game.turn()) + " to move.";
+  }
+  function updateLabels() {
+    turnEl.textContent = getGameStatus();
+    countEl.textContent = "Move " + (Math.floor(game.history().length / 2) + 1);
+    if (game.game_over()) {
+      setStatus(getGameStatus());
+      $("chess-resign-button").disabled = true;
+    } else {
+      $("chess-resign-button").disabled = mode !== "online";
+      if (mode === "ai") setStatus(game.turn() === "w" ? "Your turn — White." : "Computer is thinking...");
+      else if (mode === "online") setStatus(game.turn() === myColor ? "Your turn." : opponentName + " is thinking...");
+      else setStatus("Choose a game mode to begin.");
+    }
+  }
+  function squareName(row, col) { return "abcdefgh"[col] + (8 - row); }
+  function renderBoard() {
+    if (!game) return;
+    boardEl.replaceChildren();
+    const board = game.board();
+    const movesBySquare = new Set(legalMoves.map(move => move.to));
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 8; col++) {
+        const square = squareName(row, col);
+        const piece = board[row][col];
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "chess-square " + ((row + col) % 2 ? "dark-square" : "light-square");
+        button.dataset.square = square;
+        button.setAttribute("aria-label", square + (piece ? " " + colorName(piece.color) + " " + piece.type : ""));
+        if (selectedSquare === square) button.classList.add("is-selected");
+        if (movesBySquare.has(square)) button.classList.add(piece ? "legal-capture" : "legal-target");
+        if (lastMove && (lastMove.from === square || lastMove.to === square)) button.classList.add("last-move");
+        if (piece) {
+          const span = document.createElement("span");
+          span.className = "chess-piece " + (piece.color === "w" ? "white-piece" : "black-piece");
+          span.textContent = glyphs[piece.color + piece.type];
+          span.setAttribute("aria-hidden", "true");
+          button.append(span);
+        }
+        if (col === 0) {
+          const rank = document.createElement("span");
+          rank.className = "chess-coordinate rank-coordinate";
+          rank.textContent = String(8 - row);
+          button.append(rank);
+        }
+        if (row === 7) {
+          const file = document.createElement("span");
+          file.className = "chess-coordinate file-coordinate";
+          file.textContent = "abcdefgh"[col];
+          button.append(file);
+        }
+        button.addEventListener("click", () => handleSquare(square));
+        boardEl.append(button);
+      }
+    }
+    updateLabels();
+  }
+  function beginNewGame(nextMode) {
+    if (matchChannel) { client.removeChannel(matchChannel); matchChannel = null; }
+    activeMatchId = null;
+    mode = nextMode;
+    myColor = "w";
+    opponentName = nextMode === "ai" ? "Computer" : "";
+    game = new ChessCtor();
+    selectedSquare = null;
+    legalMoves = [];
+    lastMove = null;
+    aiThinking = false;
+    opponentEl.textContent = nextMode === "ai" ? "VS COMPUTER" : "LOCAL GAME";
+    setConnection(nextMode === "ai" ? "AI READY" : "READY");
+    renderBoard();
+  }
+  function handleSquare(square) {
+    if (!game || game.game_over() || !isMyTurn()) return;
+    const piece = game.get(square);
+    if (selectedSquare) {
+      const candidate = legalMoves.find(move => move.to === square);
+      if (candidate) {
+        makeMove(selectedSquare, square);
+        return;
+      }
+    }
+    if (piece && piece.color === game.turn() && piece.color === (mode === "online" ? myColor : "w")) {
+      selectedSquare = square;
+      legalMoves = game.moves({square, verbose:true});
+    } else {
+      selectedSquare = null;
+      legalMoves = [];
+    }
+    renderBoard();
+  }
+  function makeMove(from, to) {
+    const move = game.move({from, to, promotion:"q"});
+    if (!move) return;
+    lastMove = {from, to};
+    selectedSquare = null;
+    legalMoves = [];
+    renderBoard();
+    if (mode === "online" && matchChannel) {
+      matchChannel.send({type:"broadcast",event:"move",payload:{fen:game.fen(),by:user.id,from,to,san:move.san}});
+    }
+    if (game.game_over()) {
+      setStatus(getGameStatus());
+      if (mode === "online" && matchChannel) matchChannel.send({type:"broadcast",event:"finished",payload:{by:user.id,result:getGameStatus()}});
+      return;
+    }
+    if (mode === "ai" && game.turn() === "b") {
+      aiThinking = true;
+      renderBoard();
+      window.setTimeout(makeComputerMove, 450);
+    }
+  }
+  function makeComputerMove() {
+    if (mode !== "ai" || !game || game.game_over()) { aiThinking = false; return; }
+    const moves = game.moves({verbose:true});
+    if (!moves.length) { aiThinking = false; renderBoard(); return; }
+    let best = -Infinity;
+    let choices = [];
+    for (const move of moves) {
+      game.move(move);
+      let score = evaluateForBlack();
+      if (game.in_checkmate()) score += 100000;
+      else if (game.in_check()) score += 18;
+      game.undo();
+      score += Math.random() * 8;
+      if (score > best) { best = score; choices = [move]; }
+      else if (score === best || Math.abs(score - best) < 0.01) choices.push(move);
+    }
+    const chosen = choices[Math.floor(Math.random() * choices.length)] || moves[0];
+    game.move(chosen);
+    lastMove = {from:chosen.from,to:chosen.to};
+    aiThinking = false;
+    renderBoard();
+  }
+  function evaluateForBlack() {
+    let score = 0;
+    const board = game.board();
+    for (let r=0;r<8;r++) for(let c=0;c<8;c++) {
+      const p=board[r][c]; if(!p) continue;
+      const value=pieceValues[p.type] || 0;
+      const center=3.5-(Math.abs(3.5-r)+Math.abs(3.5-c))/2;
+      score += (p.color==="b"?1:-1) * (value + center * (p.type==="p"?5:3));
+    }
+    return score;
+  }
+  function flattenPresence() {
+    if (!lobby) return [];
+    const state = lobby.presenceState();
+    const found = new Map();
+    Object.values(state).flat().forEach(p => {
+      if (!p || !p.userId || p.userId === user?.id || p.isPublic !== true) return;
+      found.set(p.userId, {id:p.userId,username:String(p.username || "Player")});
+    });
+    return [...found.values()].sort((a,b)=>a.username.localeCompare(b.username));
+  }
+  function renderPlayers() {
+    if (!user) return;
+    const players = flattenPresence();
+    playerList.replaceChildren();
+    if (!players.length) {
+      const empty=document.createElement("p"); empty.className="chess-empty"; empty.textContent="No other public players are in Chess right now.";
+      playerList.append(empty); return;
+    }
+    players.forEach(player => {
+      const row=document.createElement("div"); row.className="chess-player-row";
+      const info=document.createElement("span"); info.className="chess-player-name"; info.textContent=player.username;
+      const button=document.createElement("button"); button.type="button"; button.className="secondary-button chess-challenge-button"; button.textContent="CHALLENGE";
+      button.addEventListener("click",()=>sendChallenge(player));
+      row.append(info,button); playerList.append(row);
+    });
+  }
+  async function sendChallenge(player) {
+    if (!lobby || !user) { onlineStatus.textContent="Sign in to challenge another player."; return; }
+    if (mode === "online" && activeMatchId) { onlineStatus.textContent="Finish your current online game first."; return; }
+    const challengeId = crypto.randomUUID();
+    outgoingChallenge = {challengeId, targetId:player.id, targetName:player.username};
+    onlineStatus.textContent = "Challenge sent to " + player.username + ". Waiting for them to accept...";
+    const {error} = await lobby.send({type:"broadcast",event:"challenge",payload:{
+      challengeId,targetId:player.id,fromId:user.id,fromName:profile.username
+    }});
+    if (error) { outgoingChallenge=null; onlineStatus.textContent="Could not send the challenge. Try again."; }
+  }
+  function showInvite(payload) {
+    if (mode === "online" && activeMatchId) return;
+    pendingInvite = payload;
+    $("chess-invite-text").textContent = payload.fromName + " challenged you to a game of Chess.";
+    inviteCard.classList.remove("hidden");
+    onlineStatus.textContent = "You have a new challenge.";
+  }
+  async function respondToChallenge(accepted) {
+    if (!pendingInvite || !lobby) return;
+    const invite = pendingInvite;
+    pendingInvite = null;
+    inviteCard.classList.add("hidden");
+    await lobby.send({type:"broadcast",event:"challenge-response",payload:{
+      challengeId:invite.challengeId,fromId:user.id,targetId:invite.fromId,accepted
+    }});
+    if (accepted) beginOnlineMatch({matchId:invite.challengeId, opponentId:invite.fromId, opponentName:invite.fromName, color:"b"});
+    else onlineStatus.textContent="Challenge declined.";
+  }
+  async function beginOnlineMatch(info) {
+    if (!user || !client) return;
+    if (matchChannel) { await client.removeChannel(matchChannel); matchChannel=null; }
+    activeMatchId=info.matchId;
+    mode="online";
+    myColor=info.color;
+    opponentName=info.opponentName;
+    game=new ChessCtor();
+    selectedSquare=null; legalMoves=[]; lastMove=null; aiThinking=false;
+    opponentEl.textContent="VS " + opponentName.toUpperCase() + " · YOU ARE " + colorName(myColor).toUpperCase();
+    setConnection("ONLINE MATCH");
+    onlineStatus.textContent="Connected to your match with " + opponentName + ".";
+    matchChannel=client.channel("arcade-chess-match-"+info.matchId);
+    matchChannel.on("broadcast",{event:"move"},payload=>{
+      const data=payload.payload;
+      if (!data || data.by===user.id || activeMatchId!==info.matchId) return;
+      const next=new ChessCtor();
+      if (next.load(data.fen)) {
+        game=next; lastMove={from:data.from,to:data.to}; selectedSquare=null; legalMoves=[];
+        renderBoard();
+      }
+    }).on("broadcast",{event:"finished"},payload=>{
+      if (payload.payload?.by!==user.id) setStatus(payload.payload?.result || "The game has ended.");
+    }).on("broadcast",{event:"resigned"},payload=>{
+      if (payload.payload?.by!==user.id) { setStatus(opponentName+" resigned. You win!"); setConnection("MATCH ENDED"); }
+    }).subscribe(status=>{
+      if(status==="SUBSCRIBED") { setConnection("ONLINE MATCH"); renderBoard(); }
+      if(status==="CHANNEL_ERROR"||status==="TIMED_OUT") setConnection("CONNECTION LOST",false);
+    });
+    $("chess-resign-button").disabled=false;
+    renderBoard();
+  }
+  async function setupRealtime() {
+    const {data:sessionData} = await client.auth.getSession();
+    user = sessionData?.session?.user || null;
+    if (!user) {
+      onlineStatus.textContent="Sign in to see other players and send challenges. You can still play the computer.";
+      setConnection("AI AVAILABLE");
+      return;
+    }
+    const {data:row,error} = await client.from("profiles").select("id,username,is_profile_public").eq("id",user.id).maybeSingle();
+    if(error || !row) {
+      onlineStatus.textContent="Your Arcade profile could not be loaded. Try refreshing.";
+      return;
+    }
+    profile=row;
+    onlineStatus.textContent="Connecting to the Chess room...";
+    lobby=client.channel("arcade-chess-lobby");
+    lobby.on("presence",{event:"sync"},renderPlayers)
+      .on("broadcast",{event:"challenge"},payload=>{
+        const p=payload.payload;
+        if(p?.targetId===user.id && p.fromId!==user.id) showInvite(p);
+      })
+      .on("broadcast",{event:"challenge-response"},payload=>{
+        const p=payload.payload;
+        if(!outgoingChallenge || p?.challengeId!==outgoingChallenge.challengeId || p.targetId!==user.id) return;
+        if(p.accepted) {
+          const info={matchId:p.challengeId,opponentId:p.fromId,opponentName:outgoingChallenge.targetName,color:"w"};
+          outgoingChallenge=null;
+          beginOnlineMatch(info);
+        } else {
+          onlineStatus.textContent=outgoingChallenge.targetName+" declined the challenge.";
+          outgoingChallenge=null;
+        }
+      })
+      .subscribe(async status=>{
+        if(status==="SUBSCRIBED") {
+          await lobby.track({userId:user.id,username:profile.username,isPublic:profile.is_profile_public===true,joinedAt:new Date().toISOString()});
+          onlineStatus.textContent=profile.is_profile_public ? "You're in the Chess room. Other public players can challenge you." : "You're in Chess, but your profile is private, so you won't appear in the player list.";
+          renderPlayers();
+        } else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT") {
+          onlineStatus.textContent="Could not connect to the live Chess room. Refresh to retry.";
+        }
+      });
+  }
+  function init() {
+    if (!ChessCtor) { setStatus("Chess engine could not load. Refresh the page to try again."); setConnection("ENGINE ERROR",false); return; }
+    beginNewGame("none");
+    $("play-ai-button").addEventListener("click",()=>beginNewGame("ai"));
+    $("chess-new-button").addEventListener("click",()=>{
+      if(mode==="online") { setStatus("Use Resign to end an online match before starting another."); return; }
+      beginNewGame("ai");
+    });
+    $("chess-accept-button").addEventListener("click",()=>respondToChallenge(true));
+    $("chess-decline-button").addEventListener("click",()=>respondToChallenge(false));
+    $("chess-resign-button").addEventListener("click",async()=>{
+      if(mode==="online" && matchChannel && user) {
+        await matchChannel.send({type:"broadcast",event:"resigned",payload:{by:user.id}});
+        setStatus("You resigned. "+opponentName+" wins.");
+        setConnection("MATCH ENDED");
+        $("chess-resign-button").disabled=true;
+      }
+    });
+    const cfg=window.SUPABASE_CONFIG||{};
+    if(window.supabase && cfg.url && cfg.anonKey) {
+      client=window.supabase.createClient(cfg.url,cfg.anonKey);
+      setupRealtime().catch(error=>{console.error(error);onlineStatus.textContent="Could not connect to the online Chess room.";});
+    } else {
+      onlineStatus.textContent="Online play is unavailable because Arcade account services are not configured.";
+    }
+    window.addEventListener("beforeunload",()=>{
+      if(lobby) lobby.untrack();
+      if(matchChannel && client) client.removeChannel(matchChannel);
+    });
+  }
+  init();
+})();
