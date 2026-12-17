@@ -32,12 +32,12 @@
     </section>
     <section class="news-list" aria-label="ARCADE release notes">
       <article class="news-card news-card-latest">
-        <div class="news-card-top"><span class="news-version">VERSION 18.7.2</span><span class="news-latest-badge">LATEST UPDATE</span><time class="news-date" datetime="2026-12-16">DECEMBER 16, 2026</time></div>
-        <h2>Community Chat Improvements</h2><p>Public chat now supports replies, and staff have message removal controls across chat types.</p>
-        <ul><li>Added reply controls and reply previews to the public Community chat.</li><li>Admins and owners can delete individual messages in direct and group conversations.</li><li>Improved conversation refresh handling to reduce intermittent duplicate rows.</li></ul>
+        <div class="news-card-top"><span class="news-version">VERSION 18.7.3</span><span class="news-latest-badge">LATEST UPDATE</span><time class="news-date" datetime="2026-12-16">DECEMBER 16, 2026</time></div>
+        <h2>Popular Games Tracking Fix</h2><p>Improved game-play tracking so eligible sessions are recorded more reliably.</p>
+        <ul><li>Counts 30 seconds of visible, active game-page time before recording a play.</li><li>Retries temporary database or network failures instead of abandoning the popularity event.</li><li>Stops counting when the page is hidden and resumes when it becomes visible.</li></ul>
       </article>
       <article class="news-card">
-        <div class="news-card-top"><span class="news-version">version 18.7.2</span><time class="news-date" datetime="2026-12-16">DECEMBER 16, 2026</time></div>
+        <div class="news-card-top"><span class="news-version">version 18.7.3</span><time class="news-date" datetime="2026-12-16">DECEMBER 16, 2026</time></div>
         <h2>Community Messaging &amp; Notifications</h2><p>Community messaging added unread indicators, message replies, profile discovery, and expanded group controls.</p>
         <ul><li>Red dots show when News or unsilenced conversations have unread activity; new direct and group messages can appear in a bottom-right preview with a quick reply.</li><li>Reply to a specific message, open profiles from a player directory, message a player from their profile, and add members or a picture to groups you created.</li><li>Added duplicate protection for favorite games and conversation rows.</li></ul>
       </article>
@@ -188,7 +188,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 18.7.2">ARCADE <span>v18.7.2</span></div>
+  <div class="site-version" aria-label="Website version 18.7.3">ARCADE <span>v18.7.3</span></div>
   <script>
   (() => {
     const key = "arcade-theme", button = document.getElementById("theme-toggle");
