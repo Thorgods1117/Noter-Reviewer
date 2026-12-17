@@ -1,45 +1,90 @@
 (() => {
   "use strict";
-  const cfg = window.SUPABASE_CONFIG || {};
-  if (!window.supabase || !cfg.url || !cfg.anonKey) return;
-  const client = window.supabase.createClient(cfg.url,cfg.anonKey);
-  let userId = null, channel = null, lastCheck = new Date().toISOString();
-  const mutedKey = "arcade-muted-notification-conversations";
-  function getMuted(){try{return new Set(JSON.parse(localStorage.getItem(mutedKey)||"[]"));}catch(_){return new Set();}}
-  function showToast(count, names) {
-    let toast = document.getElementById("arcade-notification-toast");
-    if (!toast) {
-      toast = document.createElement("a"); toast.id = "arcade-notification-toast"; toast.href = "community.html";
-      toast.className = "arcade-notification-toast"; toast.setAttribute("role","status");
-      document.body.append(toast);
-    }
-    toast.textContent = count + (count===1 ? " new message" : " new messages") + " · " + [...new Set(names)].slice(0,2).join(", ") + " — OPEN COMMUNITY ↗";
+  const cfg=window.SUPABASE_CONFIG||{};
+  const NEWS_KEY="arcade-news-last-seen-version";
+  const client=(window.supabase&&cfg.url&&cfg.anonKey)?window.supabase.createClient(cfg.url,cfg.anonKey):null;
+  let userId=null, channel=null, toastTimer=null;
+  const seen=new Set();
+  const $=id=>document.getElementById(id);
+  function addDot(link,label){
+    if(!link||link.querySelector(".arcade-unread-dot"))return;
+    const dot=document.createElement("span");dot.className="arcade-unread-dot";dot.setAttribute("aria-label",label);link.append(dot);
+  }
+  function removeDot(link){link?.querySelector(".arcade-unread-dot")?.remove();}
+  function updateNewsDot(){
+    const link=document.querySelector('.settings-nav[href="news.html"]');
+    const current=document.querySelector(".site-version span")?.textContent?.trim()||"v18.7.0";
+    let last="";try{last=localStorage.getItem(NEWS_KEY)||"";}catch(_){}
+    if(location.pathname.endsWith("/news.html")||location.pathname==="news.html"){
+      try{localStorage.setItem(NEWS_KEY,current);}catch(_){}
+      removeDot(link);
+    }else if(last!==current)addDot(link,"Unread news");
+    else removeDot(link);
+  }
+  function showToast(message,conversation){
+    if(!message||seen.has(message.id))return;seen.add(message.id);
+    let toast=$("arcade-notification-toast");
+    if(!toast){toast=document.createElement("section");toast.id="arcade-notification-toast";toast.className="arcade-notification-toast";toast.setAttribute("role","status");document.body.append(toast);}
+    toast.replaceChildren();
+    const heading=document.createElement("strong");heading.className="arcade-toast-heading";heading.textContent="NEW MESSAGE · "+(conversation.name||"Direct message");
+    const preview=document.createElement("p");preview.className="arcade-toast-preview";preview.textContent=message.content||"Sent an attachment";
+    const actions=document.createElement("div");actions.className="arcade-toast-actions";
+    const open=document.createElement("a");open.href="community.html";open.textContent="OPEN CHAT";
+    const reply=document.createElement("button");reply.type="button";reply.textContent="REPLY";
+    actions.append(open,reply);toast.append(heading,preview,actions);
+    reply.addEventListener("click",()=>{
+      const form=document.createElement("form");form.className="arcade-toast-reply";
+      const input=document.createElement("input");input.type="text";input.maxLength=500;input.placeholder="Write a quick reply…";input.required=true;
+      const send=document.createElement("button");send.type="submit";send.textContent="SEND";
+      form.append(input,send);toast.append(form);input.focus();
+      form.addEventListener("submit",async e=>{
+        e.preventDefault();if(!client||!userId)return;
+        send.disabled=true;
+        const {error}=await client.from("conversation_messages").insert({conversation_id:message.conversation_id,sender_id:userId,content:input.value.trim()});
+        if(error){input.value="";input.placeholder="Could not send. Open the chat to try again.";send.disabled=false;return;}
+        form.remove();preview.textContent="Reply sent.";open.textContent="OPEN CHAT";
+      });
+    });
     toast.classList.add("is-visible");
     window.ArcadePreferences?.playNotificationSound();
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("is-visible"),16000);
   }
-  async function checkMessages() {
-    if (!userId) return;
-    const since = lastCheck; lastCheck = new Date().toISOString();
-    const {data: memberships,error: memberError}=await client.from("conversation_members").select("conversation_id,notifications_silenced").eq("user_id",userId);
-    if(memberError||!memberships?.length)return;
-    const muted = getMuted();
-    const active = memberships.filter(m=>!m.notifications_silenced&&!muted.has(m.conversation_id)).map(m=>m.conversation_id);
-    if(!active.length)return;
-    const {data: messages,error}=await client.from("conversation_messages").select("id,conversation_id,sender_id,created_at").in("conversation_id",active).gt("created_at",since).neq("sender_id",userId).order("created_at",{ascending:true}).limit(30);
-    if(error||!messages?.length)return;
-    const ids=[...new Set(messages.map(m=>m.conversation_id))];
-    const {data: convs}=await client.from("conversations").select("id,name,is_group").in("id",ids);
-    const names=new Map((convs||[]).map(c=>[c.id,c.name]));
-    showToast(messages.length,ids.map(id=>names.get(id)||"New message"));
+  async function refreshUnread(){
+    if(!client||!userId)return;
+    const link=document.querySelector('.settings-nav[href="community.html"]');
+    const {data:members,error}=await client.from("conversation_members").select("conversation_id,last_read_at,notifications_silenced").eq("user_id",userId);
+    if(error||!members)return;
+    const active=members.filter(m=>!m.notifications_silenced);
+    let unread=false;
+    for(const member of active){
+      const {data}=await client.from("conversation_messages").select("id").eq("conversation_id",member.conversation_id).neq("sender_id",userId).gt("created_at",member.last_read_at).limit(1);
+      if(data?.length){unread=true;break;}
+    }
+    if(unread&&!(location.pathname.endsWith("/community.html")||location.pathname==="community.html"))addDot(link,"Unread messages");
+    else removeDot(link);
   }
-  client.auth.getSession().then(({data})=>{
-    userId=data?.session?.user?.id||null;
-    if(!userId)return;
-    checkMessages();
-    channel=client.channel("arcade-notification-watch-"+userId)
-      .on("postgres_changes",{event:"INSERT",schema:"public",table:"conversation_messages"},()=>checkMessages())
-      .subscribe();
-    window.setInterval(checkMessages,20000);
-  });
-  client.auth.onAuthStateChange((_event,session)=>{userId=session?.user?.id||null;});
+  async function handleIncoming(row){
+    if(!client||!userId||!row||row.sender_id===userId||seen.has(row.id))return;
+    const {data:member}=await client.from("conversation_members").select("last_read_at,notifications_silenced").eq("conversation_id",row.conversation_id).eq("user_id",userId).maybeSingle();
+    if(!member||member.notifications_silenced)return;
+    const {data:conversation}=await client.from("conversations").select("id,name,is_group").eq("id",row.conversation_id).maybeSingle();
+    if(!conversation)return;
+    if((location.pathname.endsWith("/community.html")||location.pathname==="community.html")&&window.ArcadeCommunityActiveConversation===row.conversation_id)return;
+    const {data:message}=await client.from("conversation_messages").select("id,conversation_id,sender_id,content,created_at").eq("id",row.id).maybeSingle();
+    if(message)showToast(message,conversation);
+    refreshUnread();
+  }
+  updateNewsDot();
+  if(client){
+    client.auth.getSession().then(({data})=>{
+      userId=data?.session?.user?.id||null;if(!userId)return;
+      refreshUnread();
+      channel=client.channel("arcade-notification-watch-"+userId)
+        .on("postgres_changes",{event:"INSERT",schema:"public",table:"conversation_messages"},payload=>handleIncoming(payload.new))
+        .subscribe();
+      window.setInterval(refreshUnread,30000);
+    });
+    client.auth.onAuthStateChange((_event,session)=>{userId=session?.user?.id||null;if(userId)refreshUnread();});
+    window.addEventListener("arcade:conversation-read",()=>refreshUnread());
+  }
 })();
