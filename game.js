@@ -195,9 +195,8 @@
         if (!Number.isFinite(payload.game_id) || payload.game_id <= 0) {
           throw new Error("Invalid game ID; play could not be recorded.");
         }
-        const { error } = await client.from("game_play_events")
-          .upsert(payload, { onConflict: "game_id,visitor_id", ignoreDuplicates: true });
-        if (error) throw error;
+        const { error } = await client.from("game_play_events").insert(payload);
+        if (error && error.code !== "23505") throw error;
         try { localStorage.setItem(countedKey, "yes"); } catch (_) {}
         window.clearInterval(timer);
       } catch (error) {
