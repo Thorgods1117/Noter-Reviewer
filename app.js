@@ -541,6 +541,7 @@
         { target: "#library", title: "YOUR FAVORITES", text: "Sign in, open any game, and press its star button. Your saved games will appear in the Your Favorites section on this page." },
         { target: "#popular-section", title: "MOST POPULAR", text: "These games are ranked by visitors who spend at least 30 seconds actively playing. You don't need an account to count." },
         { target: "#academic-section", title: "ACADEMIC GAMES", text: "Educational games appear in their own section below the regular games." },
+        { target: ".chess-feature-section", title: "ARCADE CHESS", text: "Chess is right below the Academic section. Play against the computer or challenge another player who is currently in the Chess room." },
         { target: "#theme-toggle", title: "MAKE IT YOURS", text: "Use this button to switch between light and dark themes." },
         { target: "#community-nav", title: "JOIN THE COMMUNITY", text: "When you're signed out, this link lets you create an account or sign in. Once you're signed in, it becomes the Community tab where you can chat with other players." },
         { target: '.settings-nav[href="submit-game.html"]', title: "SUBMIT A GAME", text: "Have a game you'd like to share? Open Submit Game to send it to the staff team. It stays out of the library until a staff member reviews and approves it." },
