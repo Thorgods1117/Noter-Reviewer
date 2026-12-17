@@ -119,7 +119,8 @@
         button.setAttribute("aria-label", square + (piece ? " " + colorName(piece.color) + " " + piece.type : ""));
         if (selectedSquare === square) button.classList.add("is-selected");
         if (movesBySquare.has(square)) button.classList.add(piece ? "legal-capture" : "legal-target");
-        if (lastMove && (lastMove.from === square || lastMove.to === square)) button.classList.add("last-move");\n        if (checkedKing === square) button.classList.add("king-in-check");
+        if (lastMove && (lastMove.from === square || lastMove.to === square)) button.classList.add("last-move");
+        if (checkedKing === square) button.classList.add("king-in-check");
         if (piece) {
           const span = document.createElement("span");
           span.className = "chess-piece " + (piece.color === "w" ? "white-piece" : "black-piece");
