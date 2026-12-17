@@ -537,7 +537,7 @@
   function setGlobalReply(message,username){selectedGlobalReply=message;const bar=$("global-reply-preview");bar.classList.remove("hidden");bar.replaceChildren();const label=document.createElement("span");label.textContent="Replying to "+username+": "+String(message.content||"Attachment").slice(0,100);const cancel=makeButton("×","reply-cancel-button",()=>{selectedGlobalReply=null;bar.classList.add("hidden");bar.replaceChildren();});bar.append(label,cancel);$("global-chat-input").focus();}
   async function loadGlobalMessages() {
     const box = $("global-chat-messages"); if (!box) return;
-    const { data, error } = await client.from("chat_messages").select("id,sender_id,content,created_at,attachment_path,attachment_type,attachment_name,reply_to_id,reply:reply_to_id(id,content)").order("created_at",{ascending:true}).limit(100);
+    const { data, error } = await client.from("chat_messages").select("id,sender_id,content,created_at,attachment_path,attachment_type,attachment_name,reply_to_id").order("created_at",{ascending:true}).limit(100);
     if (error) { box.textContent = "Could not load the community chat: " + error.message; return; }
     box.replaceChildren();
     const ids = [...new Set((data || []).map(m => m.sender_id))];
@@ -549,7 +549,10 @@
     }
     const byId = new Map(profiles.map(p => [p.id,p]));
     profiles.forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
-    (data || []).forEach(message => addGlobalMessage({...message,reply_preview:message.reply?.content||""},byId.get(message.sender_id) || {}));
+    const parentIds=[...new Set((data||[]).map(m=>m.reply_to_id).filter(Boolean))];
+    let parentMap=new Map();
+    if(parentIds.length){const parents=await client.from("chat_messages").select("id,content").in("id",parentIds);if(!parents.error)parentMap=new Map((parents.data||[]).map(m=>[m.id,m.content]));}
+    (data || []).forEach(message => addGlobalMessage({...message,reply_preview:parentMap.get(message.reply_to_id)||""},byId.get(message.sender_id) || {}));
     if (!data?.length) { const empty = document.createElement("p"); empty.className = "chat-empty"; empty.textContent = "No messages yet. Start the conversation!"; box.append(empty); }
     box.scrollTop = box.scrollHeight;
   }
