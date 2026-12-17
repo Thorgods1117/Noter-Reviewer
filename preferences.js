@@ -83,7 +83,8 @@
     if (!p.sounds || !p.uiSounds) return;
     tone(460, .055, 0, "sine", .014);
   }
-  applyPreferences();\n  checkGlowRole();
+  applyPreferences();
+  checkGlowRole();
   document.addEventListener("click", (event) => {
     const target = event.target.closest("button, [role='button']");
     if (target && !target.disabled && target.id !== "preview-sound") playUiSound();
