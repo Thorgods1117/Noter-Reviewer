@@ -160,34 +160,57 @@
   }
 
   function startPlayTimer(client, gameId) {
-    let visitorId;
     const accountKey = currentUser?.id ? "-user-" + currentUser.id : "";
     const visitorKey = "arcade-visitor-id" + accountKey;
     const countedKey = "arcade-play-counted-" + gameId + accountKey;
+    let visitorId = null;
     try {
       visitorId = localStorage.getItem(visitorKey);
       if (!visitorId) {
         visitorId = crypto.randomUUID();
         localStorage.setItem(visitorKey, visitorId);
       }
-      if (localStorage.getItem(countedKey) === "yes") playRecorded = true;
-    } catch (_) {
-      visitorId = null;
+      if (localStorage.getItem(countedKey) === "yes") return;
+    } catch (error) {
+      console.warn("Play tracking storage is unavailable:", error);
+      return;
     }
-    if (playRecorded || !visitorId) return;
+
+    let activeMs = 0;
+    let lastTick = Date.now();
+    let saving = false;
     const timer = window.setInterval(async () => {
-      if (document.visibilityState === "visible") activeSeconds++;
-      if (activeSeconds < 30) return;
-      window.clearInterval(timer);
+      const now = Date.now();
+      if (document.visibilityState === "visible") activeMs += Math.max(0, Math.min(now - lastTick, 2000));
+      lastTick = now;
+      if (activeMs < 30000 || saving) return;
+
+      saving = true;
       try {
+        const payload = {
+          game_id: Number(gameId),
+          visitor_id: visitorId,
+          user_id: currentUser?.id || null
+        };
+        if (!Number.isFinite(payload.game_id) || payload.game_id <= 0) {
+          throw new Error("Invalid game ID; play could not be recorded.");
+        }
         const { error } = await client.from("game_play_events")
-          .upsert({ game_id: Number(gameId), visitor_id: visitorId, user_id: currentUser?.id || null }, { onConflict: "game_id,visitor_id", ignoreDuplicates: true });
+          .upsert(payload, { onConflict: "game_id,visitor_id", ignoreDuplicates: true });
         if (error) throw error;
-        localStorage.setItem(countedKey, "yes");
+        try { localStorage.setItem(countedKey, "yes"); } catch (_) {}
+        window.clearInterval(timer);
       } catch (error) {
-        console.warn("Could not record play session:", error.message);
+        // Keep retrying while the player remains open. A temporary network
+        // or database error should not permanently lose the popularity event.
+        console.warn("Could not record game play yet; will retry:", error.message || error);
+      } finally {
+        saving = false;
       }
     }, 1000);
+
+    document.addEventListener("visibilitychange", () => { lastTick = Date.now(); });
+    window.addEventListener("pagehide", () => { window.clearInterval(timer); }, { once: true });
   }
 
   function extractGamePayload(value) {
