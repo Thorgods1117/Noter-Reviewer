@@ -21,14 +21,34 @@
     const p = getPreferences();
     document.documentElement.style.setProperty("--arcade-font-family", fonts[p.font] || fonts.space);
     document.documentElement.style.setProperty("--arcade-font-scale", String(Math.min(130, Math.max(80, Number(p.fontScale) || 100)) / 100));
-    try {
+
+  }
+  function applyGlowForRole(role){
+    const root=document.documentElement;
+    root.classList.remove("has-personal-glow");
+    root.style.removeProperty("--personal-glow-one");
+    root.style.removeProperty("--personal-glow-two");
+    if(role!=="glow-designer")return;
+    try{
       const glow=JSON.parse(localStorage.getItem("arcade-glow-colors")||"{}");
-      if(/^#[0-9a-f]{6}$/i.test(glow.one||"") && /^#[0-9a-f]{6}$/i.test(glow.two||"")){
-        document.documentElement.style.setProperty("--personal-glow-one",glow.one);
-        document.documentElement.style.setProperty("--personal-glow-two",glow.two);
-        document.documentElement.classList.add("has-personal-glow");
+      if(/^#[0-9a-f]{6}$/i.test(glow.one||"")&&/^#[0-9a-f]{6}$/i.test(glow.two||"")){
+        root.style.setProperty("--personal-glow-one",glow.one);
+        root.style.setProperty("--personal-glow-two",glow.two);
+        root.classList.add("has-personal-glow");
       }
-    } catch (_) {}
+    }catch(_){}
+  }
+  function checkGlowRole(){
+    const cfg=window.SUPABASE_CONFIG||{};
+    if(!window.supabase||!cfg.url||!cfg.anonKey){applyGlowForRole(null);return;}
+    const client=window.supabase.createClient(cfg.url,cfg.anonKey);
+    const update=async session=>{
+      if(!session?.user){applyGlowForRole(null);return;}
+      const {data}=await client.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+      applyGlowForRole(data?.role);
+    };
+    client.auth.getSession().then(({data})=>update(data?.session||null));
+    client.auth.onAuthStateChange((_event,session)=>update(session));
   }
   let audioContext = null;
   function tone(frequency, duration, delay, type = "sine", volume = 0.035) {
@@ -63,7 +83,7 @@
     if (!p.sounds || !p.uiSounds) return;
     tone(460, .055, 0, "sine", .014);
   }
-  applyPreferences();
+  applyPreferences();\n  checkGlowRole();
   document.addEventListener("click", (event) => {
     const target = event.target.closest("button, [role='button']");
     if (target && !target.disabled && target.id !== "preview-sound") playUiSound();
