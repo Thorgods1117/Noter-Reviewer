@@ -338,7 +338,11 @@
       }
       const { error } = await client.from("alfred_conversations").delete().eq("id", activeConversationId);
       if (error) throw error;
-      await startNewChat();
+      activeConversationId = null;
+      activeMessages = [];
+      deleteButton.classList.add("hidden");
+      showWelcome();
+      await loadConversationList();
       setStatus("Conversation deleted.");
     } catch (error) {
       setStatus(error.message || "Could not delete this conversation.", true);
