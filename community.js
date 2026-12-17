@@ -81,8 +81,9 @@
     const { data: profile, error } = await client.from("profiles").select("id,username,avatar_url,role,is_profile_public").eq("id", currentUser.id).maybeSingle();
     if (error) throw error;
     if (!profile) throw new Error("Your profile is not ready yet. Please refresh in a moment.");
-    currentProfile=profile;$("current-username").textContent=profile.username;publicUserListLoaded=false;await loadPublicUserDirectory();
+    currentProfile=profile;$("current-username").textContent=profile.username;publicUserListLoaded=false;
     authPanel.classList.add("hidden"); chatPanel.classList.remove("hidden");
+    await loadPublicUserDirectory();
 
     // Initialize the website-wide public room as soon as a member signs in.
     // The room was implemented below, but this setup call was missing, so
@@ -141,7 +142,32 @@
     });
   }
   $("community-user-search-input")?.addEventListener("input",()=>{clearTimeout(userSearchTimer);userSearchTimer=setTimeout(searchCommunityUsers,250);});
-  async function loadPublicUserDirectory(){const results=$("community-user-directory");if(!results||publicUserListLoaded)return;publicUserListLoaded=true;results.replaceChildren();const {data,error}=await client.from("profiles").select("id,username,avatar_url,role,is_profile_public").eq("is_profile_public",true).order("username",{ascending:true}).limit(30);if(error){publicUserListLoaded=false;return;}(data||[]).filter(p=>p.id!==currentUser.id).forEach(profile=>{const b=document.createElement("button");b.type="button";b.className="community-user-result";const img=document.createElement("img");img.alt="";img.src=profile.avatar_url||defaultAvatar();const name=document.createElement("span");name.textContent=profile.username||"ARCADE Player";b.append(img,name);b.addEventListener("click",()=>openPublicProfile(profile.id));results.append(b);});if(!results.children.length){const p=document.createElement("p");p.className="chat-empty";p.textContent="No public profiles yet.";results.append(p);}};
+  async function loadPublicUserDirectory(){
+    const results=$("community-user-directory");
+    if(!results||publicUserListLoaded||!currentUser)return;
+    publicUserListLoaded=true;
+    results.replaceChildren();
+    const loading=document.createElement("p");loading.className="chat-empty";loading.textContent="Loading players...";results.append(loading);
+    const {data,error}=await client.from("profiles")
+      .select("id,username,avatar_url,role,is_profile_public")
+      .eq("is_profile_public",true).order("username",{ascending:true}).limit(100);
+    results.replaceChildren();
+    if(error){
+      publicUserListLoaded=false;
+      const note=document.createElement("p");note.className="chat-empty";note.textContent="Player list could not load. Try refreshing.";results.append(note);
+      console.warn("Could not load public player directory:",error.message);
+      return;
+    }
+    (data||[]).filter(p=>p.id!==currentUser.id).forEach(profile=>{
+      const b=document.createElement("button");b.type="button";b.className="community-user-result";
+      const img=document.createElement("img");img.alt="";img.src=profile.avatar_url||defaultAvatar();
+      const name=document.createElement("span");name.textContent=profile.username||"ARCADE Player";
+      b.append(img,name);b.addEventListener("click",()=>openPublicProfile(profile.id));results.append(b);
+    });
+    if(!results.children.length){
+      const p=document.createElement("p");p.className="chat-empty";p.textContent="No public players to display yet.";results.append(p);
+    }
+  }
 
   async function loadConversations(selectId = null) {
     setChatStatus("Loading your conversations...");
@@ -170,16 +196,29 @@
     if (profilesError) throw profilesError;
     const names = new Map((profiles || []).map(p => [p.id,p.username]));
     (profiles || []).forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
-    const uniqueConversationRows=[...(new Map((conversations||[]).map(row=>[row.id,row])).values())];
-    const seenDirectPairs=new Set();
+    // Build clean, unique member sets first. Duplicate membership rows can
+    // otherwise make the same direct chat look like a different pair.
+    const membersByConversation=new Map();
+    (allMembers||[]).forEach(row=>{
+      if(!membersByConversation.has(row.conversation_id))membersByConversation.set(row.conversation_id,new Set());
+      membersByConversation.get(row.conversation_id).add(row.user_id);
+    });
+    // Keep the newest record for each identical direct pair or identical
+    // group (same normalized name and same member set).
+    const uniqueConversationRows=[...(new Map((conversations||[]).map(row=>[row.id,row])).values())]
+      .sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+    const seenConversationKeys=new Set();
     const displayConversations=uniqueConversationRows.filter(conversation=>{
-      if(conversation.is_group)return true;
-      const pair=(allMembers||[]).filter(row=>row.conversation_id===conversation.id).map(row=>row.user_id).sort().join(':');
-      if(!pair||seenDirectPairs.has(pair))return false;
-      seenDirectPairs.add(pair);return true;
+      const memberIds=[...(membersByConversation.get(conversation.id)||new Set())].sort();
+      if(!memberIds.includes(currentUser.id))return false;
+      const key=conversation.is_group
+        ? "group:"+String(conversation.name||"").trim().toLowerCase()+":"+memberIds.join(":")
+        : "direct:"+memberIds.join(":");
+      if(memberIds.length<2||seenConversationKeys.has(key))return false;
+      seenConversationKeys.add(key);return true;
     });
     displayConversations.forEach(conversation => {
-      const memberRows = (allMembers || []).filter(row => row.conversation_id === conversation.id);
+      const memberRows = [...(membersByConversation.get(conversation.id)||new Set())].map(user_id=>({user_id}));
       const otherNames = memberRows.filter(row => row.user_id !== currentUser.id)
         .map(row => names.get(row.user_id) || "ARCADE Player");
       const otherMember=memberRows.find(row=>row.user_id!==currentUser.id);
