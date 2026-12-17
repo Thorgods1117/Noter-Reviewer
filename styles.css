@@ -1222,3 +1222,13 @@ input,select,textarea,button{max-width:100%;min-width:0}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Community conversation upgrades */
+.conversation-item{display:flex;align-items:center;gap:10px;text-align:left}.conversation-item-text{display:grid;gap:3px;min-width:0}
+.conversation-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;background:var(--panel2);border:1px solid var(--line)}.active-chat-avatar{width:42px;height:42px}
+.conversation-heading-title{display:flex;align-items:center;gap:11px;min-width:0}.community-user-directory{display:grid;gap:6px;max-height:250px;overflow:auto;margin:0 0 16px}
+.reply-composer-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;margin:0 0 8px;border-left:3px solid var(--accent);background:var(--panel2);border-radius:6px;font-size:12px}
+.reply-composer-preview span{min-width:0;overflow-wrap:anywhere}.reply-cancel-button{flex:0 0 auto;padding:3px 8px}
+.chat-reply-quote{padding:7px 10px;margin:0 0 8px;border-left:3px solid var(--accent);background:var(--panel2);border-radius:4px;color:var(--muted);font-size:12px}
+.chat-reply-button{font:10px var(--mono);color:var(--accent);background:transparent;border:0;cursor:pointer;padding:4px 7px}
+@media(max-width:760px){.conversation-sidebar{max-height:42vh;overflow:auto}.community-user-directory{max-height:150px}.conversation-heading{flex-wrap:wrap}.conversation-heading-actions{flex-wrap:wrap}}
