@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#090d16">
   <title>ARCADE News — Updates &amp; Patch Notes</title>
   <meta name="description" content="See what's new in ARCADE, including features and improvements from each update.">
-  <link rel="stylesheet" href="styles.css?v=20261216o">
+  <link rel="stylesheet" href="styles.css?v=20261216p">
   <script defer src="preferences.js?v=20261216c"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
-  <script defer src="community-notifications.js?v=20261216e"></script>
+  <script defer src="community-notifications.js?v=20261216f"></script>
 </head>
 <body>
   <header class="topbar">
@@ -32,12 +32,17 @@
     </section>
     <section class="news-list" aria-label="ARCADE release notes">
       <article class="news-card news-card-latest">
-        <div class="news-card-top"><span class="news-version">VERSION 18.7.3</span><span class="news-latest-badge">LATEST UPDATE</span><time class="news-date" datetime="2026-12-16">DECEMBER 16, 2026</time></div>
+        <div class="news-card-top"><span class="news-version">VERSION 18.8.0</span><span class="news-latest-badge">LATEST UPDATE</span><time class="news-date" datetime="2026-12-16">DECEMBER 16, 2026</time></div>
+        <h2>Game Publishing, Submission Review & Glow Designer</h2><p>Staff now have a separate game-publishing workflow, and eligible accounts can customize a two-color glow.</p>
+        <ul><li>Approving a submission now records the review only; it does not automatically publish the game.</li><li>Owners and admins see a red dot on Submit Game while suggestions are waiting. Approved submissions remain available to staff for copying their HTML.</li><li>Owners, admins, moderators, and co-designers can add a game from the Coming Soon card using pasted HTML, an uploaded HTML file, or an HTTP(S) game link.</li><li>Added the Glow Designer role with two personal glow color controls in Settings.</li><li>Changed play-event recording to use a direct insert rather than the previous upsert path.</li></ul>
+      </article>
+      <article class="news-card">
+        <div class="news-card-top"><span class="news-version">VERSION 18.8.0</span><span class="news-latest-badge">LATEST UPDATE</span><time class="news-date" datetime="2026-12-16">DECEMBER 16, 2026</time></div>
         <h2>Popular Games Tracking Fix</h2><p>Improved game-play tracking so eligible sessions are recorded more reliably.</p>
         <ul><li>Counts 30 seconds of visible, active game-page time before recording a play.</li><li>Retries temporary database or network failures instead of abandoning the popularity event.</li><li>Stops counting when the page is hidden and resumes when it becomes visible.</li></ul>
       </article>
       <article class="news-card">
-        <div class="news-card-top"><span class="news-version">version 18.7.3</span><time class="news-date" datetime="2026-12-16">DECEMBER 16, 2026</time></div>
+        <div class="news-card-top"><span class="news-version">version 18.8.0</span><time class="news-date" datetime="2026-12-16">DECEMBER 16, 2026</time></div>
         <h2>Community Messaging &amp; Notifications</h2><p>Community messaging added unread indicators, message replies, profile discovery, and expanded group controls.</p>
         <ul><li>Red dots show when News or unsilenced conversations have unread activity; new direct and group messages can appear in a bottom-right preview with a quick reply.</li><li>Reply to a specific message, open profiles from a player directory, message a player from their profile, and add members or a picture to groups you created.</li><li>Added duplicate protection for favorite games and conversation rows.</li></ul>
       </article>
@@ -188,7 +193,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 18.7.3">ARCADE <span>v18.7.3</span></div>
+  <div class="site-version" aria-label="Website version 18.8.0">ARCADE <span>v18.8.0</span></div>
   <script>
   (() => {
     const key = "arcade-theme", button = document.getElementById("theme-toggle");
