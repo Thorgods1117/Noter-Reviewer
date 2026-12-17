@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const PREF_KEY = "arcade-preferences-v1";
   const HISTORY_KEY = "arcade-visited-games";
-  const defaults = { font: "space", fontScale: 100, sounds: true, uiSounds: true, notificationSound: "chime" };
+  const defaults = { font: "space", fontScale: 100, sounds: true, uiSounds: true, notificationSound: "chime", alfredEnabled: true };
   const prefs = () => window.ArcadePreferences?.get() || { ...defaults };
   const savePrefs = (next) => { window.ArcadePreferences?.save(next); window.ArcadePreferences?.apply(); };
   const cfg = window.SUPABASE_CONFIG || {};
@@ -42,6 +42,7 @@
   $("sound-enabled").checked = !!p.sounds;
   $("ui-sounds-enabled").checked = !!p.uiSounds;
   $("notification-sound").value = p.notificationSound;
+  $("alfred-enabled").checked = p.alfredEnabled !== false;
   $("font-family").addEventListener("change", (e) => savePrefs({ ...prefs(), font: e.target.value }));
   $("font-size").addEventListener("input", (e) => {
     $("font-size-value").textContent = e.target.value + "%";
@@ -50,6 +51,7 @@
   $("sound-enabled").addEventListener("change", (e) => savePrefs({ ...prefs(), sounds: e.target.checked }));
   $("ui-sounds-enabled").addEventListener("change", (e) => savePrefs({ ...prefs(), uiSounds: e.target.checked }));
   $("notification-sound").addEventListener("change", (e) => savePrefs({ ...prefs(), notificationSound: e.target.value }));
+  $("alfred-enabled").addEventListener("change", (e) => savePrefs({ ...prefs(), alfredEnabled: e.target.checked }));
   $("preview-sound").addEventListener("click", () => window.ArcadePreferences?.playNotificationSound());
   $("clear-history").addEventListener("click", () => {
     if (!confirm("Clear your recently visited games on this browser?")) return;
