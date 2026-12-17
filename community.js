@@ -155,7 +155,7 @@
       const empty = document.createElement("p"); empty.className = "chat-empty";
       empty.textContent = "No conversations yet. Start a direct chat or create a group.";
       list.append(empty); messagesBox.replaceChildren();
-      activeConversationId = null; $("active-chat-title").textContent = "Choose a conversation";
+      activeConversationId = null; window.ArcadeCommunityActiveConversation=null; $("active-chat-title").textContent = "Choose a conversation";
       setChatStatus("You're ready to start chatting."); return;
     }
     const { data: conversations, error } = await client.from("conversations")
@@ -200,6 +200,7 @@
   async function openConversation(id) {
     const conversation = conversationCache.get(id); if (!conversation) return;
     activeConversationId = id;
+    window.ArcadeCommunityActiveConversation = id;
     $("active-chat-title").textContent = conversation.displayName;
     $("rename-group-button").classList.toggle("hidden",!conversation.is_group||conversation.created_by!==currentUser.id);
     $("invite-group-button")?.classList.toggle("hidden",!conversation.is_group||conversation.created_by!==currentUser.id);
@@ -221,6 +222,8 @@
           const { data: sender } = await client.from("profiles").select("username,role")
             .eq("id", payload.new.sender_id).maybeSingle();
           addMessage(payload.new, sender?.username, sender?.role);
+          await client.rpc("mark_arcade_conversation_read",{p_conversation_id:id});
+          window.dispatchEvent(new CustomEvent("arcade:conversation-read",{detail:{conversationId:id}}));
         })
       .subscribe(status => {
         if (status === "SUBSCRIBED") setChatStatus("Live chat connected.");
@@ -416,7 +419,7 @@
     const {error}=await client.from("conversation_members").delete()
       .eq("conversation_id",leavingId).eq("user_id",currentUser.id);
     if(error) return setChatStatus(error.message||"Could not leave this group.",true);
-    activeConversationId=null; messagesBox.replaceChildren();
+    activeConversationId=null; window.ArcadeCommunityActiveConversation=null; messagesBox.replaceChildren();
     $("active-chat-title").textContent="Choose a conversation";
     await loadConversations();
     setChatStatus("You left the group.");
