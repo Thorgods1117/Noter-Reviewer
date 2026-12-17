@@ -384,7 +384,9 @@
       if(mode==="online" && activeMatchId && !game.game_over()) { setStatus("Use Resign to end an online match before starting another."); return; }
       beginNewGame("ai");
     });
-    $("chess-result-new-button").addEventListener("click",()=>{ $("chess-result-overlay").classList.add("hidden"); beginNewGame("ai"); });\n    $("chess-result-close-button").addEventListener("click",()=>{ $("chess-result-overlay").classList.add("hidden"); });\n    $("chess-accept-button").addEventListener("click",()=>respondToChallenge(true));
+    $("chess-result-new-button").addEventListener("click",()=>{ $("chess-result-overlay").classList.add("hidden"); beginNewGame("ai"); });
+    $("chess-result-close-button").addEventListener("click",()=>{ $("chess-result-overlay").classList.add("hidden"); });
+    $("chess-accept-button").addEventListener("click",()=>respondToChallenge(true));
     $("chess-decline-button").addEventListener("click",()=>respondToChallenge(false));
     $("chess-resign-button").addEventListener("click",async()=>{
       if(mode==="online" && matchChannel && user) {
