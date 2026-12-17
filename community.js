@@ -15,7 +15,8 @@
   let activeConversationId = null, lastSentAt = 0;
   const seenMessages = new Set(), conversationCache = new Map();
   let publicUserListLoaded=false, selectedReply=null;
-  let selectedConversationFile = null, selectedGlobalFile = null;
+  let selectedConversationFile = null, selectedGlobalFile = null, selectedGlobalReply = null;
+  let conversationsLoadSequence = 0;
   const IMAGE_LIMIT = 8 * 1024 * 1024, VIDEO_LIMIT = 20 * 1024 * 1024;
   const IMAGE_TYPES = ["image/jpeg","image/png","image/webp","image/gif"];
   const VIDEO_TYPES = ["video/mp4","video/webm","video/quicktime"];
@@ -170,14 +171,18 @@
   }
 
   async function loadConversations(selectId = null) {
+    const loadSequence = ++conversationsLoadSequence;
     setChatStatus("Loading your conversations...");
     const { data: memberships, error: memberError } = await client.from("conversation_members")
       .select("conversation_id,notifications_silenced").eq("user_id", currentUser.id);
     if (memberError) throw memberError;
+    if (loadSequence !== conversationsLoadSequence) return;
     const ids = (memberships || []).map(row => row.conversation_id);
     const membershipSettings = new Map((memberships || []).map(row => [row.conversation_id, !!row.notifications_silenced]));
-    const list = $("conversation-list"); list.replaceChildren(); conversationCache.clear();
+    const list = $("conversation-list");
     if (!ids.length) {
+      if (loadSequence !== conversationsLoadSequence) return;
+      list.replaceChildren(); conversationCache.clear();
       const empty = document.createElement("p"); empty.className = "chat-empty";
       empty.textContent = "No conversations yet. Start a direct chat or create a group.";
       list.append(empty); messagesBox.replaceChildren();
@@ -187,13 +192,17 @@
     const { data: conversations, error } = await client.from("conversations")
       .select("id,name,is_group,created_by,created_at,avatar_url").in("id", ids).order("created_at", { ascending: false });
     if (error) throw error;
+    if (loadSequence !== conversationsLoadSequence) return;
     const { data: allMembers, error: allMembersError } = await client.from("conversation_members")
       .select("conversation_id,user_id").in("conversation_id", ids);
     if (allMembersError) throw allMembersError;
+    if (loadSequence !== conversationsLoadSequence) return;
     const userIds = [...new Set((allMembers || []).map(row => row.user_id))];
     const { data: profiles, error: profilesError } = await client.from("profiles")
       .select("id,username,avatar_url,role").in("id", userIds);
     if (profilesError) throw profilesError;
+    if (loadSequence !== conversationsLoadSequence) return;
+    list.replaceChildren(); conversationCache.clear();
     const names = new Map((profiles || []).map(p => [p.id,p.username]));
     (profiles || []).forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
     // Build clean, unique member sets first. Duplicate membership rows can
@@ -305,7 +314,7 @@
   async function addMessage(message, username, role, profile = {}) {
     if (!message || seenMessages.has(message.id)) return;
     seenMessages.add(message.id);
-    const row = document.createElement("article"); row.className = "chat-message";
+    const row = document.createElement("article"); row.className = "chat-message"; row.dataset.messageId=message.id;
     const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const avatar = document.createElement("img"); avatar.className = "chat-avatar";
     avatar.alt = ""; avatar.src = profile.avatar_url || avatarCache.get(message.sender_id) || defaultAvatar();
@@ -318,8 +327,19 @@
     const actions=document.createElement("div");actions.className="chat-message-actions";
     actions.append(makeButton("REPLY","chat-reply-button",()=>setReplyComposer(message,username||"ARCADE Player")));
     actions.append(makeButton("REPORT","chat-report-button",()=>reportMessage(message.id)));
+    if(isChatAdmin()) actions.append(makeButton("DELETE","chat-delete-button",()=>deleteConversationMessage(message.id)));
     row.append(meta,actions);messagesBox.append(row);
     await renderMessageAttachment(row,message); messagesBox.scrollTop=messagesBox.scrollHeight;
+  }
+
+  async function deleteConversationMessage(messageId){
+    if(!isChatAdmin())return setChatStatus("Only admins and owners can delete direct or group messages.",true);
+    if(!window.confirm("Delete this message? This cannot be undone."))return;
+    const {error}=await client.from("conversation_messages").delete().eq("id",messageId);
+    if(error)return setChatStatus(error.message||"Could not delete the message.",true);
+    const row=[...messagesBox.querySelectorAll(".chat-message")].find(el=>el.dataset.messageId===messageId);
+    row?.remove();
+    setChatStatus("Message deleted.");
   }
 
   async function renderMessages(conversationId) {
@@ -482,7 +502,7 @@
   function buildGlobalChat() {
     if ($("global-chat-panel")) return;
     const panel = document.createElement("section"); panel.id = "global-chat-panel"; panel.className = "global-chat-panel";
-    panel.innerHTML = '<div class="global-chat-heading"><div><p class="eyebrow">OPEN TO EVERYONE</p><h3>Community chat</h3></div><span class="community-badge">PUBLIC ROOM</span></div><p class="global-chat-note">Everyone signed in can read and join this conversation. Keep it respectful and do not share private details.</p><div id="global-chat-messages" class="chat-messages" aria-label="Community chat messages" aria-live="polite"><p class="chat-empty">Loading community chat...</p></div><form id="global-chat-form" class="chat-composer"><label class="sr-only" for="global-chat-input">Write to everyone</label><textarea id="global-chat-input" maxlength="500" rows="2" placeholder="Message everyone (500 characters max)..."></textarea><div class="chat-composer-bottom"><span id="global-chat-count">0 / 500</span><div class="chat-composer-actions"><input id="global-chat-file" class="chat-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><button id="global-chat-attach" class="secondary-button" type="button">＋ ATTACH</button><span id="global-chat-file-name" class="chat-file-name"></span><button class="hero-button" type="submit">SEND TO EVERYONE ↗</button></div></div></form>';
+    panel.innerHTML = '<div class="global-chat-heading"><div><p class="eyebrow">OPEN TO EVERYONE</p><h3>Community chat</h3></div><span class="community-badge">PUBLIC ROOM</span></div><p class="global-chat-note">Everyone signed in can read and join this conversation. Keep it respectful and do not share private details.</p><div id="global-chat-messages" class="chat-messages" aria-label="Community chat messages" aria-live="polite"><p class="chat-empty">Loading community chat...</p></div><div id="global-reply-preview" class="reply-composer-preview hidden"></div><form id="global-chat-form" class="chat-composer"><label class="sr-only" for="global-chat-input">Write to everyone</label><textarea id="global-chat-input" maxlength="500" rows="2" placeholder="Message everyone (500 characters max)..."></textarea><div class="chat-composer-bottom"><span id="global-chat-count">0 / 500</span><div class="chat-composer-actions"><input id="global-chat-file" class="chat-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><button id="global-chat-attach" class="secondary-button" type="button">＋ ATTACH</button><span id="global-chat-file-name" class="chat-file-name"></span><button class="hero-button" type="submit">SEND TO EVERYONE ↗</button></div></div></form>';
     $("chat-panel").querySelector(".messaging-layout").before(panel);
     $("global-chat-input").addEventListener("input",() => $("global-chat-count").textContent = $("global-chat-input").value.length + " / 500");
     $("global-chat-attach").addEventListener("click",() => $("global-chat-file").click());
@@ -505,16 +525,19 @@
     const name = document.createElement("button"); name.type="button"; name.className="chat-profile-link"; name.textContent = profile.username || "ARCADE Player"; applyRoleStyle(name, profile.role); name.addEventListener("click",()=>openPublicProfile(message.sender_id));
     const time = document.createElement("time"); time.textContent = new Date(message.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
     meta.append(avatar,name,time);
+    if(message.reply_to_id){const quote=document.createElement("div");quote.className="chat-reply-quote";quote.textContent=message.reply_preview||"Replying to an earlier message";row.append(quote);}
     if (message.content) { const body=document.createElement("p"); body.className="chat-message-content"; body.textContent=message.content; row.append(body); }
     const actions = document.createElement("div"); actions.className = "chat-message-actions";
+    actions.append(makeButton("REPLY","chat-reply-button",() => setGlobalReply(message,profile.username||"ARCADE Player")));
     actions.append(makeButton("REPORT","chat-report-button",() => reportMessage(message.id)));
     if (isChatAdmin()) actions.append(makeButton("DELETE","chat-delete-button",() => deleteGlobalMessage(message.id)));
     row.append(meta,actions); box.append(row);
     await renderMessageAttachment(row,message);
   }
+  function setGlobalReply(message,username){selectedGlobalReply=message;const bar=$("global-reply-preview");bar.classList.remove("hidden");bar.replaceChildren();const label=document.createElement("span");label.textContent="Replying to "+username+": "+String(message.content||"Attachment").slice(0,100);const cancel=makeButton("×","reply-cancel-button",()=>{selectedGlobalReply=null;bar.classList.add("hidden");bar.replaceChildren();});bar.append(label,cancel);$("global-chat-input").focus();}
   async function loadGlobalMessages() {
     const box = $("global-chat-messages"); if (!box) return;
-    const { data, error } = await client.from("chat_messages").select("id,sender_id,content,created_at,attachment_path,attachment_type,attachment_name").order("created_at",{ascending:true}).limit(100);
+    const { data, error } = await client.from("chat_messages").select("id,sender_id,content,created_at,attachment_path,attachment_type,attachment_name,reply_to_id,reply:reply_to_id(id,content)").order("created_at",{ascending:true}).limit(100);
     if (error) { box.textContent = "Could not load the community chat: " + error.message; return; }
     box.replaceChildren();
     const ids = [...new Set((data || []).map(m => m.sender_id))];
@@ -526,7 +549,7 @@
     }
     const byId = new Map(profiles.map(p => [p.id,p]));
     profiles.forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
-    (data || []).forEach(message => addGlobalMessage(message,byId.get(message.sender_id) || {}));
+    (data || []).forEach(message => addGlobalMessage({...message,reply_preview:message.reply?.content||""},byId.get(message.sender_id) || {}));
     if (!data?.length) { const empty = document.createElement("p"); empty.className = "chat-empty"; empty.textContent = "No messages yet. Start the conversation!"; box.append(empty); }
     box.scrollTop = box.scrollHeight;
   }
@@ -592,9 +615,9 @@
     const button = $("global-chat-form").querySelector("button[type=submit]"); button.disabled = true;
     try {
       let attachment={}; if(file) attachment=await uploadChatAttachment(file,"global");
-      const { error } = await client.from("chat_messages").insert({sender_id:currentUser.id,content,...attachment});
+      const { error } = await client.from("chat_messages").insert({sender_id:currentUser.id,content,reply_to_id:selectedGlobalReply?.id||null,...attachment});
       if(error) throw error;
-      input.value=""; selectedGlobalFile=null; $("global-chat-file").value=""; $("global-chat-file-name").textContent="";
+      input.value=""; selectedGlobalFile=null; selectedGlobalReply=null; $("global-reply-preview")?.classList.add("hidden"); $("global-reply-preview")?.replaceChildren(); $("global-chat-file").value=""; $("global-chat-file-name").textContent="";
       $("global-chat-count").textContent="0 / 500"; setChatStatus("Message sent.");
     } catch(error) { setChatStatus(error.message||"Could not send your message.",true); }
     finally { button.disabled=false; }
