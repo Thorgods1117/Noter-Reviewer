@@ -170,7 +170,15 @@
     if (profilesError) throw profilesError;
     const names = new Map((profiles || []).map(p => [p.id,p.username]));
     (profiles || []).forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
-    [...(new Map((conversations || []).map(row => [row.id,row])).values())].forEach(conversation => {
+    const uniqueConversationRows=[...(new Map((conversations||[]).map(row=>[row.id,row])).values())];
+    const seenDirectPairs=new Set();
+    const displayConversations=uniqueConversationRows.filter(conversation=>{
+      if(conversation.is_group)return true;
+      const pair=(allMembers||[]).filter(row=>row.conversation_id===conversation.id).map(row=>row.user_id).sort().join(':');
+      if(!pair||seenDirectPairs.has(pair))return false;
+      seenDirectPairs.add(pair);return true;
+    });
+    displayConversations.forEach(conversation => {
       const memberRows = (allMembers || []).filter(row => row.conversation_id === conversation.id);
       const otherNames = memberRows.filter(row => row.user_id !== currentUser.id)
         .map(row => names.get(row.user_id) || "ARCADE Player");
