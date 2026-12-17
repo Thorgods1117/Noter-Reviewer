@@ -333,7 +333,7 @@
   }
 
   async function deleteConversationMessage(messageId){
-    if(!isChatAdmin())return setChatStatus("Only admins and owners can delete direct or group messages.",true);
+    if(!isChatAdmin())return setChatStatus("Only admins, owners, and co-designers can delete direct or group messages.",true);
     if(!window.confirm("Delete this message? This cannot be undone."))return;
     const {error}=await client.from("conversation_messages").delete().eq("id",messageId);
     if(error)return setChatStatus(error.message||"Could not delete the message.",true);
@@ -514,7 +514,7 @@
     return ["moderator","admin","co-designer","owner"].includes(currentProfile?.role);
   }
   function isChatAdmin() {
-    return ["admin","owner"].includes(currentProfile?.role);
+    return ["admin","owner","co-designer"].includes(currentProfile?.role);
   }
   async function addGlobalMessage(message, profile = {}) {
     const box = $("global-chat-messages"); if (!box || !message) return;
@@ -557,7 +557,7 @@
     box.scrollTop = box.scrollHeight;
   }
   async function deleteGlobalMessage(messageId) {
-    if (!isChatAdmin()) return setChatStatus("Only admins and owners can delete community messages.",true);
+    if (!isChatAdmin()) return setChatStatus("Only admins, owners, and co-designers can delete community messages.",true);
     if (!window.confirm("Delete this community message? This cannot be undone.")) return;
     const { error } = await client.from("chat_messages").delete().eq("id",messageId);
     if (error) return setChatStatus(error.message || "Could not delete the message.",true);
