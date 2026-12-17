@@ -30,7 +30,7 @@
   function validUsername(value) { return /^[A-Za-z0-9_]{3,20}$/.test(value); }
   function hasReservedTitle(value) { return /(admin|administrator|moderator|owner|co[_-]?designer|codesigner|glow[_-]?designer)/i.test(value); }
   function applyRoleStyle(element, role) {
-    const allowed = ["admin","moderator","owner","co-designer","glow-designer"];
+    const allowed = ["admin","moderator","owner","co-designer","special"];
     element.classList.add("chat-name");
     if (allowed.includes(role)) element.classList.add("chat-role-" + role);
   }
@@ -315,20 +315,21 @@
     if (!message || seenMessages.has(message.id)) return;
     seenMessages.add(message.id);
     const row = document.createElement("article"); row.className = "chat-message"; row.dataset.messageId=message.id;
-    const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const avatar = document.createElement("img"); avatar.className = "chat-avatar";
     avatar.alt = ""; avatar.src = profile.avatar_url || avatarCache.get(message.sender_id) || defaultAvatar();
+    const main = document.createElement("div"); main.className = "chat-message-main";
+    const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const name = document.createElement("button"); name.type="button"; name.className="chat-profile-link"; name.textContent = username || "ARCADE Player"; applyRoleStyle(name, role); name.addEventListener("click",()=>openPublicProfile(message.sender_id));
     const time = document.createElement("time"); const date = new Date(message.created_at);
     time.dateTime = message.created_at; time.textContent = date.toLocaleString([], {dateStyle:"short",timeStyle:"short"});
-    meta.append(avatar,name,time);
-    if(message.reply_to_id){const quote=document.createElement("div");quote.className="chat-reply-quote";quote.textContent=message.reply_preview||"Replying to an earlier message";row.append(quote);}
-    if(message.content){const body=document.createElement("p");body.className="chat-message-content";body.textContent=message.content;row.append(body);}
+    meta.append(name,time);
+    if(message.reply_to_id){const quote=document.createElement("div");quote.className="chat-reply-quote";quote.textContent=message.reply_preview||"Replying to an earlier message";main.append(quote);}
+    if(message.content){const body=document.createElement("p");body.className="chat-message-content";body.textContent=message.content;main.append(body);}
     const actions=document.createElement("div");actions.className="chat-message-actions";
     actions.append(makeButton("REPLY","chat-reply-button",()=>setReplyComposer(message,username||"ARCADE Player")));
     actions.append(makeButton("REPORT","chat-report-button",()=>reportMessage(message.id)));
     if(isChatAdmin()) actions.append(makeButton("DELETE","chat-delete-button",()=>deleteConversationMessage(message.id)));
-    row.append(meta,actions);messagesBox.append(row);
+    row.append(avatar,main,actions);messagesBox.append(row);
     await renderMessageAttachment(row,message); messagesBox.scrollTop=messagesBox.scrollHeight;
   }
 
@@ -520,18 +521,19 @@
     const box = $("global-chat-messages"); if (!box || !message) return;
     const row = document.createElement("article"); row.className = "chat-message";
     row.dataset.globalMessage = message.id;
-    const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const avatar = document.createElement("img"); avatar.className = "chat-avatar"; avatar.alt = ""; avatar.src = profile.avatar_url || defaultAvatar();
+    const main = document.createElement("div"); main.className = "chat-message-main";
+    const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const name = document.createElement("button"); name.type="button"; name.className="chat-profile-link"; name.textContent = profile.username || "ARCADE Player"; applyRoleStyle(name, profile.role); name.addEventListener("click",()=>openPublicProfile(message.sender_id));
     const time = document.createElement("time"); time.textContent = new Date(message.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
-    meta.append(avatar,name,time);
-    if(message.reply_to_id){const quote=document.createElement("div");quote.className="chat-reply-quote";quote.textContent=message.reply_preview||"Replying to an earlier message";row.append(quote);}
-    if (message.content) { const body=document.createElement("p"); body.className="chat-message-content"; body.textContent=message.content; row.append(body); }
+    meta.append(name,time);
+    if(message.reply_to_id){const quote=document.createElement("div");quote.className="chat-reply-quote";quote.textContent=message.reply_preview||"Replying to an earlier message";main.append(quote);}
+    if (message.content) { const body=document.createElement("p"); body.className="chat-message-content"; body.textContent=message.content; main.append(body); }
     const actions = document.createElement("div"); actions.className = "chat-message-actions";
     actions.append(makeButton("REPLY","chat-reply-button",() => setGlobalReply(message,profile.username||"ARCADE Player")));
     actions.append(makeButton("REPORT","chat-report-button",() => reportMessage(message.id)));
     if (isChatAdmin()) actions.append(makeButton("DELETE","chat-delete-button",() => deleteGlobalMessage(message.id)));
-    row.append(meta,actions); box.append(row);
+    row.append(avatar,main,actions); box.append(row);
     await renderMessageAttachment(row,message);
   }
   function setGlobalReply(message,username){selectedGlobalReply=message;const bar=$("global-reply-preview");bar.classList.remove("hidden");bar.replaceChildren();const label=document.createElement("span");label.textContent="Replying to "+username+": "+String(message.content||"Attachment").slice(0,100);const cancel=makeButton("×","reply-cancel-button",()=>{selectedGlobalReply=null;bar.classList.add("hidden");bar.replaceChildren();});bar.append(label,cancel);$("global-chat-input").focus();}
