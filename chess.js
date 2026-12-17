@@ -279,7 +279,7 @@
     }).on("broadcast",{event:"finished"},payload=>{
       if (payload.payload?.by!==user.id) setStatus(payload.payload?.result || "The game has ended.");
     }).on("broadcast",{event:"resigned"},payload=>{
-      if (payload.payload?.by!==user.id) { setStatus(opponentName+" resigned. You win!"); setConnection("MATCH ENDED"); }
+      if (payload.payload?.by!==user.id) { setStatus(opponentName+" resigned. You win!"); setConnection("MATCH ENDED"); activeMatchId=null; mode="none"; $("chess-resign-button").disabled=true; }
     }).subscribe(status=>{
       if(status==="SUBSCRIBED") { setConnection("ONLINE MATCH"); renderBoard(); }
       if(status==="CHANNEL_ERROR"||status==="TIMED_OUT") setConnection("CONNECTION LOST",false);
@@ -333,7 +333,7 @@
   function init() {
     if (!ChessCtor) { setStatus("Chess engine could not load. Refresh the page to try again."); setConnection("ENGINE ERROR",false); return; }
     beginNewGame("none");
-    $("play-ai-button").addEventListener("click",()=>beginNewGame("ai"));
+    $("play-ai-button").addEventListener("click",()=>{\n      if(mode==="online" && activeMatchId && !game.game_over()){setStatus("Finish or resign from your online match before starting a computer game.");return;}\n      beginNewGame("ai");\n    });
     $("chess-new-button").addEventListener("click",()=>{
       if(mode==="online") { setStatus("Use Resign to end an online match before starting another."); return; }
       beginNewGame("ai");
