@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
   <title>Submit a Game — Arcade</title>
-  <link rel="stylesheet" href="styles.css?v=20261216o">
+  <link rel="stylesheet" href="styles.css?v=20261216p">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261216c"></script>
-  <script defer src="submit-game.js?v=20261216i"></script>
-  <script defer src="community-notifications.js?v=20261216e"></script>
+  <script defer src="submit-game.js?v=20261216j"></script>
+  <script defer src="community-notifications.js?v=20261216f"></script>
 </head>
 <body>
   <header class="topbar">
@@ -28,7 +28,7 @@
     <section class="settings-intro">
       <p class="eyebrow"><span class="eyebrow-line"></span> HELP GROW THE LIBRARY</p>
       <h1>Submit a <span>game.</span></h1>
-      <p>Share a game with the ARCADE community. Every submission is reviewed by staff first. It will not appear in the library unless a staff member approves it.</p>
+      <p>Share a game with the ARCADE community. Every submission is reviewed by staff first. Approval means the suggestion passed review; an authorized staff member must still add the game to the library separately.</p>
     </section>
 
     <section id="submit-signin" class="settings-card hidden">
@@ -68,7 +68,7 @@
 
     <section id="staff-review-card" class="settings-card hidden">
       <div class="settings-card-heading"><div><p class="eyebrow">STAFF ONLY</p><h2>Review game submissions</h2></div><span class="settings-pill">MODERATION</span></div>
-      <p class="settings-help">Only Admins, Moderators, Owners, and Co-Designers can approve or reject suggestions. Approved games are added to the public library.</p>
+      <p class="settings-help">Admins, Moderators, Owners, and Co-Designers can approve or reject suggestions. Approval does not publish the game; staff add approved games separately from the Coming Soon card.</p>
       <div id="staff-submissions" class="submission-list"><p class="settings-help">Loading review queue...</p></div>
       <p id="review-status" class="settings-status" role="status" aria-live="polite"></p>
     </section>
