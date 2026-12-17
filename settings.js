@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const PREF_KEY = "arcade-preferences-v1";
   const HISTORY_KEY = "arcade-visited-games";
-  const defaults = { font: "space", fontScale: 100, sounds: true, uiSounds: true, notificationSound: "chime", alfredEnabled: true };
+  const defaults = { font: "space", fontScale: 100, sounds: true, uiSounds: true, notificationSound: "chime", notificationVolume: 100, alfredEnabled: true };
   const prefs = () => window.ArcadePreferences?.get() || { ...defaults };
   const savePrefs = (next) => { window.ArcadePreferences?.save(next); window.ArcadePreferences?.apply(); };
   const cfg = window.SUPABASE_CONFIG || {};
@@ -42,6 +42,8 @@
   $("sound-enabled").checked = !!p.sounds;
   $("ui-sounds-enabled").checked = !!p.uiSounds;
   $("notification-sound").value = p.notificationSound;
+  $("notification-volume").value = Math.max(0, Math.min(100, Number(p.notificationVolume ?? 100)));
+  $("notification-volume-value").textContent = $("notification-volume").value + "%";
   $("alfred-enabled").checked = p.alfredEnabled !== false;
   $("font-family").addEventListener("change", (e) => savePrefs({ ...prefs(), font: e.target.value }));
   $("font-size").addEventListener("input", (e) => {
@@ -51,6 +53,11 @@
   $("sound-enabled").addEventListener("change", (e) => savePrefs({ ...prefs(), sounds: e.target.checked }));
   $("ui-sounds-enabled").addEventListener("change", (e) => savePrefs({ ...prefs(), uiSounds: e.target.checked }));
   $("notification-sound").addEventListener("change", (e) => savePrefs({ ...prefs(), notificationSound: e.target.value }));
+  $("notification-volume").addEventListener("input", (e) => {
+    const volume = Number(e.target.value);
+    $("notification-volume-value").textContent = volume + "%";
+    savePrefs({ ...prefs(), notificationVolume: volume });
+  });
   $("alfred-enabled").addEventListener("change", (e) => savePrefs({ ...prefs(), alfredEnabled: e.target.checked }));
   const glowSaved=(()=>{try{return JSON.parse(localStorage.getItem("arcade-glow-colors")||"{}");}catch(_){return {};}})();
   if($("glow-color-one")) $("glow-color-one").value=/^#[0-9a-f]{6}$/i.test(glowSaved.one||"")?glowSaved.one:"#b7ff00";
