@@ -333,9 +333,15 @@
   function init() {
     if (!ChessCtor) { setStatus("Chess engine could not load. Refresh the page to try again."); setConnection("ENGINE ERROR",false); return; }
     beginNewGame("none");
-    $("play-ai-button").addEventListener("click",()=>{\n      if(mode==="online" && activeMatchId && !game.game_over()){setStatus("Finish or resign from your online match before starting a computer game.");return;}\n      beginNewGame("ai");\n    });
+    $("play-ai-button").addEventListener("click",()=>{
+      if(mode==="online" && activeMatchId && !game.game_over()) {
+        setStatus("Finish or resign from your online match before starting a computer game.");
+        return;
+      }
+      beginNewGame("ai");
+    });
     $("chess-new-button").addEventListener("click",()=>{
-      if(mode==="online") { setStatus("Use Resign to end an online match before starting another."); return; }
+      if(mode==="online" && activeMatchId && !game.game_over()) { setStatus("Use Resign to end an online match before starting another."); return; }
       beginNewGame("ai");
     });
     $("chess-accept-button").addEventListener("click",()=>respondToChallenge(true));
@@ -346,6 +352,8 @@
         setStatus("You resigned. "+opponentName+" wins.");
         setConnection("MATCH ENDED");
         $("chess-resign-button").disabled=true;
+        activeMatchId=null;
+        mode="none";
       }
     });
     const cfg=window.SUPABASE_CONFIG||{};
