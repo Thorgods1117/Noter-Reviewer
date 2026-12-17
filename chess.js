@@ -107,6 +107,15 @@
     if (!game) return;
     boardEl.replaceChildren();
     const board = game.board();
+    let checkedKing = null;
+    if (game.in_check()) {
+      for (let row = 0; row < 8; row++) {
+        for (let col = 0; col < 8; col++) {
+          const piece = board[row][col];
+          if (piece && piece.type === "k" && piece.color === game.turn()) checkedKing = squareName(row, col);
+        }
+      }
+    }
     const movesBySquare = new Set(legalMoves.map(move => move.to));
     for (let row = 0; row < 8; row++) {
       for (let col = 0; col < 8; col++) {
@@ -156,6 +165,9 @@
     selectedSquare = null;
     legalMoves = [];
     lastMove = null;
+    resultShown = false;
+    $("chess-result-overlay")?.classList.add("hidden");
+    $("chess-result-overlay")?.setAttribute("aria-hidden", "true");
     aiThinking = false;
     opponentEl.textContent = nextMode === "ai" ? "VS COMPUTER" : "LOCAL GAME";
     setConnection(nextMode === "ai" ? "AI READY" : "READY");
@@ -187,11 +199,13 @@
     selectedSquare = null;
     legalMoves = [];
     renderBoard();
+    updateMaterial();
     if (mode === "online" && matchChannel) {
       matchChannel.send({type:"broadcast",event:"move",payload:{fen:game.fen(),by:user.id,from,to,san:move.san}});
     }
     if (game.game_over()) {
       setStatus(getGameStatus());
+      finishIfNeeded();
       if (mode === "online" && matchChannel) matchChannel.send({type:"broadcast",event:"finished",payload:{by:user.id,result:getGameStatus()}});
       return;
     }
@@ -222,6 +236,8 @@
     lastMove = {from:chosen.from,to:chosen.to};
     aiThinking = false;
     renderBoard();
+    updateMaterial();
+    finishIfNeeded();
   }
   function evaluateForBlack() {
     let score = 0;
@@ -314,7 +330,7 @@
       const next=new ChessCtor();
       if (next.load(data.fen)) {
         game=next; lastMove={from:data.from,to:data.to}; selectedSquare=null; legalMoves=[];
-        renderBoard();
+        renderBoard(); updateMaterial(); finishIfNeeded();
       }
     }).on("broadcast",{event:"finished"},payload=>{
       if (payload.payload?.by!==user.id) { setStatus(payload.payload?.result || "The game has ended."); finishIfNeeded(); }
@@ -392,6 +408,7 @@
       if(mode==="online" && matchChannel && user) {
         await matchChannel.send({type:"broadcast",event:"resigned",payload:{by:user.id}});
         setStatus("You resigned. "+opponentName+" wins.");
+        showEndScreen("YOU RESIGNED", "You resigned. "+opponentName+" wins.");
         setConnection("MATCH ENDED");
         $("chess-resign-button").disabled=true;
         activeMatchId=null;
