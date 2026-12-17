@@ -60,7 +60,7 @@
       const {data}=await client.from("conversation_messages").select("id").eq("conversation_id",member.conversation_id).neq("sender_id",userId).gt("created_at",member.last_read_at).limit(1);
       if(data?.length){unread=true;break;}
     }
-    if(unread&&!(location.pathname.endsWith("/community.html")||location.pathname==="community.html"))addDot(link,"Unread messages");
+    if(unread)addDot(link,"Unread messages");
     else removeDot(link);
   }
   async function handleIncoming(row){
