@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="styles.css?v=20261217f">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
-  <script defer src="preferences.js?v=20261216f"></script>
-  <script defer src="settings.js?v=20261216i"></script>
+  <script defer src="preferences.js?v=20261217a"></script>
+  <script defer src="settings.js?v=20261217a"></script>
   <script defer src="community-notifications.js?v=20261216f"></script>
 </head>
 <body>
@@ -93,6 +93,11 @@
       <div class="settings-card-heading"><div><p class="eyebrow">AUDIO</p><h2 id="sound-title">Sound effects</h2></div></div>
       <label class="settings-check"><input id="sound-enabled" type="checkbox"><span><strong>Enable sounds</strong><small>Master switch for all ARCADE sound effects.</small></span></label>
       <label class="settings-check"><input id="ui-sounds-enabled" type="checkbox"><span><strong>Interface sounds</strong><small>Play a soft sound when using buttons and controls.</small></span></label>
+      <div class="settings-control">
+        <label for="notification-volume">Notification volume <strong id="notification-volume-value">100%</strong></label>
+        <input id="notification-volume" type="range" min="0" max="100" step="5" value="100">
+        <div class="settings-range-labels"><span>Muted</span><span>Medium</span><span>Full</span></div>
+      </div>
       <div class="settings-control">
         <label for="notification-sound">Notification sound</label>
         <div class="settings-inline"><select id="notification-sound"><option value="chime">Gentle chime</option><option value="pop">Soft pop</option><option value="arcade">Arcade blip</option><option value="bell">Bell</option></select><button id="preview-sound" class="secondary-button" type="button">▶ PREVIEW</button></div>
