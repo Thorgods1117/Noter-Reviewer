@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>Chess — Arcade</title>
+  <link rel="stylesheet" href="styles.css?v=20261217a">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <script defer src="config.js"></script>
+  <script defer src="preferences.js?v=20261216f"></script>
+  <script defer src="chess.js?v=20261217a"></script>
+  <script defer src="community-notifications.js?v=20261216f"></script>
+</head>
+<body class="game-page">
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a>
+    <a class="back-link" href="./">← BACK TO GAMES</a>
+    <div class="topbar-right"><a class="settings-nav" href="news.html">NEWS ↗</a><a class="settings-nav" href="community.html">COMMUNITY ↗</a><a class="settings-nav" href="settings.html">SETTINGS ⚙</a><span class="live-dot"></span><span class="topbar-label">ARCADE ORIGINAL</span><button class="theme-toggle" id="theme-toggle" type="button">☀ LIGHT</button></div>
+  </header>
+
+  <main class="chess-shell">
+    <section class="chess-intro">
+      <p class="eyebrow"><span class="eyebrow-line"></span> ARCADE ORIGINAL</p>
+      <h1>CHESS<span>.</span></h1>
+      <p>Play a game against the computer or challenge someone who is already in the Chess room.</p>
+    </section>
+
+    <section class="chess-layout">
+      <div class="chess-board-panel">
+        <div class="chess-board-top"><div><strong id="chess-opponent-label">LOCAL GAME</strong><span id="chess-turn-label">White to move</span></div><span class="chess-live-indicator" id="chess-connection">READY</span></div>
+        <div id="chess-board" class="chess-board" role="group" aria-label="Chess board"></div>
+        <div class="chess-board-bottom"><span id="chess-status" role="status" aria-live="polite">Choose a game mode to begin.</span><span id="chess-move-count">Move 1</span></div>
+      </div>
+
+      <aside class="chess-sidebar">
+        <section class="chess-side-card">
+          <p class="eyebrow">CHOOSE YOUR GAME</p>
+          <button id="play-ai-button" class="hero-button chess-action" type="button">PLAY THE COMPUTER ↗</button>
+          <p class="chess-help">Play as White against a computer opponent. No account required.</p>
+          <div class="chess-divider"></div>
+          <label class="chess-label" for="chess-player-select">PLAY ANOTHER PLAYER</label>
+          <p class="chess-help">Challenges are delivered only to people who are currently on this Chess page.</p>
+          <div id="chess-online-status" class="chess-online-status" role="status" aria-live="polite">Sign in to see players in Chess.</div>
+          <div id="chess-player-list" class="chess-player-list"><p class="chess-empty">No players listed yet.</p></div>
+        </section>
+
+        <section class="chess-side-card">
+          <p class="eyebrow">GAME CONTROLS</p>
+          <div class="chess-control-buttons">
+            <button id="chess-new-button" class="secondary-button" type="button">NEW GAME</button>
+            <button id="chess-resign-button" class="secondary-button" type="button" disabled>RESIGN</button>
+          </div>
+          <p class="chess-help">Select one of your pieces, then select a highlighted square. Pawn promotion is automatic to a queen.</p>
+        </section>
+        <section class="chess-side-card chess-invite-card hidden" id="chess-invite-card">
+          <p class="eyebrow">CHALLENGE RECEIVED</p>
+          <p id="chess-invite-text" class="chess-invite-text">A player challenged you.</p>
+          <div class="chess-control-buttons"><button id="chess-accept-button" class="hero-button" type="button">ACCEPT</button><button id="chess-decline-button" class="secondary-button" type="button">DECLINE</button></div>
+        </section>
+      </aside>
+    </section>
+    <p class="chess-safety-note">Only your Arcade username is shown to other players. Don't share personal contact information in game chat or usernames.</p>
+  </main>
+
+  <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Vibe Coder: Thorgods · AI Used: ChatGPT</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
+  <div class="site-version" aria-label="Website version 18.9.0">ARCADE <span>v18.9.0</span></div>
+  <script>
+  (()=>{const key="arcade-theme",button=document.getElementById("theme-toggle");const apply=theme=>{document.documentElement.dataset.theme=theme;if(button){button.textContent=theme==="dark"?"☀ LIGHT":"☾ DARK";button.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");}};let saved="dark";try{saved=localStorage.getItem(key)||"dark";}catch(_){}apply(saved);button?.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(key,next);}catch(_){}apply(next);});})();
+  </script>
+</body>
+</html>
