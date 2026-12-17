@@ -57,7 +57,7 @@
     const robot = document.createElement("div");
     robot.className = "alfred-robot-large";
     robot.setAttribute("aria-hidden", "true");
-    robot.innerHTML = "<svg class=\"alfred-bot-icon\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"><rect x=\"13\" y=\"18\" width=\"38\" height=\"32\" rx=\"10\" fill=\"#dce8f7\" stroke=\"#526b91\" stroke-width=\"3\"/><path d=\"M32 18V10m-4 0h8\" stroke=\"#dce8f7\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"33\" r=\"4\" fill=\"#6357d9\"/><circle cx=\"40\" cy=\"33\" r=\"4\" fill=\"#6357d9\"/><path d=\"M24 42q8 7 16 0\" fill=\"none\" stroke=\"#526b91\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M13 29H7m50 0h-6M23 50v5m18-5v5\" stroke=\"#dce8f7\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>";
+    robot.append(createAlfredCharacter());
     const title = document.createElement("h3");
     title.textContent = "Hey! I'm Alfred.";
     const copy = document.createElement("p");
@@ -93,7 +93,7 @@
     row.className = "alfred-message alfred-message-" + (message.role === "assistant" ? "assistant" : "user");
     const avatar = document.createElement("div");
     avatar.className = "alfred-message-avatar";
-    if (message.role === "assistant") { avatar.classList.add("alfred-assistant-avatar"); avatar.innerHTML = "<svg class=\"alfred-bot-icon\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"><rect x=\"13\" y=\"18\" width=\"38\" height=\"32\" rx=\"10\" fill=\"#dce8f7\" stroke=\"#526b91\" stroke-width=\"3\"/><path d=\"M32 18V10m-4 0h8\" stroke=\"#dce8f7\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"33\" r=\"4\" fill=\"#6357d9\"/><circle cx=\"40\" cy=\"33\" r=\"4\" fill=\"#6357d9\"/><path d=\"M24 42q8 7 16 0\" fill=\"none\" stroke=\"#526b91\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M13 29H7m50 0h-6M23 50v5m18-5v5\" stroke=\"#dce8f7\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"; } else { avatar.textContent = (user?.user_metadata?.username || "Y").slice(0, 1).toUpperCase(); }
+    if (message.role === "assistant") { avatar.classList.add("alfred-assistant-avatar"); avatar.append(createAlfredCharacter()); } else { avatar.textContent = (user?.user_metadata?.username || "Y").slice(0, 1).toUpperCase(); }
     const body = document.createElement("div");
     body.className = "alfred-message-body";
     const name = document.createElement("strong");
