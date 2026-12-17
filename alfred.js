@@ -7,15 +7,10 @@
   const list = $("alfred-conversation-list");
   const messagesBox = $("alfred-messages");
   const input = $("alfred-input");
-  const fileInput = $("alfred-file-input");
-  const preview = $("alfred-attachment-preview");
   const status = $("alfred-chat-status");
   const sendButton = $("alfred-send-button");
   const deleteButton = $("alfred-delete-chat");
-  const MAX_IMAGE = 8 * 1024 * 1024;
-  const MAX_VIDEO = 20 * 1024 * 1024;
-  const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-  const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
+  const MODEL_ID = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
 
   if (!window.supabase || !cfg.url || !cfg.anonKey) {
     authGate.classList.remove("hidden");
@@ -27,9 +22,9 @@
   let user = null;
   let activeConversationId = null;
   let activeMessages = [];
-  let selectedFile = null;
   let sending = false;
-  let localPreviewUrl = null;
+  let engine = null;
+  let enginePromise = null;
 
   function setStatus(message, isError) {
     status.textContent = message;
@@ -57,7 +52,7 @@
     const title = document.createElement("h3");
     title.textContent = "Hey! I'm Alfred.";
     const copy = document.createElement("p");
-    copy.textContent = "What would you like to talk about?";
+    copy.textContent = "I'm a free AI that runs right here in your browser. What would you like to ask?";
     const suggestions = document.createElement("div");
     suggestions.className = "alfred-suggestions";
     [
@@ -75,36 +70,15 @@
     messagesBox.append(wrap);
   }
 
-  function clearSelectedFile() {
-    selectedFile = null;
-    fileInput.value = "";
-    if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
-    localPreviewUrl = null;
-    preview.replaceChildren();
-    preview.classList.add("hidden");
-    $("alfred-file-label").textContent = "Images up to 8 MB · Videos up to 20 MB";
-  }
-
   function setBusy(value) {
     sending = value;
     sendButton.disabled = value;
-    $("alfred-attach-button").disabled = value;
     $("alfred-new-chat").disabled = value;
     input.disabled = value;
-    sendButton.textContent = value ? "SENDING..." : "SEND ↗";
+    sendButton.textContent = value ? "THINKING..." : "SEND ↗";
   }
 
-  async function signedUrl(path) {
-    if (!path) return null;
-    const { data, error } = await client.storage.from("alfred-uploads").createSignedUrl(path, 3600);
-    if (error) {
-      console.warn("Could not create Alfred attachment URL:", error.message);
-      return null;
-    }
-    return data?.signedUrl || null;
-  }
-
-  async function appendMessage(message) {
+  function appendMessage(message) {
     clearWelcome();
     const row = document.createElement("article");
     row.className = "alfred-message alfred-message-" + (message.role === "assistant" ? "assistant" : "user");
@@ -120,32 +94,6 @@
     content.className = "alfred-message-text";
     content.textContent = message.content || "";
     body.append(name, content);
-
-    if (message.attachment_path) {
-      const url = message.previewUrl || await signedUrl(message.attachment_path);
-      if (url) {
-        if (String(message.attachment_type || "").startsWith("video/")) {
-          const video = document.createElement("video");
-          video.controls = true;
-          video.preload = "metadata";
-          video.src = url;
-          video.className = "alfred-message-video";
-          body.append(video);
-        } else {
-          const image = document.createElement("img");
-          image.src = url;
-          image.alt = message.attachment_name || "Image shared with Alfred";
-          image.loading = "lazy";
-          image.className = "alfred-message-image";
-          body.append(image);
-        }
-      } else {
-        const unavailable = document.createElement("small");
-        unavailable.textContent = "Attachment preview is unavailable.";
-        body.append(unavailable);
-      }
-    }
-
     row.append(avatar, body);
     messagesBox.append(row);
     messagesBox.scrollTop = messagesBox.scrollHeight;
@@ -154,10 +102,8 @@
   async function loadConversationList() {
     list.replaceChildren();
     const { data, error } = await client.from("alfred_conversations")
-      .select("id,title,updated_at")
-      .eq("user_id", user.id)
-      .order("updated_at", { ascending: false })
-      .limit(60);
+      .select("id,title,updated_at").eq("user_id", user.id)
+      .order("updated_at", { ascending: false }).limit(60);
     if (error) {
       const note = document.createElement("p");
       note.className = "alfred-history-empty";
@@ -193,20 +139,18 @@
     deleteButton.classList.remove("hidden");
     setStatus("Loading conversation...");
     const { data, error } = await client.from("alfred_messages")
-      .select("id,role,content,attachment_path,attachment_type,attachment_name,created_at")
-      .eq("conversation_id", id)
-      .order("created_at", { ascending: true })
-      .limit(100);
+      .select("id,role,content,created_at").eq("conversation_id", id)
+      .order("created_at", { ascending: true }).limit(100);
     if (error) {
       setStatus("Could not load this conversation. Please try again.", true);
       return;
     }
     for (const message of data || []) {
       activeMessages.push({ role: message.role, content: message.content || "" });
-      await appendMessage(message);
+      appendMessage(message);
     }
     if (!data?.length) showWelcome();
-    setStatus("Your conversation is private to your account.");
+    setStatus("Your saved conversation is private to your account.");
     await loadConversationList();
   }
 
@@ -216,106 +160,104 @@
     activeMessages = [];
     deleteButton.classList.add("hidden");
     showWelcome();
-    setStatus("New conversation. What would you like to ask?");
+    setStatus("New conversation. Alfred runs locally in your browser.");
     await loadConversationList();
     input.focus();
   }
 
-  async function uploadSelectedFile() {
-    if (!selectedFile) return null;
-    const cleanName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-90) || "attachment";
-    const path = user.id + "/" + crypto.randomUUID() + "-" + cleanName;
-    const { error } = await client.storage.from("alfred-uploads").upload(path, selectedFile, {
-      contentType: selectedFile.type,
-      upsert: false
+  async function getEngine() {
+    if (engine) return engine;
+    if (enginePromise) return enginePromise;
+    if (!navigator.gpu) {
+      throw new Error("This browser or device does not support WebGPU, which Alfred needs to run the free AI locally. Try an up-to-date Chrome or Edge browser on a supported device.");
+    }
+    enginePromise = (async () => {
+      setStatus("Loading Alfred's AI engine...");
+      const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+      const created = await webllm.CreateMLCEngine(MODEL_ID, {
+        initProgressCallback: report => {
+          const detail = report?.text || "Preparing the AI model...";
+          setStatus("First-time setup: " + detail);
+        }
+      });
+      engine = created;
+      setStatus("Alfred is ready. The model is saved in your browser cache.");
+      return engine;
+    })();
+    try {
+      return await enginePromise;
+    } catch (error) {
+      enginePromise = null;
+      throw error;
+    }
+  }
+
+  async function askLocalAlfred(history) {
+    const localEngine = await getEngine();
+    const messages = [
+      {
+        role: "system",
+        content: "You are Alfred, the friendly AI assistant for the ARCADE games website. Be clear, patient, helpful, and age-appropriate. The user may be a minor. Help with games, ARCADE, learning, and everyday questions. Do not request passwords, home addresses, phone numbers, school details, or account credentials. Do not provide instructions for self-harm, dangerous activities, weapons, drugs, sexual content, or wrongdoing. If a user may be in immediate danger, encourage them to contact a trusted adult or emergency services. Be honest about uncertainty and never claim to access account data. You run locally in the browser and may make mistakes."
+      },
+      ...history.slice(-10).map(item => ({ role: item.role, content: String(item.content || "").slice(0, 1600) }))
+    ];
+    const result = await localEngine.chat.completions.create({
+      messages,
+      temperature: 0.7,
+      max_tokens: 400
     });
-    if (error) throw new Error("Upload failed: " + error.message);
-    return { path, type: selectedFile.type, name: selectedFile.name };
+    return result.choices?.[0]?.message?.content?.trim() || "";
   }
 
   async function sendMessage(event) {
     event.preventDefault();
     if (sending) return;
     const text = input.value.trim();
-    if (!text && !selectedFile) return;
-    if (!user) return;
+    if (!text || !user) return;
     if (text.length > 2000) {
       setStatus("Messages must be 2,000 characters or fewer.", true);
       return;
     }
-
     setBusy(true);
-    setStatus("Alfred is getting your message ready...");
-    let attachment = null;
+    let storedUserMessage = null;
     try {
       if (!activeConversationId) {
         const { data, error } = await client.from("alfred_conversations")
-          .insert({ user_id: user.id, title: safeTitle(text || (selectedFile ? selectedFile.name : "New conversation")) })
-          .select("id")
-          .single();
+          .insert({ user_id: user.id, title: safeTitle(text) })
+          .select("id").single();
         if (error) throw error;
         activeConversationId = data.id;
+        deleteButton.classList.remove("hidden");
       }
 
-      if (selectedFile) {
-        attachment = await uploadSelectedFile();
-      }
-
-      const storedText = text || (attachment?.type.startsWith("video/") ? "Please review this video and tell me what you notice." : "Please look at this image and tell me what you notice.");
-      const userMessage = {
-        conversation_id: activeConversationId,
-        user_id: user.id,
-        role: "user",
-        content: storedText,
-        attachment_path: attachment?.path || null,
-        attachment_type: attachment?.type || null,
-        attachment_name: attachment?.name || null
-      };
+      storedUserMessage = { role: "user", content: text };
       const { data: savedMessage, error: saveError } = await client.from("alfred_messages")
-        .insert(userMessage).select("id,role,content,attachment_path,attachment_type,attachment_name,created_at").single();
+        .insert({ conversation_id: activeConversationId, user_id: user.id, role: "user", content: text })
+        .select("id,role,content,created_at").single();
       if (saveError) throw saveError;
-
-      const localUrl = selectedFile ? URL.createObjectURL(selectedFile) : null;
-      await appendMessage({ ...savedMessage, previewUrl: localUrl });
-      if (localUrl) setTimeout(() => URL.revokeObjectURL(localUrl), 60000);
-      activeMessages.push({ role: "user", content: storedText });
+      appendMessage(savedMessage);
+      activeMessages.push(storedUserMessage);
       input.value = "";
-      clearSelectedFile();
-      setStatus("Alfred is thinking...");
+      setStatus("Alfred is thinking on this device. The first setup may take a few minutes.");
 
-      const { data: answer, error: functionError } = await client.functions.invoke("alfred-chat", {
-        body: {
-          messages: activeMessages.slice(-12),
-          attachment
-        }
-      });
-      if (functionError) {
-        let detail = functionError.message || "The AI service could not be reached.";
-        try {
-          const body = await functionError.context?.json?.();
-          if (body?.error) detail = body.error;
-        } catch (_) {}
-        throw new Error(detail);
-      }
-      if (!answer?.reply) throw new Error("Alfred returned an empty reply. Please try again.");
+      const reply = await askLocalAlfred(activeMessages);
+      if (!reply) throw new Error("Alfred couldn't create a reply. Please try again.");
       const { data: assistantMessage, error: assistantError } = await client.from("alfred_messages")
-        .insert({
-          conversation_id: activeConversationId,
-          user_id: user.id,
-          role: "assistant",
-          content: String(answer.reply).slice(0, 12000)
-        })
-        .select("id,role,content,created_at")
-        .single();
+        .insert({ conversation_id: activeConversationId, user_id: user.id, role: "assistant", content: reply.slice(0, 12000) })
+        .select("id,role,content,created_at").single();
       if (assistantError) throw assistantError;
       activeMessages.push({ role: "assistant", content: assistantMessage.content });
-      await appendMessage(assistantMessage);
+      appendMessage(assistantMessage);
       await client.from("alfred_conversations").update({ updated_at: new Date().toISOString() }).eq("id", activeConversationId);
-      setStatus("Alfred replied. Keep the conversation going!");
+      setStatus("Alfred replied. Your AI request was processed on this device.");
       await loadConversationList();
     } catch (error) {
-      console.error("Alfred chat error:", error);
-      setStatus(error.message || "Something went wrong. Please try again.", true);
+      console.error("Alfred local AI error:", error);
+      const detail = error?.message || "Something went wrong. Please try again.";
+      setStatus(detail, true);
+      if (storedUserMessage) {
+        setStatus("Your message was saved, but Alfred could not reply: " + detail, true);
+      }
     } finally {
       setBusy(false);
       input.focus();
@@ -324,18 +266,9 @@
 
   async function deleteCurrentConversation() {
     if (!activeConversationId || sending) return;
-    if (!confirm("Delete this conversation and its uploaded files? This cannot be undone.")) return;
+    if (!confirm("Delete this conversation? This cannot be undone.")) return;
     setBusy(true);
     try {
-      const { data: rows, error: readError } = await client.from("alfred_messages")
-        .select("attachment_path")
-        .eq("conversation_id", activeConversationId);
-      if (readError) throw readError;
-      const paths = (rows || []).map(row => row.attachment_path).filter(Boolean);
-      if (paths.length) {
-        const { error: removeError } = await client.storage.from("alfred-uploads").remove(paths);
-        if (removeError) console.warn("Could not remove every Alfred upload:", removeError.message);
-      }
       const { error } = await client.from("alfred_conversations").delete().eq("id", activeConversationId);
       if (error) throw error;
       activeConversationId = null;
@@ -351,54 +284,6 @@
     }
   }
 
-  function selectFile(file) {
-    if (!file) return;
-    const isImage = IMAGE_TYPES.includes(file.type);
-    const isVideo = VIDEO_TYPES.includes(file.type);
-    if (!isImage && !isVideo) {
-      setStatus("Choose a JPG, PNG, WEBP, GIF, MP4, WEBM, or MOV file.", true);
-      fileInput.value = "";
-      return;
-    }
-    if (isImage && file.size > MAX_IMAGE) {
-      setStatus("Images must be 8 MB or smaller.", true);
-      fileInput.value = "";
-      return;
-    }
-    if (isVideo && file.size > MAX_VIDEO) {
-      setStatus("Videos must be 20 MB or smaller.", true);
-      fileInput.value = "";
-      return;
-    }
-    clearSelectedFile();
-    selectedFile = file;
-    localPreviewUrl = URL.createObjectURL(file);
-    preview.replaceChildren();
-    const label = document.createElement("span");
-    label.className = "alfred-preview-name";
-    label.textContent = file.name + " · " + (file.size / (1024 * 1024)).toFixed(1) + " MB";
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "secondary-button";
-    remove.textContent = "REMOVE";
-    remove.addEventListener("click", clearSelectedFile);
-    if (isImage) {
-      const image = document.createElement("img");
-      image.src = localPreviewUrl;
-      image.alt = "Selected image preview";
-      preview.append(image);
-    } else {
-      const video = document.createElement("video");
-      video.src = localPreviewUrl;
-      video.controls = true;
-      preview.append(video);
-    }
-    preview.append(label, remove);
-    preview.classList.remove("hidden");
-    $("alfred-file-label").textContent = "1 file selected";
-    setStatus("Attachment ready. Add a message or press Send.");
-  }
-
   async function initialize() {
     const { data, error } = await client.auth.getSession();
     if (error) console.warn("Could not read ARCADE session:", error.message);
@@ -412,14 +297,16 @@
     app.classList.remove("hidden");
     await loadConversationList();
     showWelcome();
-    setStatus("Signed in. Your Alfred chats are private to your account.");
+    setStatus("Free local AI. The model downloads once and is cached in this browser.");
   }
 
   $("alfred-new-chat").addEventListener("click", startNewChat);
   $("alfred-composer").addEventListener("submit", sendMessage);
-  $("alfred-attach-button").addEventListener("click", () => fileInput.click());
-  fileInput.addEventListener("change", () => selectFile(fileInput.files?.[0]));
   deleteButton.addEventListener("click", deleteCurrentConversation);
+  $("alfred-attach-button").classList.add("hidden");
+  $("alfred-file-input").classList.add("hidden");
+  $("alfred-attachment-preview").classList.add("hidden");
+  $("alfred-file-label").textContent = "Image and video analysis is not available in local mode yet.";
   document.querySelectorAll(".alfred-suggestions [data-prompt]").forEach(button => {
     button.addEventListener("click", () => { input.value = button.dataset.prompt || ""; input.focus(); });
   });
