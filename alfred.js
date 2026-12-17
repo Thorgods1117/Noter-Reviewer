@@ -25,6 +25,15 @@
   let sending = false;
   let engine = null;
   let enginePromise = null;
+  let conversationListLoadSequence = 0;
+
+  function createAlfredCharacter() {
+    const character = document.createElement("div");
+    character.className = "robot-character alfred-profile-character";
+    character.setAttribute("aria-hidden", "true");
+    character.innerHTML = "<span class=\"robot-antenna\"></span><span class=\"robot-face\"><span class=\"robot-eyes\"><i></i><i></i></span><span class=\"robot-mouth\"></span></span><span class=\"robot-name-tag\">ALFRED</span>";
+    return character;
+  }
 
   function setStatus(message, isError) {
     status.textContent = message;
@@ -100,10 +109,12 @@
   }
 
   async function loadConversationList() {
+    const loadSequence = ++conversationListLoadSequence;
     list.replaceChildren();
     const { data, error } = await client.from("alfred_conversations")
       .select("id,title,updated_at").eq("user_id", user.id)
       .order("updated_at", { ascending: false }).limit(60);
+    if (loadSequence !== conversationListLoadSequence) return;
     if (error) {
       const note = document.createElement("p");
       note.className = "alfred-history-empty";
@@ -112,15 +123,16 @@
       console.warn("Alfred conversation list error:", error.message);
       return;
     }
-    $("alfred-chat-count").textContent = String((data || []).length);
-    if (!data?.length) {
+    const uniqueConversations = [...new Map((data || []).map(item => [String(item.id), item])).values()];
+    $("alfred-chat-count").textContent = String(uniqueConversations.length);
+    if (!uniqueConversations.length) {
       const note = document.createElement("p");
       note.className = "alfred-history-empty";
       note.textContent = "Your chats will appear here.";
       list.append(note);
       return;
     }
-    data.forEach(conversation => {
+    uniqueConversations.forEach(conversation => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "alfred-history-item" + (conversation.id === activeConversationId ? " active" : "");
@@ -315,6 +327,7 @@
     if (!user) {
       app.classList.add("hidden");
       authGate.classList.remove("hidden");
+      conversationListLoadSequence++;
       list.replaceChildren();
       messagesBox.replaceChildren();
       activeConversationId = null;
