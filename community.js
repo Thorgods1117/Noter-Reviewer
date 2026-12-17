@@ -322,7 +322,7 @@
     const name = document.createElement("button"); name.type="button"; name.className="chat-profile-link"; name.textContent = username || "ARCADE Player"; applyRoleStyle(name, role); name.addEventListener("click",()=>openPublicProfile(message.sender_id));
     const time = document.createElement("time"); const date = new Date(message.created_at);
     time.dateTime = message.created_at; time.textContent = date.toLocaleString([], {dateStyle:"short",timeStyle:"short"});
-    meta.append(name,time);
+    meta.append(name,time);main.append(meta);
     if(message.reply_to_id){const quote=document.createElement("div");quote.className="chat-reply-quote";quote.textContent=message.reply_preview||"Replying to an earlier message";main.append(quote);}
     if(message.content){const body=document.createElement("p");body.className="chat-message-content";body.textContent=message.content;main.append(body);}
     const actions=document.createElement("div");actions.className="chat-message-actions";
@@ -526,7 +526,7 @@
     const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const name = document.createElement("button"); name.type="button"; name.className="chat-profile-link"; name.textContent = profile.username || "ARCADE Player"; applyRoleStyle(name, profile.role); name.addEventListener("click",()=>openPublicProfile(message.sender_id));
     const time = document.createElement("time"); time.textContent = new Date(message.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
-    meta.append(name,time);
+    meta.append(name,time);main.append(meta);
     if(message.reply_to_id){const quote=document.createElement("div");quote.className="chat-reply-quote";quote.textContent=message.reply_preview||"Replying to an earlier message";main.append(quote);}
     if (message.content) { const body=document.createElement("p"); body.className="chat-message-content"; body.textContent=message.content; main.append(body); }
     const actions = document.createElement("div"); actions.className = "chat-message-actions";
