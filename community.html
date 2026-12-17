@@ -9,7 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261216b"></script>
-  <script defer src="community.js?v=20261216k"></script>
+  <script defer src="community.js?v=20261216l"></script>
 </head>
 <body>
   <header class="topbar">
@@ -59,7 +59,7 @@
             <input id="community-user-search-input" type="search" maxlength="20" autocomplete="off" placeholder="Search usernames...">
             <div id="community-user-search-results" class="community-user-search-results" aria-live="polite"></div>
           </div>
-          <div class="conversation-sidebar-heading"><strong>CONVERSATIONS</strong></div>
+          <div class="conversation-sidebar-heading"><strong>PLAYERS</strong></div><nav id="community-user-directory" class="community-user-directory" aria-label="Public player profiles"><p class="chat-empty">Loading players...</p></nav><div class="conversation-sidebar-heading"><strong>CONVERSATIONS</strong></div>
           <div class="conversation-actions">
             <button id="new-direct-button" class="secondary-button" type="button">+ DIRECT CHAT</button>
             <button id="new-group-button" class="secondary-button" type="button">+ GROUP</button>
@@ -67,8 +67,8 @@
           <nav id="conversation-list" class="conversation-list" aria-label="Your conversations"><p class="chat-empty">Loading...</p></nav>
         </aside>
         <section class="conversation-main">
-          <div class="conversation-heading"><h3 id="active-chat-title">Choose a conversation</h3>
-            <div class="conversation-heading-actions"><button id="leave-group-button" class="secondary-button hidden" type="button">LEAVE GROUP</button><button id="rename-group-button" class="secondary-button hidden" type="button">RENAME GROUP</button></div>
+          <div class="conversation-heading"><div class="conversation-heading-title"><img id="active-chat-avatar" class="conversation-avatar active-chat-avatar hidden" alt=""><h3 id="active-chat-title">Choose a conversation</h3></div>
+            <div class="conversation-heading-actions"><input id="group-avatar-file" class="chat-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><button id="group-avatar-button" class="secondary-button hidden" type="button">GROUP PICTURE</button><button id="invite-group-button" class="secondary-button hidden" type="button">INVITE</button><button id="leave-group-button" class="secondary-button hidden" type="button">LEAVE GROUP</button><button id="rename-group-button" class="secondary-button hidden" type="button">RENAME GROUP</button></div>
           </div>
           <div id="chat-status" class="community-status" role="status" aria-live="polite">Loading your conversations...</div>
           <div id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Conversation messages"><p class="chat-empty">Choose a conversation to see messages.</p></div>
