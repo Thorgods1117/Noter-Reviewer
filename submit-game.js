@@ -61,9 +61,9 @@
       const details = document.createElement("details"); details.className = "submission-code-details";
       addText(details, "summary", "", "View submitted HTML code (shown as text)");
       const pre = document.createElement("pre"); pre.textContent = row.game_code_html; details.append(pre); card.append(details);
-      if (row.status === "pending") {
+      if (row.status === "approved") {\n        const copy = document.createElement("button"); copy.type = "button"; copy.className = "secondary-button"; copy.textContent = "COPY GAME HTML";\n        copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(row.game_code_html || ""); copy.textContent = "COPIED"; } catch (_) { const area=document.createElement("textarea"); area.value=row.game_code_html||""; document.body.append(area); area.select(); document.execCommand("copy"); area.remove(); copy.textContent="COPIED"; } });\n        card.append(copy);\n      }\n      if (row.status === "pending") {
         const actions = document.createElement("div"); actions.className = "submission-actions";
-        const approve = document.createElement("button"); approve.type = "button"; approve.className = "hero-button"; approve.textContent = "APPROVE & ADD GAME";
+        const approve = document.createElement("button"); approve.type = "button"; approve.className = "hero-button"; approve.textContent = "APPROVE SUBMISSION";
         const reject = document.createElement("button"); reject.type = "button"; reject.className = "secondary-button"; reject.textContent = "REJECT";
         approve.addEventListener("click", () => review(row.id, "approved", approve, reject));
         reject.addEventListener("click", () => review(row.id, "rejected", approve, reject));
@@ -84,7 +84,7 @@
     const rows = data || [];
     renderMine(rows.filter(row => row.submitter_id === currentUser.id));
     if (staffRoles.includes(currentProfile?.role)) {
-      const pending = rows.filter(row => row.status === "pending");
+      const pending = rows.filter(row => row.status === "pending" || row.status === "approved");
       const ids = [...new Set(pending.map(row => row.submitter_id))];
       let names = new Map();
       if (ids.length) {
@@ -98,7 +98,7 @@
   async function review(id, decision, primaryButton, secondaryButton) {
     const note = decision === "rejected" ? (prompt("Optional note for the person who submitted this game:") || "") : (prompt("Optional approval note:") || "");
     if (decision === "rejected" && !confirm("Reject this game submission?")) return;
-    if (decision === "approved" && !confirm("Approve this game and add it to the public game library?")) return;
+    if (decision === "approved" && !confirm("Approve this submission? This will NOT add the game to the library. An authorized staff member must add it separately.")) return;
     primaryButton.disabled = secondaryButton.disabled = true;
     setStatus("review-status", "Saving review...");
     const { data, error } = await client.rpc("review_game_submission", {
@@ -109,7 +109,7 @@
       primaryButton.disabled = secondaryButton.disabled = false;
       return;
     }
-    setStatus("review-status", decision === "approved" ? "Game approved and added to the library." : "Submission rejected.");
+    setStatus("review-status", decision === "approved" ? "Submission approved. A staff member can add it to the library separately." : "Submission rejected.");
     await loadSubmissions();
   }
 
@@ -155,7 +155,7 @@
     else {
       $("game-submission-form").reset();
       $("submission-code-count").textContent = "0 / 1,000,000 characters";
-      setStatus("submission-status", "Submitted! Your game is now waiting for staff approval. It will not appear in the library until approved.");
+      setStatus("submission-status", "Submitted! Your game is waiting for staff review. Approval does not publish it automatically.");
       await loadSubmissions();
     }
     button.disabled = false;
