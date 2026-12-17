@@ -53,8 +53,8 @@
   $("notification-sound").addEventListener("change", (e) => savePrefs({ ...prefs(), notificationSound: e.target.value }));
   $("alfred-enabled").addEventListener("change", (e) => savePrefs({ ...prefs(), alfredEnabled: e.target.checked }));
   const glowSaved=(()=>{try{return JSON.parse(localStorage.getItem("arcade-glow-colors")||"{}");}catch(_){return {};}})();
-  if($("glow-color-one")) $("glow-color-one").value=/^#[0-9a-f]{6}$/i.test(glowSaved.one||"")?glowSaved.one:"#18d6ff";
-  if($("glow-color-two")) $("glow-color-two").value=/^#[0-9a-f]{6}$/i.test(glowSaved.two||"")?glowSaved.two:"#a855f7";
+  if($("glow-color-one")) $("glow-color-one").value=/^#[0-9a-f]{6}$/i.test(glowSaved.one||"")?glowSaved.one:"#b7ff00";
+  if($("glow-color-two")) $("glow-color-two").value=/^#[0-9a-f]{6}$/i.test(glowSaved.two||"")?glowSaved.two:"#00a86b";
   $("save-glow-colors")?.addEventListener("click",()=>{
     if(currentProfileData?.role!=="glow-designer") return status($("glow-status"),"This setting is only available to Glow Designer accounts.",true);
     const one=$("glow-color-one").value,two=$("glow-color-two").value;
