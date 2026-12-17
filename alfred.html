@@ -10,7 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261216f"></script>
-  <script defer src="alfred.js?v=20261217a"></script>
+  <script defer src="alfred.js?v=20261217b"></script>
 </head>
 <body class="alfred-page">
   <header class="topbar">
@@ -30,7 +30,7 @@
       <div>
         <p class="eyebrow"><span class="eyebrow-line"></span> YOUR ARCADE AI ASSISTANT</p>
         <h1>Talk with <span>Alfred.</span></h1>
-        <p>Ask questions, get help with games, or share an image or video for Alfred to look at.</p>
+        <p>Ask questions and get help with games using a free AI that runs on your device.</p>
       </div>
       <div class="alfred-status-pill"><span class="alfred-online-dot"></span> AI ASSISTANT</div>
     </section>
@@ -77,8 +77,8 @@
           <div class="alfred-composer-bottom">
             <div class="alfred-composer-left">
               <input id="alfred-file-input" type="file" class="alfred-file-input" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
-              <button id="alfred-attach-button" class="secondary-button" type="button">＋ IMAGE / VIDEO</button>
-              <span id="alfred-file-label" class="alfred-file-label">Images up to 8 MB · Videos up to 20 MB</span>
+              <button id="alfred-attach-button" class="secondary-button hidden" type="button">＋ IMAGE / VIDEO</button>
+              <span id="alfred-file-label" class="alfred-file-label">Free local AI · no API key or subscription</span>
             </div>
             <button id="alfred-send-button" class="hero-button alfred-send-button" type="submit">SEND ↗</button>
           </div>
@@ -90,10 +90,10 @@
 
   <footer class="footer">
     <a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a>
-    <span class="footer-credit">Vibe Coder: Thorgods · AI Used: OpenAI</span>
+    <span class="footer-credit">Vibe Coder: Thorgods · AI Used: WebLLM / Qwen</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 18.11.0">ARCADE <span>v18.11.0</span></div>
+  <div class="site-version" aria-label="Website version 18.11.1">ARCADE <span>v18.11.1</span></div>
   <script>
   (() => {
     const key = "arcade-theme", button = document.getElementById("theme-toggle");
