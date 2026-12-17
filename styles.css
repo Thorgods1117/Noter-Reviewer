@@ -1406,3 +1406,8 @@ input,select,textarea,button{max-width:100%;min-width:0}
 .alfred-disclaimer{margin:0;padding:0 18px 13px;color:var(--muted,#7f8da2);font-size:10px;text-align:center}
 @media(max-width:850px){.alfred-chat-app{grid-template-columns:210px minmax(0,1fr)}.alfred-sidebar{padding:12px}}
 @media(max-width:650px){.alfred-shell{width:calc(100% - 24px);padding:28px 0 40px}.alfred-intro{align-items:flex-start;flex-direction:column}.alfred-chat-app{display:flex;flex-direction:column;max-height:none;min-height:calc(100vh - 270px)}.alfred-sidebar{border-right:0;border-bottom:1px solid var(--border,#2a3850);max-height:190px}.alfred-privacy-note{display:none}.alfred-history-heading{margin-top:13px}.alfred-conversation-list{flex-direction:row;overflow-x:auto}.alfred-history-item{width:190px;flex:none}.alfred-messages{min-height:350px;max-height:55vh;padding:14px}.alfred-composer{padding:10px}.alfred-composer-bottom{align-items:flex-end}.alfred-composer-left{flex-wrap:wrap}.alfred-file-label{width:100%}.alfred-message{max-width:100%}.alfred-delete-chat{padding:8px;font-size:9px}}
+
+/* Alfred robot profile avatar */
+.alfred-bot-icon{display:block;width:78%;height:78%;overflow:visible}
+.alfred-robot-large .alfred-bot-icon{width:88%;height:88%}
+.alfred-message-avatar.alfred-assistant-avatar{background:radial-gradient(circle at 30% 25%,#a9a0ff,#6251b9 68%,#28204f)}
