@@ -1423,3 +1423,24 @@ input,select,textarea,button{max-width:100%;min-width:0}
 .alfred-message-avatar.alfred-assistant-avatar{overflow:visible;background:transparent;box-shadow:none}
 .alfred-message-avatar .alfred-static-avatar-art{width:32px;height:32px}
 .alfred-tour-style-avatar{overflow:visible}
+
+
+/* Alfred chat scrolling and avatar layout correction. */
+body.alfred-page{overflow-y:auto!important;height:auto!important}
+.alfred-chat-app{height:min(760px,calc(100vh - 300px));min-height:560px;max-height:none}
+.alfred-chat-main{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;min-height:0;height:100%;overflow:hidden}
+.alfred-messages{display:flex;flex-direction:column;min-height:0;height:100%;max-height:none;flex:initial;overflow-y:scroll;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-gutter:stable; -webkit-overflow-scrolling:touch}
+.alfred-welcome{flex:none}
+.alfred-message{flex:none}
+.alfred-avatar,.alfred-robot-large,.alfred-message-avatar{overflow:hidden}
+.alfred-static-avatar-art{width:100%;height:100%;display:grid;place-items:center;overflow:hidden}
+.alfred-static-avatar-art .alfred-tour-details-icon{width:100%;height:100%;display:block;object-fit:contain;animation:none}
+.alfred-robot-large .alfred-static-avatar-art{width:100%;height:100%;padding:5px}
+.alfred-avatar .alfred-static-avatar-art{width:100%;height:100%;padding:3px}
+.alfred-message-avatar .alfred-static-avatar-art{width:100%;height:100%;padding:2px}
+@media(max-width:650px){
+ .alfred-chat-app{height:calc(100dvh - 250px);min-height:520px;max-height:none}
+ .alfred-chat-main{flex:1 1 0;min-height:0;height:auto;overflow:hidden}
+ .alfred-messages{flex:1 1 0;min-height:0;height:0;max-height:none;overflow-y:scroll}
+ .alfred-sidebar{flex:0 0 auto}
+}
