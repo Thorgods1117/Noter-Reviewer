@@ -61,7 +61,12 @@
       const details = document.createElement("details"); details.className = "submission-code-details";
       addText(details, "summary", "", "View submitted HTML code (shown as text)");
       const pre = document.createElement("pre"); pre.textContent = row.game_code_html; details.append(pre); card.append(details);
-      if (row.status === "approved") {\n        const copy = document.createElement("button"); copy.type = "button"; copy.className = "secondary-button"; copy.textContent = "COPY GAME HTML";\n        copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(row.game_code_html || ""); copy.textContent = "COPIED"; } catch (_) { const area=document.createElement("textarea"); area.value=row.game_code_html||""; document.body.append(area); area.select(); document.execCommand("copy"); area.remove(); copy.textContent="COPIED"; } });\n        card.append(copy);\n      }\n      if (row.status === "pending") {
+      if (row.status === "approved") {
+        const copy = document.createElement("button"); copy.type = "button"; copy.className = "secondary-button"; copy.textContent = "COPY GAME HTML";
+        copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(row.game_code_html || ""); copy.textContent = "COPIED"; } catch (_) { const area=document.createElement("textarea"); area.value=row.game_code_html||""; document.body.append(area); area.select(); document.execCommand("copy"); area.remove(); copy.textContent="COPIED"; } });
+        card.append(copy);
+      }
+      if (row.status === "pending") {
         const actions = document.createElement("div"); actions.className = "submission-actions";
         const approve = document.createElement("button"); approve.type = "button"; approve.className = "hero-button"; approve.textContent = "APPROVE SUBMISSION";
         const reject = document.createElement("button"); reject.type = "button"; reject.className = "secondary-button"; reject.textContent = "REJECT";
