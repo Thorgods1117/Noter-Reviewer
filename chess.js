@@ -221,26 +221,31 @@
     players.forEach(player => {
       const row=document.createElement("div"); row.className="chess-player-row";
       const info=document.createElement("span"); info.className="chess-player-name"; info.textContent=player.username;
+      const controls=document.createElement("div"); controls.className="chess-challenge-controls";
+      const timeSelect=document.createElement("select"); timeSelect.className="chess-time-select"; timeSelect.setAttribute("aria-label","Choose game time control");
+      [1,3,5,10].forEach(minutes=>{const option=document.createElement("option");option.value=String(minutes);option.textContent=minutes+" min";timeSelect.append(option);});
       const button=document.createElement("button"); button.type="button"; button.className="secondary-button chess-challenge-button"; button.textContent="CHALLENGE";
-      button.addEventListener("click",()=>sendChallenge(player));
-      row.append(info,button); playerList.append(row);
+      button.addEventListener("click",()=>sendChallenge(player,Number(timeSelect.value)));
+      controls.append(timeSelect,button); row.append(info,controls); playerList.append(row);
     });
   }
-  async function sendChallenge(player) {
+  async function sendChallenge(player, timeMinutes = 5) {
     if (!lobby || !user) { onlineStatus.textContent="Sign in to challenge another player."; return; }
     if (mode === "online" && activeMatchId) { onlineStatus.textContent="Finish your current online game first."; return; }
     const challengeId = crypto.randomUUID();
-    outgoingChallenge = {challengeId, targetId:player.id, targetName:player.username};
-    onlineStatus.textContent = "Challenge sent to " + player.username + ". Waiting for them to accept...";
+    outgoingChallenge = {challengeId, targetId:player.id, targetName:player.username, timeMinutes};
+    onlineStatus.textContent = "Sent a " + timeMinutes + "-minute challenge to " + player.username + ". Waiting for them to accept...";
     const {error} = await lobby.send({type:"broadcast",event:"challenge",payload:{
-      challengeId,targetId:player.id,fromId:user.id,fromName:profile.username
+      challengeId,targetId:player.id,fromId:user.id,fromName:profile.username,timeMinutes
     }});
     if (error) { outgoingChallenge=null; onlineStatus.textContent="Could not send the challenge. Try again."; }
   }
   function showInvite(payload) {
     if (mode === "online" && activeMatchId) return;
     pendingInvite = payload;
-    $("chess-invite-text").textContent = payload.fromName + " challenged you to a game of Chess.";
+    const minutes = [1,3,5,10].includes(Number(payload.timeMinutes)) ? Number(payload.timeMinutes) : 5;
+    payload.timeMinutes = minutes;
+    $("chess-invite-text").textContent = payload.fromName + " challenged you to a " + minutes + "-minute game of Chess.";
     inviteCard.classList.remove("hidden");
     onlineStatus.textContent = "You have a new challenge.";
   }
@@ -252,7 +257,7 @@
     await lobby.send({type:"broadcast",event:"challenge-response",payload:{
       challengeId:invite.challengeId,fromId:user.id,targetId:invite.fromId,accepted
     }});
-    if (accepted) beginOnlineMatch({matchId:invite.challengeId, opponentId:invite.fromId, opponentName:invite.fromName, color:"b"});
+    if (accepted) beginOnlineMatch({matchId:invite.challengeId, opponentId:invite.fromId, opponentName:invite.fromName, color:"b", timeMinutes:invite.timeMinutes});
     else onlineStatus.textContent="Challenge declined.";
   }
   async function beginOnlineMatch(info) {
@@ -262,11 +267,12 @@
     mode="online";
     myColor=info.color;
     opponentName=info.opponentName;
+    const timeMinutes=[1,3,5,10].includes(Number(info.timeMinutes))?Number(info.timeMinutes):5;
     game=new ChessCtor();
     selectedSquare=null; legalMoves=[]; lastMove=null; aiThinking=false;
-    opponentEl.textContent="VS " + opponentName.toUpperCase() + " · YOU ARE " + colorName(myColor).toUpperCase();
+    opponentEl.textContent="VS " + opponentName.toUpperCase() + " · " + timeMinutes + " MIN · YOU ARE " + colorName(myColor).toUpperCase();
     setConnection("ONLINE MATCH");
-    onlineStatus.textContent="Connected to your match with " + opponentName + ".";
+    onlineStatus.textContent="Connected to your " + timeMinutes + "-minute match with " + opponentName + ".";
     matchChannel=client.channel("arcade-chess-match-"+info.matchId);
     matchChannel.on("broadcast",{event:"move"},payload=>{
       const data=payload.payload;
@@ -312,7 +318,7 @@
         const p=payload.payload;
         if(!outgoingChallenge || p?.challengeId!==outgoingChallenge.challengeId || p.targetId!==user.id) return;
         if(p.accepted) {
-          const info={matchId:p.challengeId,opponentId:p.fromId,opponentName:outgoingChallenge.targetName,color:"w"};
+          const info={matchId:p.challengeId,opponentId:p.fromId,opponentName:outgoingChallenge.targetName,color:"w",timeMinutes:outgoingChallenge.timeMinutes};
           outgoingChallenge=null;
           beginOnlineMatch(info);
         } else {
