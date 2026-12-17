@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#090d16">
   <title>Arcade — Unblocked Games</title>
   <meta name="description" content="Browse and play games.">
-  <link rel="stylesheet" href="styles.css?v=20261217a">
+  <link rel="stylesheet" href="styles.css?v=20261217c">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261216f"></script>
-  <script defer src="app.js?v=20261216l"></script>
+  <script defer src="app.js?v=20261217a"></script>
   <script defer src="community-notifications.js?v=20261216f"></script>
 </head>
 <body>
@@ -55,11 +55,6 @@
       <div id="popular-empty" class="empty-state"><p>Play a game for 30 seconds to help it appear here!</p></div>
     </section>
 
-    <section class="feature-section chess-feature-section" aria-labelledby="chess-feature-title">
-      <div class="section-heading"><div><p class="eyebrow">ARCADE ORIGINAL</p><h2 id="chess-feature-title">Play Chess <span class="count">♟</span></h2></div><p class="academic-description">Challenge a friend or take on the computer.</p></div>
-      <div class="game-grid chess-home-grid"><a class="game-card chess-home-card" href="chess.html"><div class="game-art tile-green"><span class="chess-home-symbol" aria-hidden="true">♞</span><span class="play-overlay">PLAY CHESS ↗</span></div><div class="game-card-details"><h3>ARCADE CHESS</h3><span class="genre-tag">STRATEGY · MULTIPLAYER</span></div></a></div>
-    </section>
-
     <section class="library-section" id="library">
       <div class="section-heading">
         <div><p class="eyebrow">THE COLLECTION</p><h2>Game library <span class="count" id="game-count">—</span></h2></div>
@@ -85,6 +80,11 @@
         <div id="academic-grid" class="game-grid games-locked" aria-live="polite"></div>
         <div id="academic-empty" class="empty-state hidden"><p>No academic games match your search.</p></div>
       </section>
+    <section class="feature-section chess-feature-section" aria-labelledby="chess-feature-title">
+      <div class="section-heading"><div><p class="eyebrow">ARCADE ORIGINAL</p><h2 id="chess-feature-title">Play Chess <span class="count">♟</span></h2></div><p class="academic-description">Challenge a friend or take on the computer.</p></div>
+      <div class="game-grid chess-home-grid"><a class="game-card chess-home-card" href="chess.html"><div class="game-art tile-green"><span class="chess-home-symbol" aria-hidden="true">♞</span><span class="play-overlay">PLAY CHESS ↗</span></div><div class="game-card-details"><h3>ARCADE CHESS</h3><span class="genre-tag">STRATEGY · MULTIPLAYER</span></div></a></div>
+    </section>
+
       <div id="error-state" class="error-state hidden"></div>
     </section>
   </main>
@@ -94,7 +94,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 18.8.2">ARCADE <span>v18.9.0</span></div>
+  <div class="site-version" aria-label="Website version 18.9.1">ARCADE <span>v18.9.1</span></div>
 
 <script id="arcade-theme-script">
 (() => {
