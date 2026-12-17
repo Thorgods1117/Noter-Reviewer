@@ -426,6 +426,7 @@
 
 
   function launchAlfredTour() {
+    if (window.ArcadePreferences?.isAlfredEnabled?.() === false) return;
     if (!exploreButton || !librarySection) return;
     try {
       if (localStorage.getItem(TOUR_KEY) === "yes" || localStorage.getItem(SKIP_KEY) === "yes") return;
