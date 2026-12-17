@@ -51,6 +51,10 @@
 
   function showRobot(message) {
     const oldRobot = $("pregame-robot");
+    if (window.ArcadePreferences?.isAlfredEnabled?.() === false) {
+      if (oldRobot) oldRobot.remove();
+      return;
+    }
     if (oldRobot) oldRobot.remove();
 
     const robot = document.createElement("div");
