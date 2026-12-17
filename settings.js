@@ -52,6 +52,17 @@
   $("ui-sounds-enabled").addEventListener("change", (e) => savePrefs({ ...prefs(), uiSounds: e.target.checked }));
   $("notification-sound").addEventListener("change", (e) => savePrefs({ ...prefs(), notificationSound: e.target.value }));
   $("alfred-enabled").addEventListener("change", (e) => savePrefs({ ...prefs(), alfredEnabled: e.target.checked }));
+  const glowSaved=(()=>{try{return JSON.parse(localStorage.getItem("arcade-glow-colors")||"{}");}catch(_){return {};}})();
+  if($("glow-color-one")) $("glow-color-one").value=/^#[0-9a-f]{6}$/i.test(glowSaved.one||"")?glowSaved.one:"#18d6ff";
+  if($("glow-color-two")) $("glow-color-two").value=/^#[0-9a-f]{6}$/i.test(glowSaved.two||"")?glowSaved.two:"#a855f7";
+  $("save-glow-colors")?.addEventListener("click",()=>{
+    if(currentProfileData?.role!=="glow-designer") return status($("glow-status"),"This setting is only available to Glow Designer accounts.",true);
+    const one=$("glow-color-one").value,two=$("glow-color-two").value;
+    if(one.toLowerCase()===two.toLowerCase()) return status($("glow-status"),"Choose two different colors.",true);
+    try{localStorage.setItem("arcade-glow-colors",JSON.stringify({one,two}));document.documentElement.style.setProperty("--personal-glow-one",one);document.documentElement.style.setProperty("--personal-glow-two",two);status($("glow-status"),"Your glow colors have been saved on this browser.");}
+    catch(error){status($("glow-status"),"Could not save your glow colors.",true);}
+  });
+
   $("preview-sound").addEventListener("click", () => window.ArcadePreferences?.playNotificationSound());
   $("clear-history").addEventListener("click", () => {
     if (!confirm("Clear your recently visited games on this browser?")) return;
@@ -102,6 +113,8 @@
       if (error) status(accountStatus, "Could not load your profile: " + error.message, true);
       else {
         currentProfileData = data || {};
+        const glowControls=$("glow-designer-controls");
+        if(glowControls) glowControls.classList.toggle("hidden", data?.role!=="glow-designer");
         $("account-username").textContent = data?.username || "Player";
         $("new-username").value = data?.username || "";
         $("settings-avatar-preview").src = data?.avatar_url || defaultAvatar();
