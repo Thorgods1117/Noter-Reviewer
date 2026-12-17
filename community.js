@@ -200,7 +200,7 @@
       wrapper.append(muteButton); list.append(wrapper);
     });
     const nextId = selectId && conversationCache.has(selectId) ? selectId :
-      (activeConversationId && conversationCache.has(activeConversationId) ? activeConversationId : conversations?.[0]?.id);
+      (activeConversationId && conversationCache.has(activeConversationId) ? activeConversationId : displayConversations[0]?.id);
     if (nextId) await openConversation(nextId);
     setChatStatus("Your conversations are up to date.");
   }
