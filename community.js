@@ -159,7 +159,7 @@
       setChatStatus("You're ready to start chatting."); return;
     }
     const { data: conversations, error } = await client.from("conversations")
-      .select("id,name,is_group,created_by,created_at").in("id", ids).order("created_at", { ascending: false });
+      .select("id,name,is_group,created_by,created_at,avatar_url").in("id", ids).order("created_at", { ascending: false });
     if (error) throw error;
     const { data: allMembers, error: allMembersError } = await client.from("conversation_members")
       .select("conversation_id,user_id").in("conversation_id", ids);
@@ -170,7 +170,7 @@
     if (profilesError) throw profilesError;
     const names = new Map((profiles || []).map(p => [p.id,p.username]));
     (profiles || []).forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
-    (conversations || []).forEach(conversation => {
+    [...(new Map((conversations || []).map(row => [row.id,row])).values())].forEach(conversation => {
       const memberRows = (allMembers || []).filter(row => row.conversation_id === conversation.id);
       const otherNames = memberRows.filter(row => row.user_id !== currentUser.id)
         .map(row => names.get(row.user_id) || "ARCADE Player");
