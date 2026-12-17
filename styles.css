@@ -1316,3 +1316,10 @@ input,select,textarea,button{max-width:100%;min-width:0}
   aspect-ratio:1 / 1;
   overflow:hidden;
 }
+
+
+/* Chess challenge time controls */
+.chess-challenge-controls{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.chess-time-select{max-width:78px;padding:8px 5px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);font:10px var(--mono)}
+.chess-player-row{flex-wrap:wrap}
+@media(max-width:420px){.chess-challenge-controls{width:100%}.chess-challenge-controls .chess-time-select{flex:1;max-width:none}.chess-challenge-button{flex:1}}
