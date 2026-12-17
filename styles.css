@@ -1413,30 +1413,13 @@ input,select,textarea,button{max-width:100%;min-width:0}
 .alfred-message-avatar.alfred-assistant-avatar{background:radial-gradient(circle at 30% 25%,#a9a0ff,#6251b9 68%,#28204f)}
 
 
-/* Use the exact Alfred character from the homepage tour throughout Alfred chat. */
-.alfred-tour-style-avatar{overflow:visible}
-.alfred-profile-character{animation:none;box-sizing:border-box;flex:none;width:58px;height:58px;min-width:58px;min-height:58px;border-width:2px;border-radius:17px;box-shadow:0 4px 14px #0005}
-.alfred-profile-character .robot-face{width:39px;height:32px;gap:4px;padding:4px;border-width:1.5px;border-radius:9px}
-.alfred-profile-character .robot-eyes{gap:9px}
-.alfred-profile-character .robot-eyes i{width:5px;height:5px;animation:none}
-.alfred-profile-character .robot-mouth{width:11px;height:2px}
-.alfred-profile-character .robot-antenna{top:-10px;width:3px;height:10px}
-.alfred-profile-character .robot-antenna:before{width:8px;height:8px;left:-2.5px;top:-5px}
-.alfred-profile-character .robot-name-tag{display:none}
-.alfred-avatar.alfred-tour-style-avatar{overflow:visible}
-.alfred-avatar .alfred-profile-character{width:32px;height:32px;min-width:32px;min-height:32px;border-width:1px;border-radius:10px}
-.alfred-avatar .alfred-profile-character .robot-face{width:23px;height:19px;gap:2px;padding:2px;border-width:1px;border-radius:5px}
-.alfred-avatar .alfred-profile-character .robot-eyes{gap:5px}
-.alfred-avatar .alfred-profile-character .robot-eyes i{width:3px;height:3px}
-.alfred-avatar .alfred-profile-character .robot-mouth{width:7px;height:2px}
-.alfred-avatar .alfred-profile-character .robot-antenna{top:-7px;width:2px;height:7px}
-.alfred-avatar .alfred-profile-character .robot-antenna:before{width:5px;height:5px;left:-1.5px;top:-3px}
-.alfred-robot-large .alfred-profile-character{width:58px;height:58px;min-width:58px;min-height:58px}
+
+
+/* Static Alfred avatar: tour colors and facial details, without the tour animation. */
+.alfred-static-avatar-art{display:grid;place-items:center;width:100%;height:100%;overflow:visible}
+.alfred-static-avatar-art .alfred-tour-details-icon{display:block;width:100%;height:100%;max-width:100%;max-height:100%;animation:none}
+.alfred-robot-large .alfred-static-avatar-art{width:68px;height:68px}
+.alfred-avatar .alfred-static-avatar-art{width:34px;height:34px}
 .alfred-message-avatar.alfred-assistant-avatar{overflow:visible;background:transparent;box-shadow:none}
-.alfred-message-avatar .alfred-profile-character{width:29px;height:29px;min-width:29px;min-height:29px;border-width:1px;border-radius:9px}
-.alfred-message-avatar .alfred-profile-character .robot-face{width:21px;height:17px;gap:2px;padding:2px;border-width:1px;border-radius:5px}
-.alfred-message-avatar .alfred-profile-character .robot-eyes{gap:4px}
-.alfred-message-avatar .alfred-profile-character .robot-eyes i{width:3px;height:3px}
-.alfred-message-avatar .alfred-profile-character .robot-mouth{width:6px;height:2px}
-.alfred-message-avatar .alfred-profile-character .robot-antenna{top:-6px;width:2px;height:6px}
-.alfred-message-avatar .alfred-profile-character .robot-antenna:before{width:5px;height:5px;left:-1.5px;top:-3px}
+.alfred-message-avatar .alfred-static-avatar-art{width:32px;height:32px}
+.alfred-tour-style-avatar{overflow:visible}
