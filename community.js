@@ -28,9 +28,9 @@
     chatStatus.textContent = message; chatStatus.classList.toggle("is-error", error);
   }
   function validUsername(value) { return /^[A-Za-z0-9_]{3,20}$/.test(value); }
-  function hasReservedTitle(value) { return /(admin|administrator|moderator|owner|co[_-]?designer|codesigner)/i.test(value); }
+  function hasReservedTitle(value) { return /(admin|administrator|moderator|owner|co[_-]?designer|codesigner|glow[_-]?designer)/i.test(value); }
   function applyRoleStyle(element, role) {
-    const allowed = ["admin","moderator","owner","co-designer"];
+    const allowed = ["admin","moderator","owner","co-designer","glow-designer"];
     element.classList.add("chat-name");
     if (allowed.includes(role)) element.classList.add("chat-role-" + role);
   }
