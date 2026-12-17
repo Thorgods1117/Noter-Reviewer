@@ -28,6 +28,7 @@
   let opponentName = "";
   let aiThinking = false;
   let lastMove = null;
+  let resultShown = false;
 
   const glyphs = {
     wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
@@ -55,6 +56,38 @@
     if (game.in_draw()) return "The game is a draw.";
     if (game.in_check()) return colorName(game.turn()) + " is in check.";
     return colorName(game.turn()) + " to move.";
+  }
+  function showEndScreen(title, message) {
+    if (resultShown) return;
+    resultShown = true;
+    const overlay = $("chess-result-overlay");
+    if (!overlay) return;
+    $("chess-result-title").textContent = title;
+    $("chess-result-message").textContent = message;
+    overlay.classList.remove("hidden");
+    overlay.setAttribute("aria-hidden", "false");
+  }
+  function finishIfNeeded() {
+    if (!game || !game.game_over()) return false;
+    const title = game.in_checkmate() ? "CHECKMATE" : game.in_stalemate() ? "STALEMATE" : "DRAW";
+    showEndScreen(title, getGameStatus());
+    $("chess-resign-button").disabled = true;
+    return true;
+  }
+  function updateMaterial() {
+    if (!game) return;
+    const captured = {w: [], b: []};
+    game.history({verbose:true}).forEach(move => { if (move.captured) captured[move.color].push(move.captured); });
+    const order = {q:0,r:1,b:2,n:3,p:4};
+    const symbols = {p:"♟",n:"♞",b:"♝",r:"♜",q:"♛"};
+    ["w","b"].forEach(color => {
+      captured[color].sort((a,b)=>order[a]-order[b]);
+      const target = $("captured-" + color);
+      if (target) target.textContent = captured[color].map(piece=>symbols[piece]).join(" ") || "—";
+      const points = captured[color].reduce((sum,piece)=>sum+({p:1,n:3,b:3,r:5,q:9}[piece]||0),0);
+      const scoreTarget = $("captured-" + color + "-score");
+      if (scoreTarget) scoreTarget.textContent = "+" + points;
+    });
   }
   function updateLabels() {
     turnEl.textContent = getGameStatus();
@@ -86,7 +119,7 @@
         button.setAttribute("aria-label", square + (piece ? " " + colorName(piece.color) + " " + piece.type : ""));
         if (selectedSquare === square) button.classList.add("is-selected");
         if (movesBySquare.has(square)) button.classList.add(piece ? "legal-capture" : "legal-target");
-        if (lastMove && (lastMove.from === square || lastMove.to === square)) button.classList.add("last-move");
+        if (lastMove && (lastMove.from === square || lastMove.to === square)) button.classList.add("last-move");\n        if (checkedKing === square) button.classList.add("king-in-check");
         if (piece) {
           const span = document.createElement("span");
           span.className = "chess-piece " + (piece.color === "w" ? "white-piece" : "black-piece");
@@ -283,9 +316,9 @@
         renderBoard();
       }
     }).on("broadcast",{event:"finished"},payload=>{
-      if (payload.payload?.by!==user.id) setStatus(payload.payload?.result || "The game has ended.");
+      if (payload.payload?.by!==user.id) { setStatus(payload.payload?.result || "The game has ended."); finishIfNeeded(); }
     }).on("broadcast",{event:"resigned"},payload=>{
-      if (payload.payload?.by!==user.id) { setStatus(opponentName+" resigned. You win!"); setConnection("MATCH ENDED"); activeMatchId=null; mode="none"; $("chess-resign-button").disabled=true; }
+      if (payload.payload?.by!==user.id) { setStatus(opponentName+" resigned. You win!"); showEndScreen("OPPONENT RESIGNED",opponentName+" resigned. You win!"); setConnection("MATCH ENDED"); activeMatchId=null; mode="none"; $("chess-resign-button").disabled=true; }
     }).subscribe(status=>{
       if(status==="SUBSCRIBED") { setConnection("ONLINE MATCH"); renderBoard(); }
       if(status==="CHANNEL_ERROR"||status==="TIMED_OUT") setConnection("CONNECTION LOST",false);
@@ -350,7 +383,7 @@
       if(mode==="online" && activeMatchId && !game.game_over()) { setStatus("Use Resign to end an online match before starting another."); return; }
       beginNewGame("ai");
     });
-    $("chess-accept-button").addEventListener("click",()=>respondToChallenge(true));
+    $("chess-result-new-button").addEventListener("click",()=>{ $("chess-result-overlay").classList.add("hidden"); beginNewGame("ai"); });\n    $("chess-result-close-button").addEventListener("click",()=>{ $("chess-result-overlay").classList.add("hidden"); });\n    $("chess-accept-button").addEventListener("click",()=>respondToChallenge(true));
     $("chess-decline-button").addEventListener("click",()=>respondToChallenge(false));
     $("chess-resign-button").addEventListener("click",async()=>{
       if(mode==="online" && matchChannel && user) {
