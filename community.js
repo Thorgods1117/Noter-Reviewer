@@ -311,6 +311,46 @@
     else if ((message.attachment_type || "").startsWith("video/")) { const video=document.createElement("video"); video.src=data.signedUrl; video.controls=true; video.preload="metadata"; video.className="chat-attachment-video"; video.setAttribute("aria-label",message.attachment_name || "Video attachment"); wrap.append(video); }
     row.append(wrap);
   }
+
+  // Turn web addresses in chat messages into safe, clickable links.
+  // Build DOM nodes instead of using innerHTML so pasted text cannot inject HTML.
+  function appendChatContent(container, text) {
+    const value = String(text || "");
+    const urlPattern = /(?:https?:\/\/|www\.)[^\s<>]+/gi;
+    let lastIndex = 0;
+    for (const match of value.matchAll(urlPattern)) {
+      const start = match.index;
+      let raw = match[0];
+      let url = raw;
+      let trailing = "";
+      while (/[),.!?;:'"\]]$/.test(url)) {
+        trailing = url.slice(-1) + trailing;
+        url = url.slice(0, -1);
+      }
+      if (start > lastIndex) container.append(document.createTextNode(value.slice(lastIndex, start)));
+      const href = /^www\./i.test(url) ? "https://" + url : url;
+      try {
+        const parsed = new URL(href);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          const link = document.createElement("a");
+          link.href = parsed.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "chat-message-link";
+          link.textContent = url;
+          container.append(link);
+        } else {
+          container.append(document.createTextNode(url));
+        }
+      } catch {
+        container.append(document.createTextNode(url));
+      }
+      if (trailing) container.append(document.createTextNode(trailing));
+      lastIndex = start + raw.length;
+    }
+    if (lastIndex < value.length) container.append(document.createTextNode(value.slice(lastIndex)));
+  }
+
   async function addMessage(message, username, role, profile = {}) {
     if (!message || seenMessages.has(message.id)) return;
     seenMessages.add(message.id);
@@ -324,7 +364,7 @@
     time.dateTime = message.created_at; time.textContent = date.toLocaleString([], {dateStyle:"short",timeStyle:"short"});
     meta.append(name,time);main.append(meta);
     if(message.reply_to_id){const quote=document.createElement("div");quote.className="chat-reply-quote";quote.textContent=message.reply_preview||"Replying to an earlier message";main.append(quote);}
-    if(message.content){const body=document.createElement("p");body.className="chat-message-content";body.textContent=message.content;main.append(body);}
+    if(message.content){const body=document.createElement("p");body.className="chat-message-content";appendChatContent(body,message.content);main.append(body);}
     const actions=document.createElement("div");actions.className="chat-message-actions";
     actions.append(makeButton("REPLY","chat-reply-button",()=>setReplyComposer(message,username||"ARCADE Player")));
     actions.append(makeButton("REPORT","chat-report-button",()=>reportMessage(message.id)));
@@ -528,7 +568,7 @@
     const time = document.createElement("time"); time.textContent = new Date(message.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
     meta.append(name,time);main.append(meta);
     if(message.reply_to_id){const quote=document.createElement("div");quote.className="chat-reply-quote";quote.textContent=message.reply_preview||"Replying to an earlier message";main.append(quote);}
-    if (message.content) { const body=document.createElement("p"); body.className="chat-message-content"; body.textContent=message.content; main.append(body); }
+    if (message.content) { const body=document.createElement("p"); body.className="chat-message-content"; appendChatContent(body,message.content); main.append(body); }
     const actions = document.createElement("div"); actions.className = "chat-message-actions";
     actions.append(makeButton("REPLY","chat-reply-button",() => setGlobalReply(message,profile.username||"ARCADE Player")));
     actions.append(makeButton("REPORT","chat-report-button",() => reportMessage(message.id)));
