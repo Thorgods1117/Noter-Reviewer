@@ -149,7 +149,9 @@
 
 
 
+  let favoritesRenderSequence = 0;
   async function renderFavorites() {
+    const renderSequence = ++favoritesRenderSequence;
     if (!favoritesSection || !favoritesGrid || !supabaseClient) return;
     const user = currentSession?.user;
     favoritesSection.classList.toggle("hidden", !user);
@@ -158,8 +160,10 @@
     const { data, error } = await supabaseClient
       .from("game_favorites").select("game_id").eq("user_id", user.id);
     if (error) { console.warn("Could not load favorites:", error.message); return; }
+    if (renderSequence !== favoritesRenderSequence) return;
     const ids = new Set((data || []).map((item) => String(item.game_id)));
-    const rows = games.filter((row) => ids.has(String(row.id)));
+    const uniqueGames = new Map(games.map(row => [String(row.id), row]));
+    const rows = [...ids].map(id => uniqueGames.get(id)).filter(Boolean);
     rows.forEach((row, index) => favoritesGrid.append(makeCard(row, index)));
     const emptyFavorites = $("favorites-empty");
     if (emptyFavorites) emptyFavorites.classList.toggle("hidden", rows.length > 0);
