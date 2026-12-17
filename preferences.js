@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const PREF_KEY = "arcade-preferences-v1";
-  const defaults = { font: "space", fontScale: 100, sounds: true, uiSounds: true, notificationSound: "chime" };
+  const defaults = { font: "space", fontScale: 100, sounds: true, uiSounds: true, notificationSound: "chime", alfredEnabled: true };
   const fonts = {
     space: "'Space Grotesk', sans-serif",
     arial: "Arial, Helvetica, sans-serif",
@@ -62,6 +62,7 @@
   }, true);
   window.ArcadePreferences = {
     get: getPreferences, save: savePreferences, apply: applyPreferences,
-    playNotificationSound, playUiSound
+    playNotificationSound, playUiSound,
+    isAlfredEnabled: () => getPreferences().alfredEnabled !== false
   };
 })();
