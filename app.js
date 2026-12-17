@@ -327,7 +327,7 @@
         const button=buttonEvent.currentTarget;const name=dialog.querySelector("#staff-game-name").value.trim(),genre=dialog.querySelector("#staff-game-genre").value.trim(),gameSource=source.value.trim(),preview=dialog.querySelector("#staff-game-preview").value.trim();
         if(!name||!genre||!gameSource){status.textContent="Complete the name, genre, and game code or URL.";return;}
         if(gameSource.length>1000000){status.textContent="Game code must be 1 MB or smaller.";return;}
-        if(/^https?:\\/\\//i.test(gameSource)===false && !/<html[\\s>]|<!doctype html|<body[\\s>]/i.test(gameSource)){status.textContent="Paste a complete HTML game or a valid http(s) game link.";return;}
+        if(/^https?:\/\//i.test(gameSource)===false && !/<html[\s>]|<!doctype html|<body[\s>]/i.test(gameSource)){status.textContent="Paste a complete HTML game or a valid http(s) game link.";return;}
         button.disabled=true;status.textContent="Adding game...";
         const {data,error}=await client.rpc("add_game_to_library",{p_game_name:name,p_genre:genre,p_game_source:gameSource,p_preview:preview||null,p_academic:dialog.querySelector("#staff-game-academic").checked});
         if(error){status.textContent=error.message||"Could not add the game.";button.disabled=false;return;}
