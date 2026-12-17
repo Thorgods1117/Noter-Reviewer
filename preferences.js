@@ -28,7 +28,7 @@
     root.classList.remove("has-personal-glow");
     root.style.removeProperty("--personal-glow-one");
     root.style.removeProperty("--personal-glow-two");
-    if(role!=="glow-designer")return;
+    if(role!=="special")return;
     try{
       const glow=JSON.parse(localStorage.getItem("arcade-glow-colors")||"{}");
       if(/^#[0-9a-f]{6}$/i.test(glow.one||"")&&/^#[0-9a-f]{6}$/i.test(glow.two||"")){
