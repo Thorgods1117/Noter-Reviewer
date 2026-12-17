@@ -1130,3 +1130,95 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .calculator-choice-action{font:10px var(--mono);letter-spacing:1px;color:var(--cyan);margin-top:auto}
 .calculator-page-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:25px}
 @media(max-width:760px){.calculator-choice-grid{grid-template-columns:1fr}.calculator-choice-card{min-height:220px}.calculator-page-shell{width:calc(100% - 36px);margin:35px auto 60px}.calculator-page-heading h1{letter-spacing:-1px}}
+
+/* Responsive layout improvements for phones, tablets, and screen orientation. */
+html,body{max-width:100%;overflow-x:hidden}
+body{min-width:320px}
+main,section,article,aside,header,footer,nav,form{min-width:0}
+img,video,iframe,canvas,svg{max-width:100%}
+input,select,textarea,button{max-width:100%;min-width:0}
+.game-grid,.calculator-choice-grid,.messaging-layout,.settings-account-summary,.visited-games{min-width:0}
+.game-card,.settings-card,.news-card,.calculator-choice-card,.chat-panel,.conversation-main{min-width:0;overflow-wrap:anywhere}
+
+@media (max-width: 760px){
+  .topbar{height:auto;min-height:60px;padding:10px 14px;gap:10px;flex-wrap:wrap;align-items:center}
+  .topbar-right{margin-left:auto;gap:6px;flex-wrap:wrap;justify-content:flex-end;letter-spacing:.7px}
+  .topbar-right .settings-nav{font-size:8px;padding:7px 6px;white-space:nowrap}
+  .topbar-label{font-size:8px}
+  .back-link{font-size:9px;white-space:nowrap}
+  .page-shell,.settings-shell,.news-shell,.calculator-page-shell,.player-shell{width:calc(100% - 28px);max-width:100%}
+  .settings-shell{padding-top:30px}
+  .settings-card{padding:16px}
+  .settings-card-heading{gap:12px;flex-wrap:wrap}
+  .settings-inline{flex-wrap:wrap}
+  .settings-inline>*{min-width:0}
+  .settings-inline input,.settings-inline select{width:100%}
+  .settings-form button,.settings-inline button{width:100%}
+  .settings-profile-picture{flex-wrap:wrap}
+  .toolbar{gap:9px}
+  .search-box{min-width:0}
+  .select-wrap,.select-wrap select{min-width:0;width:100%}
+  .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .game-card-details{min-width:0}
+  .game-card-details h3{overflow-wrap:anywhere}
+  .player-frame-wrap{height:min(68vh,620px);min-height:280px}
+  .game-frame{width:100%;min-height:280px}
+  .player-bottom{gap:10px}
+  .player-bottom>*{max-width:100%}
+  .news-shell{padding:32px 0 60px}
+  .calculator-page-shell{margin:32px auto 60px}
+  .calculator-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .calculator-choice-card{padding:17px;min-height:230px}
+  .community-user-search input,.chat-composer textarea{width:100%;max-width:100%}
+  .chat-messages{overflow-x:hidden}
+  .chat-attachment-image,.chat-attachment-video{max-width:100%;height:auto}
+  .footer{flex-wrap:wrap;justify-content:space-between}
+}
+
+@media (max-width: 480px) and (orientation: portrait){
+  .topbar{gap:8px}
+  .topbar-right{width:100%;margin-left:0;justify-content:flex-start}
+  .topbar-right .settings-nav{font-size:7px;padding:6px 5px}
+  .hero{min-height:340px}
+  .hero-copy{padding:42px 0}
+  .hero h1{font-size:clamp(38px,12vw,56px);letter-spacing:-2px}
+  .hero-description{max-width:95%;font-size:13px;line-height:1.55}
+  .hero-art{right:-190px;opacity:.2}
+  .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .game-art{height:105px}
+  .game-card-details{padding:10px}
+  .game-card-details h3{font-size:12px}
+  .calculator-choice-grid{grid-template-columns:1fr}
+  .calculator-choice-card{min-height:190px}
+  .settings-account-summary{grid-template-columns:1fr}
+  .settings-range-labels{font-size:9px}
+  .alfred-home-tour,.pregame-robot{transform:scale(.82);transform-origin:bottom right}
+  .robot-bubble{max-width:min(78vw,300px)}
+}
+
+@media (max-width: 900px) and (orientation: landscape){
+  .topbar{height:auto;min-height:54px;padding:7px 14px;gap:12px}
+  .topbar-right{flex-wrap:nowrap}
+  .hero{min-height:280px}
+  .hero-copy{padding:30px 0}
+  .hero-art{opacity:.22}
+  .game-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .player-shell{margin:14px auto 28px}
+  .player-heading{flex-direction:row;align-items:center}
+  .player-frame-wrap{height:calc(100dvh - 190px);min-height:190px}
+  .game-frame{min-height:190px}
+  .alfred-home-tour,.pregame-robot{transform:scale(.78);transform-origin:bottom right}
+}
+
+@media (max-width: 380px){
+  .topbar-right .settings-nav{font-size:6.5px;letter-spacing:0;padding:6px 4px}
+  .game-grid{gap:7px}
+  .game-art{height:92px}
+  .game-card-details h3{font-size:11px}
+  .settings-shell,.page-shell,.player-shell,.news-shell,.calculator-page-shell{width:calc(100% - 22px)}
+}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
