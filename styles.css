@@ -1340,3 +1340,69 @@ input,select,textarea,button{max-width:100%;min-width:0}
 .chess-result-card .chess-control-buttons{justify-content:center}
 .chess-result-card button{cursor:pointer}
 @media(max-width:480px){.chess-material-panel{gap:6px}.chess-material-panel>div{padding:8px}.chess-material-panel span{font-size:16px}}
+
+
+/* Alfred AI chat */
+.alfred-shell{width:min(1480px,calc(100% - 44px));margin:0 auto;padding:48px 0 70px}
+.alfred-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px}
+.alfred-intro h1{font-size:clamp(38px,6vw,66px);line-height:1.02;letter-spacing:-.055em;margin:8px 0 12px}
+.alfred-intro h1 span{color:var(--accent,#9d8cff)}
+.alfred-intro>div:first-child>p:last-child{color:var(--muted,#9aa7bd);margin:0;max-width:660px}
+.alfred-status-pill{border:1px solid var(--border,#2a3850);border-radius:999px;padding:9px 13px;color:var(--muted,#aab5c7);font-size:11px;font-weight:800;letter-spacing:.1em;white-space:nowrap}
+.alfred-online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#62d79a;box-shadow:0 0 12px #62d79a;margin-right:7px}
+.alfred-auth-gate{min-height:420px;border:1px solid var(--border,#2a3850);border-radius:18px;background:var(--panel,#101725);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px}
+.alfred-auth-gate h2{margin:20px 0 8px}
+.alfred-auth-gate p{color:var(--muted,#9aa7bd);margin:0 0 22px}
+.alfred-chat-app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:650px;max-height:calc(100vh - 230px);border:1px solid var(--border,#2a3850);border-radius:16px;overflow:hidden;background:var(--panel,#101725);box-shadow:0 24px 70px #0003}
+.alfred-sidebar{display:flex;flex-direction:column;min-height:0;padding:18px;border-right:1px solid var(--border,#2a3850);background:var(--panel-soft,#0d1420)}
+.alfred-new-chat{width:100%;justify-content:center;min-height:44px}
+.alfred-history-heading{display:flex;justify-content:space-between;align-items:center;margin:26px 2px 10px;color:var(--muted,#9aa7bd);font-size:10px;font-weight:900;letter-spacing:.14em}
+.alfred-history-heading span:last-child{border-radius:99px;background:#ffffff12;padding:3px 7px}
+.alfred-conversation-list{display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:80px}
+.alfred-history-item{width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--text,#e8edf6);border-radius:8px;padding:11px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;font:inherit;font-size:13px}
+.alfred-history-item:hover,.alfred-history-item.active{background:#8d7cf21a;border-color:#8d7cf255}
+.alfred-history-empty{color:var(--muted,#8996aa);font-size:12px;line-height:1.5;padding:4px}
+.alfred-privacy-note{margin-top:auto;padding:13px;border:1px solid var(--border,#2a3850);border-radius:9px;color:var(--muted,#9aa7bd);font-size:11px;line-height:1.6}
+.alfred-privacy-note strong{color:var(--text,#e8edf6);font-size:10px;letter-spacing:.1em}
+.alfred-chat-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.alfred-chat-heading{display:flex;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--border,#2a3850)}
+.alfred-avatar,.alfred-robot-large,.alfred-message-avatar{display:grid;place-items:center;flex:none;border-radius:50%;font-weight:900;color:white;background:radial-gradient(circle at 30% 25%,#a9a0ff,#6251b9 68%,#28204f);box-shadow:0 5px 18px #6856c944}
+.alfred-avatar{width:42px;height:42px;font-size:20px}
+.alfred-chat-heading h2{font-size:16px;margin:0 0 3px}
+.alfred-chat-heading p{font-size:11px;color:var(--muted,#9aa7bd);margin:0}
+.alfred-delete-chat{margin-left:auto;font-size:10px}
+.alfred-chat-status{min-height:31px;padding:8px 20px 4px;color:var(--muted,#9aa7bd);font-size:11px}
+.alfred-chat-status.is-error{color:#ff8585}
+.alfred-messages{flex:1;overflow-y:auto;min-height:220px;padding:18px 22px 28px;display:flex;flex-direction:column;gap:18px}
+.alfred-welcome{margin:auto;max-width:500px;text-align:center;padding:30px 10px}
+.alfred-robot-large{width:76px;height:76px;font-size:34px;margin:0 auto 16px;border:3px solid #ffffff24}
+.alfred-welcome h3{font-size:23px;margin:0 0 8px}
+.alfred-welcome p{color:var(--muted,#9aa7bd);margin:0 0 20px}
+.alfred-suggestions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.alfred-suggestions button{border:1px solid var(--border,#2a3850);border-radius:999px;background:transparent;color:var(--text,#e8edf6);padding:9px 12px;font:inherit;font-size:12px;cursor:pointer}
+.alfred-suggestions button:hover{border-color:#9d8cff;background:#9d8cff18}
+.alfred-message{display:flex;align-items:flex-start;gap:11px;max-width:min(850px,95%)}
+.alfred-message-user{align-self:flex-end;flex-direction:row-reverse}
+.alfred-message-avatar{width:31px;height:31px;font-size:13px}
+.alfred-message-user .alfred-message-avatar{background:#2b7890}
+.alfred-message-body{min-width:0;padding:11px 14px;border:1px solid var(--border,#2a3850);border-radius:4px 13px 13px 13px;background:#ffffff07}
+.alfred-message-user .alfred-message-body{border-radius:13px 4px 13px 13px;background:#8172d51c}
+.alfred-message-name{display:block;font-size:11px;margin-bottom:6px;color:var(--muted,#aab5c7)}
+.alfred-message-text{font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.alfred-message-image,.alfred-message-video{display:block;max-width:min(520px,100%);max-height:340px;border-radius:9px;margin-top:10px;background:#000}
+.alfred-attachment-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--border,#2a3850);background:#ffffff05}
+.alfred-attachment-preview img,.alfred-attachment-preview video{max-width:170px;max-height:110px;border-radius:7px;object-fit:contain;background:#000}
+.alfred-preview-name{font-size:11px;color:var(--muted,#aab5c7);overflow-wrap:anywhere}
+.alfred-file-input{display:none}
+.alfred-composer{padding:12px 18px 8px;border-top:1px solid var(--border,#2a3850);background:#ffffff04}
+.alfred-composer textarea{display:block;width:100%;min-height:58px;max-height:160px;resize:vertical;border:1px solid var(--border,#34445d);border-radius:10px;background:var(--input-bg,#0b1220);color:var(--text,#e8edf6);padding:13px 14px;font:inherit;font-size:14px;outline:none}
+.alfred-composer textarea:focus{border-color:#9585ff;box-shadow:0 0 0 3px #9585ff22}
+.alfred-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px}
+.alfred-composer-left{display:flex;align-items:center;gap:10px;min-width:0}
+.alfred-composer-left .secondary-button{font-size:10px;padding:9px 11px;white-space:nowrap}
+.alfred-file-label{font-size:10px;color:var(--muted,#8996aa);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alfred-send-button{min-width:95px;justify-content:center}
+.alfred-send-button:disabled,.alfred-composer button:disabled{opacity:.55;cursor:wait}
+.alfred-disclaimer{margin:0;padding:0 18px 13px;color:var(--muted,#7f8da2);font-size:10px;text-align:center}
+@media(max-width:850px){.alfred-chat-app{grid-template-columns:210px minmax(0,1fr)}.alfred-sidebar{padding:12px}}
+@media(max-width:650px){.alfred-shell{width:calc(100% - 24px);padding:28px 0 40px}.alfred-intro{align-items:flex-start;flex-direction:column}.alfred-chat-app{display:flex;flex-direction:column;max-height:none;min-height:calc(100vh - 270px)}.alfred-sidebar{border-right:0;border-bottom:1px solid var(--border,#2a3850);max-height:190px}.alfred-privacy-note{display:none}.alfred-history-heading{margin-top:13px}.alfred-conversation-list{flex-direction:row;overflow-x:auto}.alfred-history-item{width:190px;flex:none}.alfred-messages{min-height:350px;max-height:55vh;padding:14px}.alfred-composer{padding:10px}.alfred-composer-bottom{align-items:flex-end}.alfred-composer-left{flex-wrap:wrap}.alfred-file-label{width:100%}.alfred-message{max-width:100%}.alfred-delete-chat{padding:8px;font-size:9px}}
