@@ -1250,3 +1250,17 @@ input,select,textarea,button{max-width:100%;min-width:0}
 .community-user-directory{display:grid;grid-template-columns:1fr;gap:7px;max-height:320px;min-height:54px;overflow-y:auto;overflow-x:hidden;padding:2px 4px 8px 0;scrollbar-width:thin}
 .community-user-directory .community-user-result{width:100%;min-width:0}
 @media(min-width:761px){.conversation-sidebar{min-height:560px}.community-user-directory{max-height:360px}}
+
+
+/* Glow Designer personal accent */
+:root{--personal-glow-one:#18d6ff;--personal-glow-two:#a855f7}
+.has-personal-glow .game-card:hover,.has-personal-glow .hero-button:hover,.has-personal-glow .secondary-button:hover{box-shadow:0 0 0 1px var(--personal-glow-one),0 0 18px color-mix(in srgb,var(--personal-glow-one) 55%,transparent),0 0 34px color-mix(in srgb,var(--personal-glow-two) 35%,transparent)}
+.glow-color-pickers{align-items:end;flex-wrap:wrap}
+.glow-color-pickers label{display:grid;gap:7px;font-size:12px;color:var(--muted)}
+.glow-color-pickers input[type=color]{width:72px;height:42px;border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:3px}
+.staff-add-game-form{display:grid;gap:12px;min-width:min(620px,calc(100vw - 44px));max-height:85vh;overflow:auto;padding:22px;color:var(--text)}
+.staff-add-game-form h2{margin:0 0 6px}
+.staff-add-game-form>label{display:grid;gap:6px;color:var(--muted);font:11px var(--mono)}
+.staff-add-game-form input:not([type=checkbox]),.staff-add-game-form textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font:13px var(--body)}
+.staff-add-game-form textarea{resize:vertical}
+.staff-add-game-form .settings-check{display:flex;align-items:center;gap:8px}
