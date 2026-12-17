@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>Alfred AI — ARCADE</title>
+  <meta name="description" content="Chat privately with Alfred, the ARCADE AI assistant.">
+  <link rel="stylesheet" href="styles.css?v=20261217f">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="config.js"></script>
+  <script defer src="preferences.js?v=20261216f"></script>
+  <script defer src="alfred.js?v=20261217a"></script>
+</head>
+<body class="alfred-page">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="ARCADE home"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a>
+    <a class="back-link" href="./">← BACK TO GAMES</a>
+    <div class="topbar-right">
+      <a class="settings-nav" href="news.html">NEWS ↗</a>
+      <a class="settings-nav" href="community.html">COMMUNITY ↗</a>
+      <a class="settings-nav" href="settings.html">SETTINGS ⚙</a>
+      <span class="live-dot"></span><span class="topbar-label">ALFRED AI</span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">☀ LIGHT</button>
+    </div>
+  </header>
+
+  <main class="alfred-shell">
+    <section class="alfred-intro">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-line"></span> YOUR ARCADE AI ASSISTANT</p>
+        <h1>Talk with <span>Alfred.</span></h1>
+        <p>Ask questions, get help with games, or share an image or video for Alfred to look at.</p>
+      </div>
+      <div class="alfred-status-pill"><span class="alfred-online-dot"></span> AI ASSISTANT</div>
+    </section>
+
+    <section id="alfred-auth-gate" class="alfred-auth-gate hidden">
+      <div class="alfred-robot-large" aria-hidden="true">A</div>
+      <h2>Sign in to talk with Alfred</h2>
+      <p>Your conversations and uploads are private to your ARCADE account.</p>
+      <a class="hero-button" href="community.html">SIGN IN / CREATE ACCOUNT ↗</a>
+    </section>
+
+    <section id="alfred-chat-app" class="alfred-chat-app hidden" aria-label="Alfred AI chat">
+      <aside class="alfred-sidebar">
+        <button id="alfred-new-chat" class="hero-button alfred-new-chat" type="button">＋ NEW CHAT</button>
+        <div class="alfred-history-heading"><span>YOUR CHATS</span><span id="alfred-chat-count">0</span></div>
+        <nav id="alfred-conversation-list" class="alfred-conversation-list" aria-label="Saved conversations">
+          <p class="alfred-history-empty">Your chats will appear here.</p>
+        </nav>
+        <div class="alfred-privacy-note"><strong>PRIVATE CHATS</strong><br>Only your signed-in account can read your conversations and uploaded files. Avoid sharing passwords or personal contact details.</div>
+      </aside>
+
+      <section class="alfred-chat-main">
+        <div class="alfred-chat-heading">
+          <div class="alfred-avatar" aria-hidden="true">A</div>
+          <div><h2>Alfred</h2><p>Your ARCADE assistant</p></div>
+          <button id="alfred-delete-chat" class="secondary-button alfred-delete-chat hidden" type="button">DELETE CHAT</button>
+        </div>
+        <div id="alfred-chat-status" class="alfred-chat-status" role="status" aria-live="polite">Ready when you are.</div>
+        <div id="alfred-messages" class="alfred-messages" aria-live="polite">
+          <div class="alfred-welcome">
+            <div class="alfred-robot-large" aria-hidden="true">A</div>
+            <h3>Hey! I'm Alfred.</h3>
+            <p>What would you like to talk about?</p>
+            <div class="alfred-suggestions">
+              <button type="button" data-prompt="Can you recommend a game to try?">Recommend a game</button>
+              <button type="button" data-prompt="Can you explain how ARCADE works?">Explain ARCADE</button>
+              <button type="button" data-prompt="Can you help me with a question?">Help with a question</button>
+            </div>
+          </div>
+        </div>
+        <div id="alfred-attachment-preview" class="alfred-attachment-preview hidden"></div>
+        <form id="alfred-composer" class="alfred-composer">
+          <textarea id="alfred-input" rows="2" maxlength="2000" placeholder="Message Alfred..." aria-label="Message Alfred"></textarea>
+          <div class="alfred-composer-bottom">
+            <div class="alfred-composer-left">
+              <input id="alfred-file-input" type="file" class="alfred-file-input" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
+              <button id="alfred-attach-button" class="secondary-button" type="button">＋ IMAGE / VIDEO</button>
+              <span id="alfred-file-label" class="alfred-file-label">Images up to 8 MB · Videos up to 20 MB</span>
+            </div>
+            <button id="alfred-send-button" class="hero-button alfred-send-button" type="submit">SEND ↗</button>
+          </div>
+        </form>
+        <p class="alfred-disclaimer">Alfred is an AI and can make mistakes. Don't rely on him for emergencies or share sensitive personal information.</p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a>
+    <span class="footer-credit">Vibe Coder: Thorgods · AI Used: OpenAI</span>
+    <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
+  </footer>
+  <div class="site-version" aria-label="Website version 18.11.0">ARCADE <span>v18.11.0</span></div>
+  <script>
+  (() => {
+    const key = "arcade-theme", button = document.getElementById("theme-toggle");
+    const apply = theme => { document.documentElement.dataset.theme = theme; if (button) {
+      button.textContent = theme === "dark" ? "☀ LIGHT" : "☾ DARK";
+      button.setAttribute("aria-label",theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    }};
+    let saved = "dark"; try { saved = localStorage.getItem(key) || "dark"; } catch (_) {}
+    apply(saved); button?.addEventListener("click",() => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem(key,next); } catch (_) {} apply(next);
+    });
+  })();
+  </script>
+</body>
+</html>
