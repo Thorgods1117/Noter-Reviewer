@@ -69,7 +69,7 @@
     if(!member||member.notifications_silenced)return;
     const {data:conversation}=await client.from("conversations").select("id,name,is_group").eq("id",row.conversation_id).maybeSingle();
     if(!conversation)return;
-    if((location.pathname.endsWith("/community.html")||location.pathname==="community.html")&&window.ArcadeCommunityActiveConversation===row.conversation_id)return;
+    if((location.pathname.endsWith("/community.html")||location.pathname==="community.html")&&window.ArcadeCommunityActiveConversation===row.conversation_id){await client.rpc("mark_arcade_conversation_read",{p_conversation_id:row.conversation_id});return;}
     const {data:message}=await client.from("conversation_messages").select("id,conversation_id,sender_id,content,created_at").eq("id",row.id).maybeSingle();
     if(message)showToast(message,conversation);
     refreshUnread();
