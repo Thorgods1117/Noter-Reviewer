@@ -10,7 +10,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261216f"></script>
-  <script defer src="chess.js?v=20261217b"></script>
+  <script defer src="chess.js?v=20261217c"></script>
   <script defer src="community-notifications.js?v=20261216f"></script>
 </head>
 <body class="game-page">
@@ -31,6 +31,10 @@
       <div class="chess-board-panel">
         <div class="chess-board-top"><div><strong id="chess-opponent-label">LOCAL GAME</strong><span id="chess-turn-label">White to move</span></div><span class="chess-live-indicator" id="chess-connection">READY</span></div>
         <div id="chess-board" class="chess-board" role="group" aria-label="Chess board"></div>
+        <section class="chess-material-panel" aria-label="Captured pieces">
+          <div><strong>WHITE CAPTURED</strong><span id="captured-w">—</span><b id="captured-w-score">+0</b></div>
+          <div><strong>BLACK CAPTURED</strong><span id="captured-b">—</span><b id="captured-b-score">+0</b></div>
+        </section>
         <div class="chess-board-bottom"><span id="chess-status" role="status" aria-live="polite">Choose a game mode to begin.</span><span id="chess-move-count">Move 1</span></div>
       </div>
 
@@ -65,6 +69,9 @@
     <p class="chess-safety-note">Only your Arcade username is shown to other players. Don't share personal contact information in game chat or usernames.</p>
   </main>
 
+<div id="chess-result-overlay" class="chess-result-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="chess-result-title" aria-hidden="true">
+    <div class="chess-result-card"><p class="eyebrow">ARCADE CHESS</p><h2 id="chess-result-title">CHECKMATE</h2><p id="chess-result-message"></p><div class="chess-control-buttons"><button id="chess-result-new-button" class="hero-button" type="button">NEW GAME</button><button id="chess-result-close-button" class="secondary-button" type="button">CLOSE</button></div></div>
+  </div>
   <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Vibe Coder: Thorgods · AI Used: ChatGPT</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
   <div class="site-version" aria-label="Website version 18.10.0">ARCADE <span>v18.10.0</span></div>
   <script>
