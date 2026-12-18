@@ -673,7 +673,9 @@
         { target: "#theme-toggle", title: "MAKE IT YOURS", text: "Use this button to switch between light and dark themes." },
         { target: "#community-nav", title: "JOIN THE COMMUNITY", text: "When you're signed out, this link lets you create an account or sign in. Once you're signed in, it becomes the Community tab where you can chat with other players." },
         { target: '.settings-nav[href="submit-game.html"]', title: "SUBMIT A GAME", text: "Have a game you'd like to share? Open Submit Game to send it to the staff team. It stays out of the library until a staff member reviews and approves it." },
-        { target: '.settings-nav[href="settings.html"]', title: "YOUR SETTINGS", text: "Visit Settings to customize the site's appearance and sounds, review your recently played games, update your username, or manage your account." }
+        { target: '.settings-nav[href="settings.html"]', title: "YOUR SETTINGS", text: "Visit Settings to customize the site's appearance and sounds, review your recently played games, update your username, or manage your account." },
+        { target: '.settings-nav[href="alfred.html"]', title: "ALFRED AI", text: "Open Alfred AI to chat with the Arcade assistant and get help with the website." },
+        { target: '.settings-nav[href="news.html"]', title: "ARCADE NEWS", text: "Visit News to read release notes, new features, and fixes from each Arcade update." }
       ];
       let index = 0;
       const robot = makeAlfred(steps[0].text, steps[0].title);
