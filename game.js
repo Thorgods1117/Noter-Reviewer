@@ -212,6 +212,43 @@
     window.addEventListener("pagehide", () => { window.clearInterval(timer); }, { once: true });
   }
 
+
+  function startAccountActivityTracking(client) {
+    if (!currentUser?.id) return;
+    let pendingSeconds=0,sessionSeconds=0,lastTick=Date.now(),newSession=true,saving=false;
+    const activityDate=()=>localDateString(new Date());
+    const flush=async()=>{
+      if(saving||pendingSeconds<=0)return;
+      saving=true;
+      const seconds=Math.min(45,pendingSeconds);
+      const sessionTotal=sessionSeconds;
+      try{
+        const {error}=await client.rpc("record_arcade_activity",{
+          p_activity_date:activityDate(),
+          p_seconds:seconds,
+          p_session_seconds:sessionTotal,
+          p_new_session:newSession
+        });
+        if(error)throw error;
+        pendingSeconds=Math.max(0,pendingSeconds-seconds);
+        newSession=false;
+      }catch(error){console.warn("Could not save your Arcade activity:",error.message||error);}
+      finally{saving=false;}
+    };
+    const timer=window.setInterval(()=>{
+      const now=Date.now(),elapsed=Math.max(0,Math.min(15,Math.floor((now-lastTick)/1000)));
+      lastTick=now;
+      if(document.visibilityState==="visible" && elapsed>0){
+        pendingSeconds+=elapsed;sessionSeconds+=elapsed;
+      }
+      if(pendingSeconds>=15)flush();
+    },15000);
+    const onVisibility=()=>{lastTick=Date.now();if(document.visibilityState==="hidden")flush();};
+    const onPageHide=()=>{window.clearInterval(timer);flush();};
+    document.addEventListener("visibilitychange",onVisibility);
+    window.addEventListener("pagehide",onPageHide,{once:true});
+  }
+
   function extractGamePayload(value) {
     if (value && typeof value === "object") return value;
     if (typeof value !== "string") return {};
@@ -450,6 +487,7 @@
       showRobot(getRandomPopupMessage(data));
       await setupFavorites(client, id);
       startPlayTimer(client, id);
+      startAccountActivityTracking(client);
       loadGame(data);
 
     } catch (error) {
