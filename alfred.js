@@ -285,7 +285,7 @@
       activeMessages.push(storedUserMessage);
       input.value = "";
       clearSelectedImage();
-      setStatus(ALFRED_API_URL ? "Alfred is thinking using Cloudflare AI..." : "Alfred is thinking using the temporary local AI backup...");
+      setStatus(imageForRequest ? "Alfred is looking at your image with Gemini..." : "Alfred is thinking using the cloud AI services...");
 
       const reply = await askAlfred(activeMessages, imageForRequest);
       if (!reply) throw new Error("Alfred couldn't create a reply. Please try again.");
@@ -345,7 +345,7 @@
     await loadConversationList();
     showWelcome();
     setStatus(ALFRED_API_URL
-      ? "Cloudflare AI is ready. Your chats are saved to your ARCADE account."
+      ? "Cloudflare primary and Gemini backup are connected. Your chats are saved to your ARCADE account."
       : "Cloud AI setup is pending. Alfred temporarily uses the local backup until the Worker is connected.");
   }
 
