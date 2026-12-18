@@ -169,31 +169,84 @@
     if (emptyFavorites) emptyFavorites.classList.toggle("hidden", rows.length > 0);
   }
 
+  function makeOriginalPopularCard(original) {
+    const card = document.createElement("a");
+    card.className = "game-card chess-home-card";
+    card.href = original.href;
+    const art = document.createElement("div");
+    art.className = "game-art tile-green";
+    const symbol = document.createElement("span");
+    symbol.className = "chess-home-symbol";
+    symbol.textContent = original.symbol;
+    symbol.setAttribute("aria-hidden", "true");
+    const play = document.createElement("span");
+    play.className = "play-overlay";
+    play.textContent = "PLAY " + original.name.toUpperCase() + " ↗";
+    art.append(symbol, play);
+    const details = document.createElement("div");
+    details.className = "game-card-details";
+    const title = document.createElement("h3");
+    title.textContent = "ARCADE " + original.name.toUpperCase();
+    const genre = document.createElement("span");
+    genre.className = "genre-tag";
+    genre.textContent = original.genre;
+    details.append(title, genre);
+    card.append(art, details);
+    return card;
+  }
+
   async function renderPopularGames() {
     if (!popularGrid || !supabaseClient) return;
     popularGrid.replaceChildren();
-    const { data, error } = await supabaseClient
-      .from("game_play_events").select("game_id");
-    if (error) { console.warn("Could not load popular games:", error.message); return; }
+    const [gameResult, originalResult] = await Promise.all([
+      supabaseClient.from("game_play_events").select("game_id,visitor_id"),
+      supabaseClient.from("arcade_original_play_events").select("game_slug,visitor_id")
+    ]);
+    if (gameResult.error) {
+      console.warn("Could not load game popularity:", gameResult.error.message);
+      return;
+    }
+    if (originalResult.error) {
+      console.warn("Could not load Arcade Original popularity:", originalResult.error.message);
+    }
+
     const counts = new Map();
-    (data || []).forEach((item) => {
-      const key = String(item.game_id);
-      counts.set(key, (counts.get(key) || 0) + 1);
-    });
+    const addVisitor = (key, visitorId) => {
+      if (!counts.has(key)) counts.set(key, new Set());
+      counts.get(key).add(String(visitorId));
+    };
+    (gameResult.data || []).forEach(item => addVisitor("game:" + item.game_id, item.visitor_id));
+    (originalResult.data || []).forEach(item => addVisitor("original:" + item.game_slug, item.visitor_id));
+
     const ranked = games
-      .filter((row) => (counts.get(String(row.id)) || 0) > 0)
-      .sort((a, b) => (counts.get(String(b.id)) || 0) - (counts.get(String(a.id)) || 0))
-      .slice(0, 6);
-    ranked.forEach((row, index) => {
-      const card = makeCard(row, index);
+      .map(row => ({
+        key: "game:" + row.id,
+        name: getName(row),
+        row,
+        count: counts.get("game:" + row.id)?.size || 0
+      }))
+      .filter(item => item.count > 0);
+
+    const originals = [
+      {slug:"chess",name:"Chess",href:"chess.html",symbol:"♞",genre:"STRATEGY · MULTIPLAYER"}
+    ];
+    originals.forEach(original => {
+      const count = counts.get("original:" + original.slug)?.size || 0;
+      if (count > 0) ranked.push({key:"original:"+original.slug,name:original.name,original,count});
+    });
+
+    ranked.sort((a,b) => b.count-a.count || a.name.localeCompare(b.name));
+    const topEight = ranked.slice(0,8);
+    topEight.forEach((item,index) => {
+      const card = item.row ? makeCard(item.row,index) : makeOriginalPopularCard(item.original);
       const badge = document.createElement("span");
       badge.className = "popular-play-count";
-      badge.textContent = (counts.get(String(row.id)) || 0) + " PLAYERS";
+      badge.textContent = item.count.toLocaleString() + (item.count === 1 ? " PLAYER" : " PLAYERS");
       card.querySelector(".game-card-details")?.append(badge);
       popularGrid.append(card);
     });
     const noPopular = $("popular-empty");
-    if (noPopular) noPopular.classList.toggle("hidden", ranked.length > 0);
+    if (noPopular) noPopular.classList.toggle("hidden", topEight.length > 0);
   }
 
   function renderSuggestions() {
