@@ -28,14 +28,14 @@ if(ux>0)best=Math.min(best,(right-cue.x)/ux);else if(ux<0)best=Math.min(best,(le
 if(uy>0)best=Math.min(best,(bottom-cue.y)/uy);else if(uy<0)best=Math.min(best,(top-cue.y)/uy);
 for(const target of balls){if(!target.alive||target.id===0)continue;const rx=target.x-cue.x,ry=target.y-cue.y,along=rx*ux+ry*uy,perp2=rx*rx+ry*ry-along*along,radius=R*2,inside=radius*radius-perp2;if(along>0&&inside>=0){const hit=along-Math.sqrt(inside);if(hit>0&&hit<best){best=hit;bestTarget=target;}}}
 if(!Number.isFinite(best)||best<0)best=0;
-return {x:cue.x+ux*best,y:cue.y+uy*best,target:bestTarget,ux,uy};
+return {x:cue.x+ux*best,y:cue.y+uy*best,target:bestTarget,ux,uy,distance:best};
 }
 function draw(){
 ctx.clearRect(0,0,W,H);ctx.fillStyle="#55351f";ctx.fillRect(0,0,W,H);ctx.fillStyle="#c28c51";ctx.fillRect(12,12,W-24,H-24);ctx.fillStyle="#0d6248";ctx.fillRect(30,30,W-60,H-60);ctx.strokeStyle="#ffffff20";ctx.lineWidth=2;ctx.strokeRect(43,43,W-86,H-86);pockets.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,POCKET_R,0,Math.PI*2);ctx.fillStyle="#07110e";ctx.fill();ctx.strokeStyle="#b98b50";ctx.lineWidth=4;ctx.stroke();});balls.filter(b=>b.alive).forEach(drawBall);
 const cue=balls[0];if(cue&&cue.alive&&!shooting&&!gameOver&&isMyTurn()){
 const dx=aim.x-cue.x,dy=aim.y-cue.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,hit=previewEndpoint(cue,ux,uy);
 ctx.setLineDash([8,7]);ctx.strokeStyle="#ffffffaa";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cue.x,cue.y);ctx.lineTo(hit.x,hit.y);ctx.stroke();ctx.setLineDash([]);
-if(hit.target){const tx=hit.target.x,ty=hit.target.y,nd=Math.hypot(tx-cue.x,ty-cue.y)||1,nx=(tx-cue.x)/nd,ny=(ty-cue.y)/nd;const incoming=Math.max(0,ux*nx+uy*ny),arrowLength=incoming>0?18+power*1.05:0;const sx=tx-nx*R,sy=ty-ny*R,ex=tx+nx*(R+arrowLength),ey=ty+ny*(R+arrowLength);if(arrowLength>0){ctx.strokeStyle="#ffe58a";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-nx*9-ny*5,ey-ny*9+nx*5);ctx.lineTo(ex-nx*9+ny*5,ey-ny*9-nx*5);ctx.closePath();ctx.fillStyle="#ffe58a";ctx.fill();}}
+if(hit.target){const tx=hit.target.x,ty=hit.target.y;const nx0=tx-hit.x,ny0=ty-hit.y,normalLength=Math.hypot(nx0,ny0)||1,nx=nx0/normalLength,ny=ny0/normalLength;const incoming=Math.max(0,ux*nx+uy*ny),arrowLength=incoming>0?18+power*.55:0;const sx=tx+nx*(R+3),sy=ty+ny*(R+3),ex=sx+nx*arrowLength,ey=sy+ny*arrowLength;if(arrowLength>0){ctx.strokeStyle="#ffe58a";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-nx*9-ny*5,ey-ny*9+nx*5);ctx.lineTo(ex-nx*9+ny*5,ey-ny*9-nx*5);ctx.closePath();ctx.fillStyle="#ffe58a";ctx.fill();}}
 ctx.beginPath();ctx.arc(hit.x,hit.y,R,0,Math.PI*2);ctx.fillStyle="#ffffff35";ctx.fill();ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.strokeStyle="#ffffffdd";ctx.stroke();ctx.setLineDash([]);
 ctx.strokeStyle="#d6b17a";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(cue.x-ux*42,cue.y-uy*42);ctx.lineTo(cue.x-ux*(85+power*.75),cue.y-uy*(85+power*.75));ctx.stroke();
 }
