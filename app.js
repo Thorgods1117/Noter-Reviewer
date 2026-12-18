@@ -234,7 +234,7 @@
       const card = item.row ? makeCard(item.row,index) : makeOriginalPopularCard(item.original);
       const badge = document.createElement("span");
       badge.className = "popular-play-count";
-      badge.textContent = item.count.toLocaleString() + (item.count === 1 ? " PLAYER" : " PLAYERS");
+      badge.textContent = item.count.toLocaleString() + (item.count === 1 ? " PLAYER PLAYED" : " PLAYERS PLAYED");
       card.querySelector(".game-card-details")?.append(badge);
       popularGrid.append(card);
     });
