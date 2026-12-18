@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
-  <title>Poker — Arcade</title>
-  <link rel="stylesheet" href="styles.css?v=poker-1">
+  <title>Pool — Arcade</title>
+  <link rel="stylesheet" href="styles.css?v=pool-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="poker.js?v=2"></script>
+  <script defer src="poker.js?v=pool-1"></script>
 </head>
 <body class="game-page">
   <header class="topbar">
@@ -17,58 +17,79 @@
     <a class="back-link" href="./">← BACK TO GAMES</a>
     <div class="topbar-right"><a class="settings-nav" href="alfred.html">ALFRED AI ✦</a><a class="settings-nav" href="community.html">COMMUNITY ↗</a><a class="settings-nav" href="settings.html">SETTINGS ⚙</a><span class="live-dot"></span><span class="topbar-label">ARCADE ORIGINAL</span><button class="theme-toggle" id="theme-toggle" type="button">☀ LIGHT</button></div>
   </header>
-  <main class="poker-shell">
+  <main class="pool-shell">
     <section class="chess-intro">
       <p class="eyebrow"><span class="eyebrow-line"></span> ARCADE ORIGINAL</p>
-      <h1>POKER<span>.</span></h1>
-      <p>A points-based card showdown against computer opponents. No betting or chips.</p>
+      <h1>POOL<span>.</span></h1>
+      <p>Play a quick game of pool against the computer or challenge another Arcade player.</p>
     </section>
-    <section class="poker-layout">
-      <div class="poker-table-panel">
-        <div class="poker-table">
-          <div class="poker-opponents" id="poker-opponents"></div>
-          <div class="poker-center">
-            <div class="poker-pot">ROUND <strong id="poker-pot">—</strong></div>
-            <div class="poker-cards" id="poker-community" aria-label="Community cards"><span class="poker-card-back">?</span><span class="poker-card-back">?</span><span class="poker-card-back">?</span><span class="poker-card-back">?</span><span class="poker-card-back">?</span></div>
-            <div class="poker-stage" id="poker-stage">START A GAME</div>
-          </div>
-          <div class="poker-player">
-            <div class="poker-player-meta"><strong id="poker-you-name">YOU</strong><span id="poker-you-stack">Chips: 1,000</span></div>
-            <div class="poker-cards" id="poker-your-cards"><span class="poker-card-back">?</span><span class="poker-card-back">?</span></div>
-            <div class="poker-player-status" id="poker-you-status">Choose a game mode.</div>
-          </div>
+    <section class="pool-layout">
+      <div class="pool-game-panel">
+        <div class="pool-scorebar">
+          <div class="pool-player-score" id="pool-player-one"><span id="pool-one-name">YOU</span><strong id="pool-one-score">0</strong></div>
+          <div class="pool-clock-wrap"><span>TIME LEFT</span><strong id="pool-clock">05:00</strong></div>
+          <div class="pool-player-score" id="pool-player-two"><span id="pool-two-name">COMPUTER</span><strong id="pool-two-score">0</strong></div>
         </div>
-        <div class="poker-controls">
-          <span id="poker-status" role="status" aria-live="polite">Choose a game mode to begin.</span>
-          <button id="poker-reveal" class="hero-button" type="button" disabled>END ROUND &amp; REVEAL CARDS</button>
+        <div class="pool-canvas-wrap"><canvas id="pool-canvas" width="1000" height="520" aria-label="Pool table. Move your pointer to aim, then press Shoot."></canvas></div>
+        <div class="pool-controls">
+          <label for="pool-power">SHOT POWER <input id="pool-power" type="range" min="8" max="100" value="55"><strong id="pool-power-value">55%</strong></label>
+          <button id="pool-shoot" class="hero-button" type="button" disabled>SHOOT ↗</button>
+          <button id="pool-reset" class="secondary-button" type="button">NEW GAME</button>
         </div>
+        <p id="pool-status" class="pool-status" role="status" aria-live="polite">Choose a game mode to begin.</p>
       </div>
       <aside class="chess-sidebar">
         <section class="chess-side-card">
           <p class="eyebrow">CHOOSE YOUR GAME</p>
-          <button id="poker-play-ai" class="hero-button chess-action" type="button">START ROUND ↗</button>
-          <p class="chess-help">Play a card showdown against three computer opponents. Everyone’s cards are revealed when you end the round. Earn one point for each round you win.</p>
+          <button id="pool-play-ai" class="hero-button chess-action" type="button">PLAY COMPUTER ↗</button>
+          <p class="chess-help">Each player gets five minutes for the whole game. Your clock only runs during your turns. Sink the most balls to win.</p>
           <div class="chess-divider"></div>
-          <div id="poker-online-status" class="chess-online-status" role="status" aria-live="polite"></div>
-          <div id="poker-player-list" class="chess-player-list"></div>
+          <label class="chess-label">PLAY ANOTHER PLAYER</label>
+          <p class="chess-help">Challenge a public player who is currently in the Pool room. Both players get five minutes total.</p>
+          <div id="pool-online-status" class="chess-online-status" role="status" aria-live="polite">Sign in to see players in Pool.</div>
+          <div id="pool-player-list" class="chess-player-list"><p class="chess-empty">Connecting…</p></div>
         </section>
-        <section class="chess-side-card hidden" id="poker-invite-card">
+        <section class="chess-side-card hidden" id="pool-invite-card">
           <p class="eyebrow">CHALLENGE RECEIVED</p>
-          <p id="poker-invite-text" class="chess-invite-text">A player challenged you.</p>
-          <div class="chess-control-buttons"><button id="poker-accept" class="hero-button" type="button">ACCEPT</button><button id="poker-decline" class="secondary-button" type="button">DECLINE</button></div>
+          <p id="pool-invite-text" class="chess-invite-text">A player challenged you.</p>
+          <div class="chess-control-buttons"><button id="pool-accept" class="hero-button" type="button">ACCEPT</button><button id="pool-decline" class="secondary-button" type="button">DECLINE</button></div>
         </section>
         <section class="chess-side-card">
           <p class="eyebrow">HOW TO PLAY</p>
-          <p class="chess-help">Make the best five-card hand using your two cards and the five shared cards. When you end the round, every computer opponent’s cards are revealed and the winning hand is announced.</p>
-          <p class="chess-help">This version uses points only. There are no chips, bets, or wagers.</p>
-          <button id="poker-new-hand" class="secondary-button" type="button" disabled>NEW HAND</button>
+          <p class="chess-help">Move your pointer to aim from the white cue ball. Adjust shot power, then press SHOOT. The cue ball and object balls move until they stop.</p>
+          <p class="chess-help">Each player has 5:00 total. A player's clock pauses during the other player's turn. Pocket a ball to keep your turn; otherwise, turns switch. The player with the most pocketed balls when the table clears wins.</p>
+          <p class="chess-help">If the cue ball is pocketed, it is placed back on the table and your turn ends.</p>
         </section>
       </aside>
     </section>
-    <p class="chess-safety-note">A casual points-based card game. No betting or wagers.</p>
+    <p class="chess-safety-note">Arcade Originals · Pool</p>
   </main>
-  <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Arcade Originals · Card Showdown</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
-  <div class="site-version" aria-label="Arcade Originals Poker">ARCADE <span>POKER</span></div>
+  <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Arcade Originals · Pool</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
+  <div class="site-version" aria-label="Arcade Originals Pool">ARCADE <span>POOL</span></div>
+  <style>
+    .pool-shell{width:min(1380px,calc(100% - 44px));margin:42px auto 70px}
+    .pool-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.65fr);gap:20px;align-items:start}
+    .pool-game-panel{min-width:0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+    .pool-scorebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:13px}
+    .pool-player-score,.pool-clock-wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+    .pool-player-score span,.pool-clock-wrap span{font:10px var(--mono);letter-spacing:1px;color:var(--muted)}
+    .pool-player-score strong{font:700 24px var(--mono);color:var(--text)}
+    .pool-clock-wrap{display:grid;justify-items:center;min-width:105px}
+    .pool-clock-wrap strong{font:700 22px var(--mono);font-variant-numeric:tabular-nums;color:var(--cyan)}
+    .pool-player-score.is-active{border-color:var(--cyan);box-shadow:0 0 0 1px #58d5d522}
+    .pool-clock-wrap.is-low strong{color:#ef7777}
+    .pool-canvas-wrap{width:100%;overflow:hidden;border-radius:9px;background:#081b16}
+    #pool-canvas{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
+    .pool-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px}
+    .pool-controls label{display:flex;align-items:center;gap:9px;flex:1;min-width:190px;color:var(--muted);font:10px var(--mono);letter-spacing:.8px}
+    .pool-controls input{width:min(170px,45%);accent-color:var(--accent)}
+    .pool-controls label strong{color:var(--text);min-width:35px}
+    .pool-controls button{cursor:pointer}
+    .pool-controls button:disabled{opacity:.45;cursor:not-allowed}
+    .pool-status{min-height:22px;margin:13px 2px 0;color:var(--cyan);font-size:12px;line-height:1.5}
+    @media(max-width:900px){.pool-layout{grid-template-columns:1fr}}
+    @media(max-width:560px){.pool-shell{width:calc(100% - 22px);margin:25px auto 45px}.pool-game-panel{padding:9px}.pool-scorebar{gap:5px}.pool-player-score{padding:8px 7px;gap:4px}.pool-player-score span,.pool-clock-wrap span{font-size:8px}.pool-player-score strong{font-size:18px}.pool-clock-wrap{min-width:80px;padding:7px}.pool-clock-wrap strong{font-size:17px}.pool-controls{gap:7px}.pool-controls button{flex:1}.pool-controls label{min-width:100%;}}
+  </style>
   <script>
   (()=>{const key="arcade-theme",button=document.getElementById("theme-toggle");const apply=theme=>{document.documentElement.dataset.theme=theme;if(button)button.textContent=theme==="dark"?"☀ LIGHT":"☾ DARK";};let saved="dark";try{saved=localStorage.getItem(key)||"dark";}catch(_){}apply(saved);button?.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(key,next);}catch(_){}apply(next);});})();
   </script>
