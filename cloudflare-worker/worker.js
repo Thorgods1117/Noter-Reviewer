@@ -101,7 +101,8 @@ export default {
       const path = typeof upload.path === "string" ? upload.path : "";
       const encoded = typeof upload.content === "string" ? upload.content : "";
       const declaredSize = Number(upload.size);
-      if (!/^games\/[0-9a-f-]{36}\/[A-Za-z0-9._/-]+$/.test(path) ||
+      if (!/^games\/[0-9a-f-]{36}\//.test(path) ||
+          /[\u0000-\u001f\u007f]/.test(path) ||
           path.split("/").some(part => !part || part === "." || part === ".." || part.startsWith(".")) ||
           path.includes("//")) {
         return json({ error: "The game file path is invalid." }, 400, allowedOrigin);
