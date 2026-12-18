@@ -410,34 +410,7 @@
     if (signInNote) signInNote.classList.toggle("hidden", !!session?.user);
     if (streakCard) streakCard.classList.toggle("hidden", !session?.user);
     if (recapButton) recapButton.classList.add("hidden");
-
-    const lists = {
-      play_time: $("leaderboard-play-time"),
-      daily_streak: $("leaderboard-daily-streak"),
-      longest_session: $("leaderboard-longest-session"),
-      messages: $("leaderboard-messages")
-    };
-    const { data: ranks, error: rankError } = await client.rpc("get_arcade_leaderboards");
-    if (rankError) {
-      console.warn("Could not load Arcade leaderboards:", rankError.message);
-      Object.values(lists).forEach(list => { if(list) list.innerHTML='<li class="leaderboard-empty">Leaderboard unavailable.</li>'; });
-    } else {
-      Object.entries(lists).forEach(([key,list]) => {
-        if(!list)return;
-        list.replaceChildren();
-        const rows=(ranks||[]).filter(row=>row.leaderboard===key);
-        if(!rows.length){const li=document.createElement("li");li.className="leaderboard-empty";li.textContent="No scores yet.";list.append(li);return;}
-        rows.forEach((row,index)=>{
-          const li=document.createElement("li"),name=document.createElement("span"),score=document.createElement("span");
-          name.className="leader-name";name.textContent=(index+1)+". "+row.username;
-          score.className="leader-score";
-          score.textContent=key==="play_time"||key==="longest_session"?formatActivityTime(row.score):key==="daily_streak"?row.score+" days":Number(row.score).toLocaleString();
-          li.append(name,score);list.append(li);
-        });
-      });
-    }
-
-    if(!session?.user)return;
+    if (!session?.user) return;
     const {data:latest,error}=await client.from("user_activity_daily").select("activity_date,streak_count").eq("user_id",session.user.id).order("activity_date",{ascending:false}).limit(1).maybeSingle();
     if(error)console.warn("Could not load your daily streak:",error.message);
     if(streakCard){
