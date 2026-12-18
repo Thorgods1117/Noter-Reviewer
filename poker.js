@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const canvas=$("pool-canvas"),ctx=canvas.getContext("2d");
 const W=1000,H=520,R=13,POCKET_R=27,START_MS=300000;
 const pockets=[{x:24,y:24},{x:500,y:20},{x:976,y:24},{x:24,y:496},{x:500,y:500},{x:976,y:496}];
-let balls=[],mode="none",turn=0,scores=[0,0],aim={x:700,y:260},power=8,shooting=false,gameOver=true,charging=false,chargeStartedAt=0,chargeFrame=null;
+let balls=[],mode="none",turn=0,scores=[0,0],aim={x:700,y:260},power=8,shooting=false,gameOver=true,charging=false,chargeStartedAt=0,chargeFrame=null,cueDragging=false,cueDragOrigin=null;
 let clock=[START_MS,START_MS],clockRunning=-1,clockStartedAt=0,clockInterval=null;
 let client=null,user=null,profile=null,lobby=null,matchChannel=null,activeMatchId=null;
 let pendingInvite=null,outgoingChallenge=null,opponentName="Computer",lastShotAt=0,animFrame=null;
