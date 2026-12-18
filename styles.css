@@ -1456,3 +1456,13 @@ body.alfred-page{overflow-y:auto!important;height:auto!important}
 .poker-stage{color:#d4e8dc;font:10px var(--mono);letter-spacing:2px;text-align:center}.poker-player{align-self:center;min-width:230px;padding:13px 18px;border:1px solid #ffffff4a;border-radius:12px;background:#061b16c9;color:#fff;text-align:center}.poker-player-meta{display:flex;justify-content:space-between;gap:15px;font:10px var(--mono);letter-spacing:.7px}.poker-player-meta span{color:#b6d9c7}.poker-player .poker-cards{margin:10px 0 5px}.poker-player-status{min-height:16px;color:#a7e6c8;font:9px var(--mono);letter-spacing:1px}
 .poker-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.poker-actions button{flex:1;min-width:110px;justify-content:center;cursor:pointer}.poker-actions button:disabled{opacity:.4;cursor:not-allowed}.poker-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:11px}.poker-controls input{width:90px;padding:8px;border:1px solid var(--line);border-radius:5px;background:var(--panel2);color:var(--text)}.poker-controls span{flex:1 1 100%;min-height:18px;color:var(--cyan)}
 @media(max-width:850px){.poker-layout{grid-template-columns:1fr}.poker-table{min-height:490px}}@media(max-width:560px){.poker-shell{width:calc(100% - 24px);margin:26px auto 48px}.poker-table-panel{padding:9px}.poker-table{min-height:450px;padding:23px 7px;border-width:5px}.poker-card,.poker-card-back{width:39px;height:58px}.poker-card b{font-size:17px}.poker-card i{font-size:19px}.poker-cards{gap:5px}.poker-seat{min-width:88px;padding:8px}.poker-player{min-width:205px}.poker-actions button{font-size:10px}}
+
+
+/* Chess online clocks */
+.chess-clocks{display:flex;gap:12px;justify-content:space-between;margin:12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.chess-clock{display:flex;align-items:center;justify-content:space-between;gap:14px;flex:1}
+.chess-clock span{font:10px var(--mono);letter-spacing:1.3px;color:var(--muted)}
+.chess-clock strong{font:700 22px var(--mono);font-variant-numeric:tabular-nums;color:var(--text)}
+.chess-clock.is-active strong{color:var(--cyan)}
+.chess-clock.is-low strong{color:#ef7777}
+@media(max-width:560px){.chess-clocks{padding:8px 10px}.chess-clock strong{font-size:18px}}
