@@ -199,8 +199,8 @@
     if (!popularGrid || !supabaseClient) return;
     popularGrid.replaceChildren();
     const [gameResult, originalResult] = await Promise.all([
-      supabaseClient.from("game_play_events").select("game_id,visitor_id"),
-      supabaseClient.from("arcade_original_play_events").select("game_slug,visitor_id")
+      supabaseClient.from("game_play_events").select("game_id,visitor_id,user_id"),
+      supabaseClient.from("arcade_original_play_events").select("game_slug,visitor_id,user_id")
     ]);
     if (gameResult.error) {
       console.warn("Could not load game popularity:", gameResult.error.message);
@@ -210,13 +210,41 @@
       console.warn("Could not load Arcade Original popularity:", originalResult.error.message);
     }
 
+    // Exclude every account whose Supabase profile username contains "test",
+    // regardless of capitalization. If profile lookup fails, fail closed for
+    // signed-in events rather than allowing unknown accounts into popularity.
+    const events = [...(gameResult.data || []), ...(originalResult.data || [])];
+    const userIds = [...new Set(events.map(item => item.user_id).filter(Boolean).map(String))];
+    let excludedUsers = new Set();
+    if (userIds.length) {
+      const {data: profiles, error: profileError} = await supabaseClient
+        .from("profiles").select("id,username").in("id", userIds);
+      if (profileError) {
+        console.warn("Could not verify popularity account names; excluding signed-in events:", profileError.message);
+        excludedUsers = new Set(userIds);
+      } else {
+        const allowed = new Set((profiles || [])
+          .filter(profile => !/test/i.test(String(profile.username || "")))
+          .map(profile => String(profile.id)));
+        excludedUsers = new Set(userIds.filter(id => !allowed.has(id)));
+      }
+    }
+
     const counts = new Map();
     const addVisitor = (key, visitorId) => {
       if (!counts.has(key)) counts.set(key, new Set());
       counts.get(key).add(String(visitorId));
     };
-    (gameResult.data || []).forEach(item => addVisitor("game:" + item.game_id, item.visitor_id));
-    (originalResult.data || []).forEach(item => addVisitor("original:" + item.game_slug, item.visitor_id));
+    (gameResult.data || []).forEach(item => {
+      if (!item.user_id || !excludedUsers.has(String(item.user_id))) {
+        addVisitor("game:" + item.game_id, item.visitor_id);
+      }
+    });
+    (originalResult.data || []).forEach(item => {
+      if (!item.user_id || !excludedUsers.has(String(item.user_id))) {
+        addVisitor("original:" + item.game_slug, item.visitor_id);
+      }
+    });
 
     const ranked = games
       .map(row => ({
