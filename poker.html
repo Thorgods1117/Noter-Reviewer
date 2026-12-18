@@ -9,7 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="poker.js?v=pool-1"></script>
+  <script defer src="poker.js?v=pool-2"></script>
 </head>
 <body class="game-page">
   <header class="topbar">
@@ -32,8 +32,8 @@
         </div>
         <div class="pool-canvas-wrap"><canvas id="pool-canvas" width="1000" height="520" aria-label="Pool table. Move your pointer to aim, then press Shoot."></canvas></div>
         <div class="pool-controls">
-          <label for="pool-power">SHOT POWER <input id="pool-power" type="range" min="8" max="100" value="55"><strong id="pool-power-value">55%</strong></label>
-          <button id="pool-shoot" class="hero-button" type="button" disabled>SHOOT ↗</button>
+          <div class="pool-charge-control"><span>SHOT POWER</span><div class="pool-charge-track" aria-label="Shot power"><div id="pool-charge-fill"></div></div><strong id="pool-power-value">8%</strong></div>
+          <button id="pool-shoot" class="hero-button" type="button" disabled>HOLD TO CHARGE</button>
           <button id="pool-reset" class="secondary-button" type="button">NEW GAME</button>
         </div>
         <p id="pool-status" class="pool-status" role="status" aria-live="polite">Choose a game mode to begin.</p>
@@ -88,7 +88,7 @@
     .pool-controls button:disabled{opacity:.45;cursor:not-allowed}
     .pool-status{min-height:22px;margin:13px 2px 0;color:var(--cyan);font-size:12px;line-height:1.5}
     @media(max-width:900px){.pool-layout{grid-template-columns:1fr}}
-    @media(max-width:560px){.pool-shell{width:calc(100% - 22px);margin:25px auto 45px}.pool-game-panel{padding:9px}.pool-scorebar{gap:5px}.pool-player-score{padding:8px 7px;gap:4px}.pool-player-score span,.pool-clock-wrap span{font-size:8px}.pool-player-score strong{font-size:18px}.pool-player-score small{font-size:9px}.pool-clock-wrap{min-width:80px;padding:7px}.pool-clock-wrap strong{font-size:17px}.pool-controls{gap:7px}.pool-controls button{flex:1}.pool-controls label{min-width:100%;}}
+    @media(max-width:560px){.pool-shell{width:calc(100% - 22px);margin:25px auto 45px}.pool-game-panel{padding:9px}.pool-scorebar{gap:5px}.pool-player-score{padding:8px 7px;gap:4px}.pool-player-score span,.pool-clock-wrap span{font-size:8px}.pool-player-score strong{font-size:18px}.pool-player-score small{font-size:9px}.pool-clock-wrap{min-width:80px;padding:7px}.pool-clock-wrap strong{font-size:17px}.pool-controls{gap:7px}.pool-controls button{flex:1}.pool-charge-control{min-width:100%;}}
   </style>
   <script>
   (()=>{const key="arcade-theme",button=document.getElementById("theme-toggle");const apply=theme=>{document.documentElement.dataset.theme=theme;if(button)button.textContent=theme==="dark"?"☀ LIGHT":"☾ DARK";};let saved="dark";try{saved=localStorage.getItem(key)||"dark";}catch(_){}apply(saved);button?.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(key,next);}catch(_){}apply(next);});})();
