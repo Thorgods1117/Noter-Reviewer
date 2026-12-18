@@ -9,7 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="poker.js?v=1"></script>
+  <script defer src="poker.js?v=2"></script>
 </head>
 <body class="game-page">
   <header class="topbar">
@@ -21,14 +21,14 @@
     <section class="chess-intro">
       <p class="eyebrow"><span class="eyebrow-line"></span> ARCADE ORIGINAL</p>
       <h1>POKER<span>.</span></h1>
-      <p>Texas Hold'em against computer opponents. The player challenge lobby is included; synchronized online poker hands are the next development step.</p>
+      <p>A points-based card showdown against computer opponents. No betting or chips.</p>
     </section>
     <section class="poker-layout">
       <div class="poker-table-panel">
         <div class="poker-table">
           <div class="poker-opponents" id="poker-opponents"></div>
           <div class="poker-center">
-            <div class="poker-pot">POT <strong id="poker-pot">0</strong></div>
+            <div class="poker-pot">ROUND <strong id="poker-pot">—</strong></div>
             <div class="poker-cards" id="poker-community" aria-label="Community cards"><span class="poker-card-back">?</span><span class="poker-card-back">?</span><span class="poker-card-back">?</span><span class="poker-card-back">?</span><span class="poker-card-back">?</span></div>
             <div class="poker-stage" id="poker-stage">START A GAME</div>
           </div>
@@ -38,27 +38,19 @@
             <div class="poker-player-status" id="poker-you-status">Choose a game mode.</div>
           </div>
         </div>
-        <div class="poker-actions">
-          <button class="hero-button" id="poker-check-call" type="button" disabled>CHECK</button>
-          <button class="secondary-button" id="poker-raise" type="button" disabled>BET / RAISE 50</button>
-          <button class="secondary-button" id="poker-fold" type="button" disabled>FOLD</button>
-        </div>
         <div class="poker-controls">
-          <label for="poker-raise-amount">Raise amount</label>
-          <input id="poker-raise-amount" type="number" min="20" max="1000" step="10" value="50">
           <span id="poker-status" role="status" aria-live="polite">Choose a game mode to begin.</span>
+          <button id="poker-reveal" class="hero-button" type="button" disabled>END ROUND &amp; REVEAL CARDS</button>
         </div>
       </div>
       <aside class="chess-sidebar">
         <section class="chess-side-card">
           <p class="eyebrow">CHOOSE YOUR GAME</p>
-          <button id="poker-play-ai" class="hero-button chess-action" type="button">PLAY VS COMPUTER ↗</button>
-          <p class="chess-help">Play Texas Hold'em against three computer opponents. Each player starts with 1,000 virtual chips.</p>
+          <button id="poker-play-ai" class="hero-button chess-action" type="button">START ROUND ↗</button>
+          <p class="chess-help">Play a card showdown against three computer opponents. Everyone’s cards are revealed when you end the round. Earn one point for each round you win.</p>
           <div class="chess-divider"></div>
-          <label class="chess-label">PLAY ANOTHER PLAYER</label>
-          <p class="chess-help">Send an invitation to someone in the Poker room. Live multiplayer card play is still being developed.</p>
-          <div id="poker-online-status" class="chess-online-status" role="status" aria-live="polite">Sign in to see players in Poker.</div>
-          <div id="poker-player-list" class="chess-player-list"><p class="chess-empty">No players listed yet.</p></div>
+          <div id="poker-online-status" class="chess-online-status" role="status" aria-live="polite"></div>
+          <div id="poker-player-list" class="chess-player-list"></div>
         </section>
         <section class="chess-side-card hidden" id="poker-invite-card">
           <p class="eyebrow">CHALLENGE RECEIVED</p>
@@ -67,15 +59,15 @@
         </section>
         <section class="chess-side-card">
           <p class="eyebrow">HOW TO PLAY</p>
-          <p class="chess-help">Make the best five-card poker hand using your two private cards and the five community cards. Check, call, raise, or fold when it is your turn.</p>
-          <p class="chess-help">This game uses virtual chips only. No purchases or real-money betting.</p>
+          <p class="chess-help">Make the best five-card hand using your two cards and the five shared cards. When you end the round, every computer opponent’s cards are revealed and the winning hand is announced.</p>
+          <p class="chess-help">This version uses points only. There are no chips, bets, or wagers.</p>
           <button id="poker-new-hand" class="secondary-button" type="button" disabled>NEW HAND</button>
         </section>
       </aside>
     </section>
-    <p class="chess-safety-note">Poker is for casual play with virtual chips only. Never share personal contact information in game chat or usernames.</p>
+    <p class="chess-safety-note">A casual points-based card game. No betting or wagers.</p>
   </main>
-  <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Arcade Originals · Poker</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
+  <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Arcade Originals · Card Showdown</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
   <div class="site-version" aria-label="Arcade Originals Poker">ARCADE <span>POKER</span></div>
   <script>
   (()=>{const key="arcade-theme",button=document.getElementById("theme-toggle");const apply=theme=>{document.documentElement.dataset.theme=theme;if(button)button.textContent=theme==="dark"?"☀ LIGHT":"☾ DARK";};let saved="dark";try{saved=localStorage.getItem(key)||"dark";}catch(_){}apply(saved);button?.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(key,next);}catch(_){}apply(next);});})();
