@@ -2,6 +2,7 @@
   "use strict";
   const cfg=window.SUPABASE_CONFIG||{};
   const NEWS_KEY="arcade-news-last-seen-version";
+  const NEWS_VERSION="v18.11.2";
   const client=(window.supabase&&cfg.url&&cfg.anonKey)?window.supabase.createClient(cfg.url,cfg.anonKey):null;
   let userId=null, channel=null, toastTimer=null;
   const seen=new Set();
@@ -11,9 +12,7 @@
     const dot=document.createElement("span");dot.className="arcade-unread-dot";dot.setAttribute("aria-label",label);link.append(dot);
   }
   function removeDot(link){link?.querySelector(".arcade-unread-dot")?.remove();}
-  function currentNewsVersion(){
-    return document.querySelector(".site-version span")?.textContent?.trim() || "v18.11.2";
-  }
+  function currentNewsVersion(){ return NEWS_VERSION; }
   function markNewsRead(){
     try{localStorage.setItem(NEWS_KEY,currentNewsVersion());}catch(_){}
     removeDot(document.querySelector('.settings-nav[href="news.html"]'));
@@ -62,7 +61,9 @@
     counter.className="arcade-unread-counter";
     counter.href="community.html";
     counter.setAttribute("aria-label","Unread community messages");
-    counter.innerHTML="<span class=\\"arcade-unread-counter-label\\">UNREAD MESSAGES</span><strong>0</strong>";
+    const label=document.createElement("span");label.className="arcade-unread-counter-label";label.textContent="UNREAD MESSAGES";
+    const number=document.createElement("strong");number.textContent="0";
+    counter.append(label,number);
     document.body.append(counter);
     const style=document.createElement("style");
     style.id="arcade-unread-counter-style";
