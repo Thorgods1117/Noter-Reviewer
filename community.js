@@ -27,7 +27,7 @@
   function setChatStatus(message, error = false) {
     chatStatus.textContent = message; chatStatus.classList.toggle("is-error", error);
   }
-  function validUsername(value) { return /^[A-Za-z0-9_]{3,20}$/.test(value); }
+  function validUsername(value) { return /^[A-Za-z0-9_]{3,20}$/.test(value) && !/test/i.test(value); }
   function hasReservedTitle(value) { return /(admin|administrator|moderator|owner|co[_-]?designer|codesigner|special)/i.test(value); }
   function applyRoleStyle(element, role) {
     const allowed = ["admin","moderator","owner","co-designer","special"];
@@ -40,7 +40,7 @@
     const username = $("signup-username").value.trim();
     const email = $("signup-email").value.trim();
     const password = $("signup-password").value;
-    if (!validUsername(username)) return setAuthStatus("Username must be 3–20 characters and use only letters, numbers, or underscores.", true);
+    if (!validUsername(username)) return setAuthStatus("Username must be 3–20 characters, use only letters, numbers, or underscores, and cannot contain the word test.", true);
     if (hasReservedTitle(username)) return setAuthStatus("That username contains a reserved staff title. Please choose another username.", true);
     if (password.length < 8) return setAuthStatus("Password must be at least 8 characters.", true);
     const button = event.currentTarget.querySelector("button[type=submit]");
