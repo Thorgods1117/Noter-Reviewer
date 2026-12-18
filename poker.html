@@ -26,9 +26,9 @@
     <section class="pool-layout">
       <div class="pool-game-panel">
         <div class="pool-scorebar">
-          <div class="pool-player-score" id="pool-player-one"><span id="pool-one-name">YOU</span><strong id="pool-one-score">0</strong></div>
+          <div class="pool-player-score" id="pool-player-one"><span id="pool-one-name">YOU</span><strong id="pool-one-score">0</strong><small id="pool-one-clock">05:00</small></div>
           <div class="pool-clock-wrap"><span>TIME LEFT</span><strong id="pool-clock">05:00</strong></div>
-          <div class="pool-player-score" id="pool-player-two"><span id="pool-two-name">COMPUTER</span><strong id="pool-two-score">0</strong></div>
+          <div class="pool-player-score" id="pool-player-two"><span id="pool-two-name">COMPUTER</span><strong id="pool-two-score">0</strong><small id="pool-two-clock">05:00</small></div>
         </div>
         <div class="pool-canvas-wrap"><canvas id="pool-canvas" width="1000" height="520" aria-label="Pool table. Move your pointer to aim, then press Shoot."></canvas></div>
         <div class="pool-controls">
@@ -73,7 +73,7 @@
     .pool-scorebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:13px}
     .pool-player-score,.pool-clock-wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
     .pool-player-score span,.pool-clock-wrap span{font:10px var(--mono);letter-spacing:1px;color:var(--muted)}
-    .pool-player-score strong{font:700 24px var(--mono);color:var(--text)}
+    .pool-player-score strong{font:700 24px var(--mono);color:var(--text)}\n    .pool-player-score small{font:11px var(--mono);font-variant-numeric:tabular-nums;color:var(--cyan)}
     .pool-clock-wrap{display:grid;justify-items:center;min-width:105px}
     .pool-clock-wrap strong{font:700 22px var(--mono);font-variant-numeric:tabular-nums;color:var(--cyan)}
     .pool-player-score.is-active{border-color:var(--cyan);box-shadow:0 0 0 1px #58d5d522}
@@ -88,7 +88,7 @@
     .pool-controls button:disabled{opacity:.45;cursor:not-allowed}
     .pool-status{min-height:22px;margin:13px 2px 0;color:var(--cyan);font-size:12px;line-height:1.5}
     @media(max-width:900px){.pool-layout{grid-template-columns:1fr}}
-    @media(max-width:560px){.pool-shell{width:calc(100% - 22px);margin:25px auto 45px}.pool-game-panel{padding:9px}.pool-scorebar{gap:5px}.pool-player-score{padding:8px 7px;gap:4px}.pool-player-score span,.pool-clock-wrap span{font-size:8px}.pool-player-score strong{font-size:18px}.pool-clock-wrap{min-width:80px;padding:7px}.pool-clock-wrap strong{font-size:17px}.pool-controls{gap:7px}.pool-controls button{flex:1}.pool-controls label{min-width:100%;}}
+    @media(max-width:560px){.pool-shell{width:calc(100% - 22px);margin:25px auto 45px}.pool-game-panel{padding:9px}.pool-scorebar{gap:5px}.pool-player-score{padding:8px 7px;gap:4px}.pool-player-score span,.pool-clock-wrap span{font-size:8px}.pool-player-score strong{font-size:18px}.pool-player-score small{font-size:9px}.pool-clock-wrap{min-width:80px;padding:7px}.pool-clock-wrap strong{font-size:17px}.pool-controls{gap:7px}.pool-controls button{flex:1}.pool-controls label{min-width:100%;}}
   </style>
   <script>
   (()=>{const key="arcade-theme",button=document.getElementById("theme-toggle");const apply=theme=>{document.documentElement.dataset.theme=theme;if(button)button.textContent=theme==="dark"?"☀ LIGHT":"☾ DARK";};let saved="dark";try{saved=localStorage.getItem(key)||"dark";}catch(_){}apply(saved);button?.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(key,next);}catch(_){}apply(next);});})();
