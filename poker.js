@@ -2,8 +2,8 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const canvas=$("pool-canvas"),ctx=canvas.getContext("2d");
-const W=1000,H=520,R=13,POCKET_R=35,START_MS=300000;
-const pockets=[{x:24,y:24},{x:500,y:20},{x:976,y:24},{x:24,y:496},{x:500,y:500},{x:976,y:496}];
+const W=1000,H=520,R=13,POCKET_R=30,START_MS=300000;
+const pockets=[{x:30,y:30},{x:500,y:30},{x:970,y:30},{x:30,y:490},{x:500,y:490},{x:970,y:490}];
 let balls=[],mode="none",turn=0,scores=[0,0],aim={x:700,y:260},power=0,shooting=false,gameOver=true,charging=false,chargeStartedAt=0,chargeFrame=null,cueDragging=false,cueDragOrigin=null,groups=[null,null],spin={x:0,y:0},ballInHand=false,shotContacted=false,shotResult=null;
 let clock=[START_MS,START_MS],clockRunning=-1,clockStartedAt=0,clockInterval=null;
 let client=null,user=null,profile=null,lobby=null,matchChannel=null,activeMatchId=null;
@@ -32,6 +32,7 @@ return {x:cue.x+ux*best,y:cue.y+uy*best,target:bestTarget,ux,uy,distance:best};
 }
 function draw(){
 ctx.clearRect(0,0,W,H);ctx.fillStyle="#55351f";ctx.fillRect(0,0,W,H);ctx.fillStyle="#c28c51";ctx.fillRect(12,12,W-24,H-24);ctx.fillStyle="#0d6248";ctx.fillRect(30,30,W-60,H-60);ctx.strokeStyle="#ffffff20";ctx.lineWidth=2;ctx.strokeRect(43,43,W-86,H-86);pockets.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,POCKET_R,0,Math.PI*2);ctx.fillStyle="#07110e";ctx.fill();ctx.strokeStyle="#b98b50";ctx.lineWidth=4;ctx.stroke();});balls.filter(b=>b.alive).forEach(drawBall);
+const cueBall=balls[0];if(ballInHand&&cueBall?.alive){ctx.save();ctx.beginPath();ctx.arc(cueBall.x,cueBall.y,R+8,0,Math.PI*2);ctx.strokeStyle="#5ee7ef";ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);const tagW=132,tagH=22,tagX=clamp(cueBall.x-tagW/2,36,W-tagW-36),tagY=Math.max(48,cueBall.y-48);ctx.fillStyle="#063b40";ctx.fillRect(tagX,tagY,tagW,tagH);ctx.strokeStyle="#5ee7ef";ctx.lineWidth=1;ctx.strokeRect(tagX,tagY,tagW,tagH);ctx.fillStyle="#d8ffff";ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("SCRATCH · BALL IN HAND",tagX+tagW/2,tagY+tagH/2);ctx.restore();}
 const cue=balls[0];if(cue&&cue.alive&&!shooting&&!gameOver&&isMyTurn()){
 const dx=aim.x-cue.x,dy=aim.y-cue.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,hit=previewEndpoint(cue,ux,uy);
 ctx.setLineDash([8,7]);ctx.strokeStyle="#ffffffaa";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cue.x,cue.y);ctx.lineTo(hit.x,hit.y);ctx.stroke();ctx.setLineDash([]);
@@ -75,7 +76,7 @@ draw();return;
 if(!balls.slice(1).some(b=>b.alive)){gameOver=true;stopClock();$("pool-shoot").disabled=true;status("The table is clear.");showResultScreen(true,"Table cleared","All object balls have been pocketed.");draw();return;}
 const keepTurn=!result.scratch&&ownPocketed.length>0&&opponentPocketed.length===0;
 if(!keepTurn)turn=1-turn;
-if(result.scratch)status("Scratch! Place the cue ball in an open spot.");
+if(result.scratch)status("SCRATCH — BALL IN HAND. Drag the cue ball to an open spot.");
 else if(mode==="ai"&&turn===1)status("Computer is lining up a shot…");
 else status(mode==="online"?(turn===myIndex()?"Your turn. Aim and take your shot.":opponentName+"'s turn."):(turn===0?"Your turn. Aim and take your shot.":opponentName+"'s turn."));
 if(mode==="online"&&matchChannel&&user){const snap=snapshot();snap.clockStartedAt=Date.now();matchChannel.send({type:"broadcast",event:"pool-state",payload:{by:user.id,state:snap}});startClock(turn,snap.clockStartedAt);}else startClock(turn);
