@@ -30,7 +30,7 @@
   function validUsername(value) { return /^[A-Za-z0-9_]{3,20}$/.test(value) && !/test/i.test(value); }
   function hasReservedTitle(value) { return /(admin|administrator|moderator|owner|co[_-]?designer|codesigner|special)/i.test(value); }
   function applyRoleStyle(element, role) {
-    const allowed = ["admin","moderator","owner","co-designer","special"];
+    const allowed = ["admin","moderator","owner","co-designer","special","tester"];
     element.classList.add("chat-name");
     if (allowed.includes(role)) element.classList.add("chat-role-" + role);
   }
