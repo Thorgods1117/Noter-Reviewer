@@ -35,7 +35,7 @@ ctx.clearRect(0,0,W,H);ctx.fillStyle="#55351f";ctx.fillRect(0,0,W,H);ctx.fillSty
 const cue=balls[0];if(cue&&cue.alive&&!shooting&&!gameOver&&isMyTurn()){
 const dx=aim.x-cue.x,dy=aim.y-cue.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,hit=previewEndpoint(cue,ux,uy);
 ctx.setLineDash([8,7]);ctx.strokeStyle="#ffffffaa";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cue.x,cue.y);ctx.lineTo(hit.x,hit.y);ctx.stroke();ctx.setLineDash([]);
-if(hit.target){const tx=hit.target.x,ty=hit.target.y,nd=Math.hypot(tx-cue.x,ty-cue.y)||1,nx=(tx-cue.x)/nd,ny=(ty-cue.y)/nd;const incoming=Math.max(0,ux*nx+uy*ny),arrowLength=incoming>0?18+power*1.05:0;const sx=tx+nx*R,sy=ty+ny*R,ex=tx+nx*(R+arrowLength),ey=ty+ny*(R+arrowLength);if(arrowLength>0){ctx.strokeStyle="#ffe58a";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-nx*9-ny*5,ey-ny*9+nx*5);ctx.lineTo(ex-nx*9+ny*5,ey-ny*9-nx*5);ctx.closePath();ctx.fillStyle="#ffe58a";ctx.fill();}}
+if(hit.target){const tx=hit.target.x,ty=hit.target.y,nd=Math.hypot(tx-cue.x,ty-cue.y)||1,nx=(tx-cue.x)/nd,ny=(ty-cue.y)/nd;const incoming=Math.max(0,ux*nx+uy*ny),arrowLength=incoming>0?18+power*1.05:0;const sx=tx-nx*R,sy=ty-ny*R,ex=tx+nx*(R+arrowLength),ey=ty+ny*(R+arrowLength);if(arrowLength>0){ctx.strokeStyle="#ffe58a";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-nx*9-ny*5,ey-ny*9+nx*5);ctx.lineTo(ex-nx*9+ny*5,ey-ny*9-nx*5);ctx.closePath();ctx.fillStyle="#ffe58a";ctx.fill();}}
 ctx.beginPath();ctx.arc(hit.x,hit.y,R,0,Math.PI*2);ctx.fillStyle="#ffffff35";ctx.fill();ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.strokeStyle="#ffffffdd";ctx.stroke();ctx.setLineDash([]);
 ctx.strokeStyle="#d6b17a";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(cue.x-ux*42,cue.y-uy*42);ctx.lineTo(cue.x-ux*(85+power*.75),cue.y-uy*(85+power*.75));ctx.stroke();
 }
@@ -61,7 +61,7 @@ if(result.scratch){const cue=balls[0];cue.alive=true;cue.x=245;cue.y=260;cue.vx=
 if(groups[current]===null&&regular.length){groups[current]=regular[0]<=7?"red":"yellow";groups[1-current]=groups[current]==="red"?"yellow":"red";}
 const ownPocketed=regular.filter(id=>groups[current]==="red"?id<=7:id>=9);
 const opponentPocketed=regular.filter(id=>groups[current]==="red"?id>=9:id<=7);
-scores[current]+=ownPocketed.length;updateScoreUI();
+scores[current]+=regular.length;updateScoreUI();
 if(eightBall){
 const ownLeft=balls.some(b=>b.alive&&b.id!==0&&b.id!==8&&(groups[current]==="red"?b.id<=7:groups[current]==="yellow"?b.id>=9:true));
 const won=!result.scratch&&groups[current]!==null&&!ownLeft;
