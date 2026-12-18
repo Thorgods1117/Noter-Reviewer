@@ -10,7 +10,7 @@
   <script defer src="preferences.js?v=20261217a"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
-  <script defer src="community-notifications.js?v=20261217g"></script>
+  <script defer src="community-notifications.js?v=20261218-1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -33,19 +33,30 @@
     </section>
     <section class="news-list" aria-label="ARCADE release notes">
       <article class="news-card news-card-latest">
-        <div class="news-card-top"><span class="news-version">VERSION 18.11.2</span><span class="news-latest-badge">LATEST UPDATE</span><time class="news-date" datetime="2026-12-17">DECEMBER 17, 2026</time></div>
+        <div class="news-card-top"><span class="news-version">VERSION 19.0.2</span><span class="news-latest-badge">LATEST UPDATE</span><time class="news-date" datetime="2026-12-18">DECEMBER 18, 2026</time></div>
+        <h2>Activity Leaderboards &amp; Account Integrity</h2>
+        <p>ARCADE 19.0.2 adds a dedicated leaderboard page and stronger protections against test accounts affecting community statistics.</p>
+        <ul>
+          <li>View the top 10 players in each leaderboard on the new Leaderboards page, while your personal streak stays on the homepage.</li>
+          <li>Monthly activity recaps remain available from the homepage when the month-end recap is ready.</li>
+          <li>Accounts with usernames containing “test”, in any capitalization, are excluded from game popularity and leaderboards.</li>
+          <li>New signups and profile username changes are blocked if the username contains “test”; Supabase enforces this on the server, not just in the signup form.</li>
+        </ul>
+      </article>
+      <article class="news-card">
+        <div class="news-card-top"><span class="news-version">VERSION 19.0.2</span><time class="news-date" datetime="2026-12-17">DECEMBER 17, 2026</time></div>
         <h2>Alfred Backup AI &amp; Message Preview Improvements</h2>
         <p>Alfred now has a browser-based backup AI option, and community message previews show who sent each message.</p>
         <ul><li>When Cloudflare's main AI is unavailable or reaches its limit, Alfred can offer the local Qwen backup running in the browser.</li><li>The first time the backup is used each month, users see a warning that it may be slower, less accurate, or unable to answer some questions.</li><li>Incoming community message previews now show the sender's profile picture and username.</li></ul>
       </article>
       <article class="news-card">
-        <div class="news-card-top"><span class="news-version">VERSION 18.11.2</span><time class="news-date" datetime="2026-12-17">DECEMBER 17, 2026</time></div>
+        <div class="news-card-top"><span class="news-version">VERSION 19.0.2</span><time class="news-date" datetime="2026-12-17">DECEMBER 17, 2026</time></div>
         <h2>Notification Sound Volume</h2>
         <p>You can now adjust how loud notification sounds are from Settings.</p>
         <ul><li>Use the new volume slider to choose a level from 0% to 100%.</li><li>Your preference is saved automatically and applies to notification sounds.</li><li>Interface button sounds keep their separate sound setting.</li></ul>
       </article>
       <article class="news-card">
-        <div class="news-card-top"><span class="news-version">VERSION 18.11.2</span><time class="news-date" datetime="2026-12-17">DECEMBER 17, 2026</time></div>
+        <div class="news-card-top"><span class="news-version">VERSION 19.0.2</span><time class="news-date" datetime="2026-12-17">DECEMBER 17, 2026</time></div>
         <h2>Meet Alfred’s Robot Profile</h2>
         <p>Alfred now has his own illustrated robot avatar throughout the AI chat, replacing the plain letter icon.</p>
         <ul><li>See Alfred’s robot profile picture in the chat header, welcome screen, and beside his replies.</li></ul>
@@ -221,7 +232,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 18.11.2">ARCADE <span>v18.11.2</span></div>
+  <div class="site-version" aria-label="Website version 19.0.2">ARCADE <span>v19.0.2</span></div>
   <script>
   (() => {
     const key = "arcade-theme", button = document.getElementById("theme-toggle");
