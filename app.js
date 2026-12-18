@@ -316,7 +316,7 @@
     if (!["owner", "admin", "moderator", "co-designer"].includes(profile?.role)) return;
 
     const WORKER_UPLOAD_URL = "https://arcade-alfred-ai.danielmailum.workers.dev/upload";
-    const MAX_FILE_BYTES = 15 * 1024 * 1024;
+    const MAX_FILE_BYTES = 57 * 1024 * 1024;
     const MAX_TOTAL_BYTES = 57 * 1024 * 1024;
 
     const loadZipLibrary = () => new Promise((resolve, reject) => {
@@ -453,13 +453,13 @@
                 }
                 const blob = await entry.async("blob");
                 totalBytes += blob.size;
-                if (blob.size > MAX_FILE_BYTES) throw new Error("A file in the ZIP is larger than 15 MB.");
+                if (blob.size > MAX_FILE_BYTES) throw new Error("A file in the ZIP is larger than 57 MB.");
                 if (totalBytes > MAX_TOTAL_BYTES) throw new Error("The unpacked ZIP is larger than the 57 MB total limit.");
                 filesToUpload.push({ path: relativePath, blob });
               }
             } else {
               const htmlBlob = chosenFile || new Blob([gameSource], { type: "text/html" });
-              if (htmlBlob.size > MAX_FILE_BYTES) throw new Error("The HTML file is larger than 15 MB.");
+              if (htmlBlob.size > MAX_FILE_BYTES) throw new Error("The HTML file is larger than 57 MB.");
               filesToUpload = [{ path: "index.html", blob: htmlBlob }];
             }
 
