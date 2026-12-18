@@ -159,6 +159,70 @@
     });
   }
 
+  function setupGameReport(client, gameId, gameName) {
+    const openButton = $("open-game-report");
+    const form = $("game-report-form");
+    const cancelButton = $("cancel-game-report");
+    const submitButton = $("submit-game-report");
+    const status = $("game-report-status");
+    if (!openButton || !form || !cancelButton || !submitButton || !status) return;
+
+    const closeForm = () => {
+      form.classList.add("hidden");
+      openButton.setAttribute("aria-expanded", "false");
+    };
+
+    openButton.addEventListener("click", () => {
+      const willOpen = form.classList.contains("hidden");
+      form.classList.toggle("hidden", !willOpen);
+      openButton.setAttribute("aria-expanded", String(willOpen));
+      if (willOpen) $("game-report-type")?.focus();
+    });
+
+    cancelButton.addEventListener("click", () => {
+      closeForm();
+      status.textContent = "";
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (submitButton.disabled) return;
+
+      const issueType = $("game-report-type").value;
+      const device = $("game-report-device").value;
+      const details = $("game-report-details").value.trim();
+
+      if (!issueType || !device) {
+        status.textContent = "Please choose the issue and your device.";
+        return;
+      }
+
+      submitButton.disabled = true;
+      status.textContent = "Sending your report...";
+
+      try {
+        const { error } = await client.from("game_reports").insert({
+          game_id: String(gameId),
+          game_name: String(gameName).slice(0, 200),
+          issue_type: issueType,
+          device,
+          details,
+          user_id: currentUser?.id || null
+        });
+
+        if (error) throw error;
+
+        form.reset();
+        status.textContent = "Thanks! Your report was sent successfully.";
+      } catch (error) {
+        console.error("Game report could not be submitted:", error);
+        status.textContent = "We couldn't send your report. Please try again in a moment.";
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  }
+
   function startPlayTimer(client, gameId) {
     const accountKey = currentUser?.id ? "-user-" + currentUser.id : "";
     const visitorKey = "arcade-visitor-id" + accountKey;
@@ -486,6 +550,7 @@
 
       showRobot(getRandomPopupMessage(data));
       await setupFavorites(client, id);
+      setupGameReport(client, id, name);
       startPlayTimer(client, id);
       startAccountActivityTracking(client);
       loadGame(data);
