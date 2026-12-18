@@ -254,8 +254,9 @@
   async function sendMessage(event) {
     event.preventDefault();
     if (sending) return;
-    const text = input.value.trim();
-    if (!text || !user) return;
+    let text = input.value.trim();
+    if ((!text && !selectedImage) || !user) return;
+    if (!text && selectedImage) text = "Please look at this image and tell me what you notice.";
     if (text.length > 2000) {
       setStatus("Messages must be 2,000 characters or fewer.", true);
       return;
@@ -273,7 +274,7 @@
       }
 
       const imageForRequest = selectedImage ? await readSelectedImage() : null;
-      const imageUrlForMessage = selectedImageUrl;
+      const imageUrlForMessage = imageForRequest ? "data:" + imageForRequest.mimeType + ";base64," + imageForRequest.data : "";
       const savedContent = text + (imageForRequest ? "\\n[Image attached]" : "");
       storedUserMessage = { role: "user", content: savedContent };
       const { data: savedMessage, error: saveError } = await client.from("alfred_messages")
