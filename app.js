@@ -411,6 +411,16 @@
       const isCurrent=latest && latest.activity_date>=localDateString(yesterday);
       $("my-streak-value").textContent=(isCurrent?latest.streak_count:0)+" "+((isCurrent?latest.streak_count:0)===1?"DAY":"DAYS");
       $("my-streak-caption").textContent=isCurrent?"Keep playing on consecutive days to grow your streak.":"Play a game while signed in today to start a new streak.";
+      const flame=$(".streak-flame");
+      if(flame){
+        const streak=isCurrent?(Number(latest.streak_count)||0):0;
+        const size=streak>=100?112:streak>=60?96:streak>=30?84:streak>=14?72:streak>=7?62:streak>=3?54:streak>=1?48:40;
+        const level=streak>=30?"blazing":streak>=7?"hot":streak>=1?"warm":"cold";
+        flame.textContent=streak>=1?"🔥":"✦";
+        flame.style.setProperty("--flame-size",size+"px");
+        flame.className="streak-flame streak-"+level;
+        flame.setAttribute("aria-label",streak+" day streak");
+      }
     }
     await maybeShowMonthlyRecap(client,session);
   }
