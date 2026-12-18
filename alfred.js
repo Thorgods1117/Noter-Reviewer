@@ -219,36 +219,57 @@
       role: item.role,
       content: String(item.content || "").slice(0, 1600)
     }));
+    let cloudError = null;
     if (ALFRED_API_URL) {
-      const { data, error } = await client.auth.getSession();
-      const accessToken = data?.session?.access_token;
-      if (error || !accessToken) throw new Error("Your sign-in expired. Please sign in again.");
-      const response = await fetch(ALFRED_API_URL + "/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + accessToken
-        },
-        body: JSON.stringify({ messages, image: image || null })
-      });
-      let result = {};
-      try { result = await response.json(); } catch (_) {}
-      if (!response.ok) {
-        if (result.usage) latestUsage = result.usage;
-        throw new Error(result.error || "Alfred's cloud AI is temporarily unavailable.");
+      try {
+        const { data, error } = await client.auth.getSession();
+        const accessToken = data?.session?.access_token;
+        if (error || !accessToken) throw new Error("Your sign-in expired. Please sign in again.");
+        const response = await fetch(ALFRED_API_URL + "/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + accessToken
+          },
+          body: JSON.stringify({ messages, image: image || null })
+        });
+        let result = {};
+        try { result = await response.json(); } catch (_) {}
+        if (!response.ok) {
+          if (result.usage) latestUsage = result.usage;
+          throw new Error(result.error || "Alfred's cloud AI is temporarily unavailable.");
+        }
+        latestUsage = result.usage || null;
+        latestProvider = result.provider || "Cloud AI";
+        return String(result.reply || "").trim();
+      } catch (error) {
+        cloudError = error;
+        if (/sign-in expired/i.test(error?.message || "")) throw error;
       }
-      latestUsage = result.usage || null;
-      latestProvider = result.provider || "Cloud AI";
-      return String(result.reply || "").trim();
     }
 
+    const monthKey = new Date().toISOString().slice(0, 7);
+    const warningKey = "arcade-alfred-local-backup-warning:" + user.id + ":" + monthKey;
+    let warned = false;
+    try { warned = localStorage.getItem(warningKey) === "shown"; } catch (_) {}
+    if (!warned) {
+      const accepted = window.confirm(
+        "ALFRED BACKUP AI ACTIVATED\\n\\nAlfred's main AI is currently unavailable or has reached its limit. The local backup runs in your browser and may be slower, may give less accurate answers, and may not answer every question. It also cannot analyze image attachments.\\n\\nUse the backup AI?"
+      );
+      if (!accepted) throw new Error("The backup AI was not started. You can try again later.");
+      try { localStorage.setItem(warningKey, "shown"); } catch (_) {}
+    }
+    latestProvider = "Qwen local backup";
+    setStatus("Starting Qwen in your browser. The first setup can take a while...");
     const localEngine = await getEngine();
     const result = await localEngine.chat.completions.create({
       messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
       temperature: 0.7,
       max_tokens: 400
     });
-    return result.choices?.[0]?.message?.content?.trim() || "";
+    const localReply = result.choices?.[0]?.message?.content?.trim() || "";
+    if (!localReply) throw new Error("The local backup did not return an answer. " + (cloudError?.message || ""));
+    return localReply;
   }
 
   async function sendMessage(event) {
