@@ -12,7 +12,6 @@
   <script defer src="preferences.js?v=20261217a"></script>
   <script defer src="app.js?v=20261218-19.0.8"></script>
   <script defer src="community-notifications.js?v=20261218-19.0.8"></script>
-  <style>.pool-development-card{cursor:pointer;opacity:.92;text-decoration:none}.pool-development-card .game-art{position:relative}.pool-development-sticker{position:absolute;top:14px;right:12px;z-index:2;padding:8px 10px;border:1px solid #f4c66a;border-radius:4px;background:#5b3b12;color:#ffe3a3;font:700 10px/1.2 var(--mono,monospace);letter-spacing:1px;transform:rotate(4deg);box-shadow:0 4px 14px #0005;text-align:center}.pool-development-card .game-card-details{filter:saturate(.65)}</style>
 
   <style>
     .arcade-activity-section{margin:34px 0 48px}
@@ -42,6 +41,7 @@
     @media(max-width:520px){.arcade-wrapped-card{padding:25px;min-height:400px}}
   </style>
 
+<style>.pool-eight-ball{font-size:clamp(48px,7vw,72px);line-height:1}</style>
 </head>
 <body>
   <header class="topbar">
@@ -121,7 +121,7 @@
       </section>
     <section class="feature-section chess-feature-section" aria-labelledby="chess-feature-title">
       <div class="section-heading"><div><p class="eyebrow">ARCADE ORIGINAL</p><h2 id="chess-feature-title">Play Chess <span class="count chess-material-badge" aria-label="Chess material counter">MATERIAL</span></h2></div><p class="academic-description">Challenge a friend or take on the computer.</p></div>
-      <div class="game-grid chess-home-grid"><a class="game-card chess-home-card" href="chess.html"><div class="game-art tile-green"><span class="chess-home-symbol" aria-hidden="true">♞</span><span class="play-overlay">PLAY CHESS ↗</span></div><div class="game-card-details"><h3>ARCADE CHESS</h3><span class="genre-tag">STRATEGY · MULTIPLAYER</span></div></a><a class="game-card chess-home-card pool-development-card" href="poker.html" aria-label="Arcade Pool, currently in development. Tester access only."><div class="game-art tile-green"><span class="chess-home-symbol" aria-hidden="true">♠</span><span class="pool-development-sticker">CURRENTLY IN DEVELOPMENT</span></div><div class="game-card-details"><h3>ARCADE POOL</h3><span class="genre-tag">BILLIARDS · COMING SOON</span></div></a></div>
+      <div class="game-grid chess-home-grid"><a class="game-card chess-home-card" href="chess.html"><div class="game-art tile-green"><span class="chess-home-symbol" aria-hidden="true">♞</span><span class="play-overlay">PLAY CHESS ↗</span></div><div class="game-card-details"><h3>ARCADE CHESS</h3><span class="genre-tag">STRATEGY · MULTIPLAYER</span></div></a><a class="game-card chess-home-card pool-home-card" href="poker.html" aria-label="Play Arcade Pool"><div class="game-art tile-green"><span class="chess-home-symbol pool-eight-ball" aria-hidden="true">🎱</span><span class="play-overlay">PLAY POOL ↗</span></div><div class="game-card-details"><h3>ARCADE POOL</h3><span class="genre-tag">BILLIARDS · PLAY NOW</span></div></a></div>
     </section>
 
       <div id="error-state" class="error-state hidden"></div>
