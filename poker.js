@@ -1,114 +1,60 @@
 (() => {
 "use strict";
-const $ = id => document.getElementById(id);
-const suits = ["♠","♥","♦","♣"], ranks = ["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
-const value = r => ranks.indexOf(r)+2;
-const handNames = ["High card","One pair","Two pair","Three of a kind","Straight","Flush","Full house","Four of a kind","Straight flush"];
-let players=[], deck=[], community=[], holes=[], scores=[], roundOver=true;
-function shuffle(){
-  deck=[];
-  for(const s of suits) for(const r of ranks) deck.push({r,s});
-  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
-}
-function cardHTML(c, hidden=false){
-  if(hidden||!c) return '<span class="poker-card-back">?</span>';
-  const red=c.s==="♥"||c.s==="♦";
-  return '<span class="poker-card '+(red?'red':'')+'"><b>'+c.r+'</b><i>'+c.s+'</i></span>';
-}
-function render(){
-  $("poker-pot").textContent="—";
-  $("poker-community").innerHTML=Array.from({length:5},(_,i)=>cardHTML(community[i],!community[i])).join("");
-  $("poker-your-cards").innerHTML=holes[0]?.map(c=>cardHTML(c)).join("")||cardHTML(null)+cardHTML(null);
-  $("poker-you-stack").textContent="Points: "+(players[0]?.points??0);
-  $("poker-you-status").textContent=roundOver?(scores.length?"ROUND COMPLETE":"Ready to play"):"Your cards are ready";
-  $("poker-opponents").innerHTML=players.slice(1).map((p,i)=>{
-    const reveal=roundOver&&scores.length>0;
-    return '<div class="poker-seat"><strong>'+p.name+'</strong><span>Points: '+p.points+'</span><small>'+(reveal?(p.result||"ROUND COMPLETE"):"COMPUTER OPPONENT")+'</small><div class="poker-mini-cards">'+(holes[i+1]?.map(c=>cardHTML(c,!reveal)).join("")||cardHTML(null)+cardHTML(null))+'</div></div>';
-  }).join("");
-  $("poker-stage").textContent=roundOver?(scores.length?"RESULTS":"START A ROUND"):"CARDS DEALT";
-  $("poker-check-call").disabled=roundOver;
-  $("poker-raise").disabled=roundOver;
-  $("poker-fold").disabled=roundOver;
-  $("poker-new-hand").disabled=!roundOver;
-  $("poker-check-call").textContent="—";
-  $("poker-raise").textContent="—";
-  $("poker-fold").textContent="—";
-}
-function status(t){$("poker-status").textContent=t;}
-function startHand(){
-  players=[{name:"You",points:0},{name:"Nova",points:0},{name:"Pixel",points:0},{name:"Ace",points:0}];
-  shuffle(); community=[]; holes=players.map(()=>[deck.pop(),deck.pop()]);
-  for(let i=0;i<5;i++) community.push(deck.pop());
-  scores=[]; roundOver=false;
-  $("poker-reveal").disabled=false;
-  status("Your cards and the community cards are dealt. Reveal the results when you're ready.");
-  render();
-}
-function combinations(arr,k){
-  if(k===0)return [[]]; if(arr.length<k)return[];
-  return combinations(arr.slice(1),k-1).map(x=>[arr[0],...x]).concat(combinations(arr.slice(1),k));
-}
-function scoreFive(cs){
-  const vals=cs.map(c=>value(c.r)).sort((a,b)=>b-a),counts={};
-  cs.forEach(c=>counts[value(c.r)]=(counts[value(c.r)]||0)+1);
-  const groups=Object.entries(counts).map(([v,n])=>[n,Number(v)]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
-  const flush=cs.every(c=>c.s===cs[0].s);
-  const uniq=[...new Set(vals)].sort((a,b)=>b-a); let straight=0;
-  if(uniq.length===5&&uniq[0]-uniq[4]===4)straight=uniq[0];
-  else if(uniq.join(",")==="14,5,4,3,2")straight=5;
-  let rank,tie;
-  if(flush&&straight){rank=8;tie=[straight];}
-  else if(groups[0][0]===4){rank=7;tie=[groups[0][1],groups[1][1]];}
-  else if(groups[0][0]===3&&groups[1][0]===2){rank=6;tie=[groups[0][1],groups[1][1]];}
-  else if(flush){rank=5;tie=vals;}
-  else if(straight){rank=4;tie=[straight];}
-  else if(groups[0][0]===3){rank=3;tie=groups.map(x=>x[1]);}
-  else if(groups[0][0]===2&&groups[1][0]===2){rank=2;tie=groups.map(x=>x[1]);}
-  else if(groups[0][0]===2){rank=1;tie=groups.map(x=>x[1]);}
-  else{rank=0;tie=vals;}
-  return [rank,...tie];
-}
-function bestHand(cs){
-  return combinations(cs,5).map(scoreFive).sort((a,b)=>{
-    for(let i=0;i<Math.max(a.length,b.length);i++) if((b[i]||0)!==(a[i]||0)) return (b[i]||0)-(a[i]||0);
-    return 0;
-  })[0];
-}
-function compare(a,b){
-  for(let i=0;i<Math.max(a.length,b.length);i++) if((a[i]||0)!==(b[i]||0)) return (b[i]||0)-(a[i]||0);
-  return 0;
-}
-function revealResults(){
-  if(roundOver||!holes.length)return;
-  scores=players.map((p,i)=>({i,score:bestHand([...holes[i],...community])}));
-  scores.sort((a,b)=>compare(a.score,b.score));
-  const top=scores[0].score;
-  const winners=scores.filter(x=>compare(x.score,top)===0);
-  winners.forEach(w=>players[w.i].points+=1);
-  players.forEach((p,i)=>{
-    const s=scores.find(x=>x.i===i).score;
-    p.result=handNames[s[0]];
-  });
-  roundOver=true;
-  $("poker-reveal").disabled=true;
-  const winnerNames=winners.map(w=>players[w.i].name).join(" and ");
-  $("poker-stage").textContent="ROUND RESULTS";
-  status(winnerNames+" win"+(winners.length===1?"s":"")+" with "+handNames[top[0]]+". Everyone's cards are now revealed.");
-  render();
-}
-$("poker-play-ai").addEventListener("click",startHand);
-$("poker-new-hand").addEventListener("click",startHand);
-$("poker-reveal").addEventListener("click",revealResults);
-$("poker-check-call").hidden=true;
-$("poker-raise").hidden=true;
-$("poker-fold").hidden=true;
-const actions=document.querySelector(".poker-actions");
-if(actions) actions.style.display="none";
-const controls=document.querySelector(".poker-controls");
-if(controls) controls.style.display="none";
-$("poker-online-status").textContent="This is a solo points-based game against computer opponents.";
-$("poker-player-list").innerHTML='<p class="chess-empty">Online matches are not available in this version.</p>';
-$("poker-invite-card")?.classList.add("hidden");
-$("poker-pot").textContent="—";
-render();
+const $=id=>document.getElementById(id);
+const canvas=$("pool-canvas"),ctx=canvas.getContext("2d");
+const W=1000,H=520,R=13,POCKET_R=27,START_MS=300000;
+const pockets=[{x:24,y:24},{x:500,y:20},{x:976,y:24},{x:24,y:496},{x:500,y:500},{x:976,y:496}];
+let balls=[],mode="none",turn=0,scores=[0,0],aim={x:700,y:260},power=55,shooting=false,gameOver=true;
+let clock=[START_MS,START_MS],clockRunning=-1,clockStartedAt=0,clockInterval=null;
+let client=null,user=null,profile=null,lobby=null,matchChannel=null,activeMatchId=null;
+let pendingInvite=null,outgoingChallenge=null,opponentName="Computer",lastShotAt=0,animFrame=null;
+function status(t){$("pool-status").textContent=t;}
+function clockValue(i){return Math.max(0,clock[i]-(clockRunning===i&&clockStartedAt?Date.now()-clockStartedAt:0));}
+function fmt(ms){const s=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function renderClock(){for(let i=0;i<2;i++){const n=$("pool-clock");if(n)n.textContent=fmt(clockValue(turn));$("pool-player-"+(i===0?"one":"two")).classList.toggle("is-active",!gameOver&&turn===i);}$("pool-clock").parentElement.classList.toggle("is-low",!gameOver&&clockValue(turn)<=15000);}
+function stopClock(){if(clockInterval)clearInterval(clockInterval);clockInterval=null;if(clockRunning>=0){clock[clockRunning]=clockValue(clockRunning);}clockRunning=-1;clockStartedAt=0;renderClock();}
+function startClock(i,stamp=Date.now()){if(gameOver)return;if(clockInterval)clearInterval(clockInterval);clockRunning=i;clockStartedAt=Number(stamp)||Date.now();renderClock();clockInterval=setInterval(()=>{renderClock();if(clockValue(i)<=0)timeExpired(i);},200);}
+function timeExpired(i){if(gameOver)return;clock[i]=0;stopClock();gameOver=true;shooting=false;status((i===0?"You":"Your opponent")+" ran out of time. "+(i===0?"Computer":"You")+" win!");if(mode==="online"&&matchChannel&&user)matchChannel.send({type:"broadcast",event:"pool-timeout",payload:{by:user.id,loser:i}});$("pool-shoot").disabled=true;}
+function ball(x,y,n=0){return {x,y,vx:0,vy:0,r:R,id:n,alive:true};}
+function rack(){balls=[ball(245,260,0)];const coords=[[690,260],[716,247],[716,273],[742,234],[742,260],[742,286],[768,221],[768,247],[768,273],[768,299],[794,208],[794,234],[794,260],[794,286],[794,312]];coords.forEach((p,i)=>balls.push(ball(p[0],p[1],i+1)));scores=[0,0];turn=0;shooting=false;gameOver=false;clock=[START_MS,START_MS];stopClock();startClock(0);$("pool-one-score").textContent="0";$("pool-two-score").textContent="0";$("pool-shoot").disabled=false;draw();renderClock();}
+function reset(modeName){if(matchChannel&&client){client.removeChannel(matchChannel);matchChannel=null;}activeMatchId=null;mode=modeName;opponentName=modeName==="ai"?"Computer":"Opponent";$("pool-one-name").textContent=modeName==="online"?"YOU":"YOU";$("pool-two-name").textContent=opponentName.toUpperCase();$("pool-player-list").style.opacity="1";rack();status(modeName==="ai"?"Your turn. Aim and take your shot.":"New game ready.");}
+function drawBall(b){ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fillStyle="#e9e7df";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#b8b5aa";ctx.stroke();ctx.beginPath();ctx.arc(b.x-4,b.y-5,4,0,Math.PI*2);ctx.fillStyle="#ffffff99";ctx.fill();if(b.id>0){ctx.beginPath();ctx.arc(b.x,b.y,5,0,Math.PI*2);ctx.fillStyle=b.id%2?"#f6d45d":"#d84d4d";ctx.fill();ctx.fillStyle="#101820";ctx.font="bold 7px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(b.id),b.x,b.y);}}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle="#55351f";ctx.fillRect(0,0,W,H);ctx.fillStyle="#c28c51";ctx.fillRect(12,12,W-24,H-24);ctx.fillStyle="#0d6248";ctx.fillRect(30,30,W-60,H-60);ctx.strokeStyle="#ffffff20";ctx.lineWidth=2;ctx.strokeRect(43,43,W-86,H-86);pockets.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,POCKET_R,0,Math.PI*2);ctx.fillStyle="#07110e";ctx.fill();ctx.strokeStyle="#b98b50";ctx.lineWidth=4;ctx.stroke();});balls.filter(b=>b.alive).forEach(drawBall);
+const cue=balls[0];if(cue&&cue.alive&&!shooting&&!gameOver&&isMyTurn()){const dx=aim.x-cue.x,dy=aim.y-cue.y,len=Math.hypot(dx,dy)||1;const ux=dx/len,uy=dy/len;ctx.setLineDash([8,7]);ctx.strokeStyle="#ffffffaa";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cue.x,cue.y);ctx.lineTo(cue.x+ux*230,cue.y+uy*230);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle="#d6b17a";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(cue.x-ux*42, cue.y-uy*42);ctx.lineTo(cue.x-ux*(85+power*1.2),cue.y-uy*(85+power*1.2));ctx.stroke();} }
+function isMyTurn(){return mode==="ai"?turn===0:mode==="online"?turn===(user?.id===playersOnline[0]?.id?0:1):false;}
+let playersOnline=[];
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function moving(){return balls.some(b=>b.alive&&Math.hypot(b.vx,b.vy)>.08);}
+function physicsStep(){let pocketed=0,scratch=false;for(const b of balls){if(!b.alive)continue;b.x+=b.vx;b.y+=b.vy;b.vx*=.986;b.vy*=.986;if(Math.hypot(b.vx,b.vy)<.035){b.vx=0;b.vy=0;}for(const p of pockets){if(Math.hypot(b.x-p.x,b.y-p.y)<POCKET_R){b.alive=false;if(b.id===0)scratch=true;else pocketed++;break;}}if(!b.alive)continue;if(b.x<R+30){b.x=R+30;b.vx=Math.abs(b.vx)*.88;}if(b.x>W-R-30){b.x=W-R-30;b.vx=-Math.abs(b.vx)*.88;}if(b.y<R+30){b.y=R+30;b.vy=Math.abs(b.vy)*.88;}if(b.y>H-R-30){b.y=H-R-30;b.vy=-Math.abs(b.vy)*.88;}}
+for(let i=0;i<balls.length;i++){const a=balls[i];if(!a.alive)continue;for(let j=i+1;j<balls.length;j++){const b=balls[j];if(!b.alive)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d===0)d=.01;if(d<a.r+b.r){const nx=dx/d,ny=dy/d,over=a.r+b.r-d;a.x-=nx*over/2;a.y-=ny*over/2;b.x+=nx*over/2;b.y+=ny*over/2;const rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rel>0){const impulse=rel*.96;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;}}}}
+return {pocketed,scratch};}
+function snapshot(){return {balls:balls.map(b=>({...b})),scores:[...scores],turn,clock:[...clock],clockRunning,clockStartedAt,gameOver};}
+function applySnapshot(s){if(!s||!Array.isArray(s.balls))return;balls=s.balls;scores=s.scores||[0,0];turn=Number(s.turn)||0;clock=s.clock||[START_MS,START_MS];gameOver=!!s.gameOver;$("pool-one-score").textContent=scores[0];$("pool-two-score").textContent=scores[1];if(gameOver)stopClock();else startClock(turn,Number(s.clockStartedAt)||Date.now());shooting=false;$("pool-shoot").disabled=gameOver||!isMyTurn();draw();renderClock();}
+function endGame(){gameOver=true;stopClock();$("pool-shoot").disabled=true;const result=scores[0]===scores[1]?"It's a tie!":(scores[0]>scores[1]?"You":"Your opponent")+" win!";status("Table cleared. "+result+" Final score: "+scores[0]+"–"+scores[1]+".");if(mode==="online"&&matchChannel&&user)matchChannel.send({type:"broadcast",event:"pool-finished",payload:{by:user.id,state:snapshot(),message:result}});}
+function settleShot(result){shooting=false;if(result.scratch){const cue=balls[0];cue.alive=true;cue.x=245;cue.y=260;cue.vx=cue.vy=0;}if(result.pocketed>0&&!result.scratch){scores[turn]+=result.pocketed;}else turn=1-turn;$("pool-one-score").textContent=scores[0];$("pool-two-score").textContent=scores[1];if(!balls.slice(1).some(b=>b.alive)){endGame();return;}if(mode==="ai"&&turn===1){status("Computer is lining up a shot…");}else status(turn===0?"Your turn. Aim and take your shot.":opponentName+"'s turn.");if(mode==="online"&&matchChannel&&user){clock[turn]=Math.max(0,clock[turn]);const s=snapshot();s.clockStartedAt=Date.now();matchChannel.send({type:"broadcast",event:"pool-state",payload:{by:user.id,state:s}});startClock(turn,s.clockStartedAt);}else startClock(turn);draw();renderClock();if(mode==="ai"&&turn===1)setTimeout(computerShot,700);}
+function animateShot(){if(!shooting)return;let result={pocketed:0,scratch:false};for(let i=0;i<3;i++){const r=physicsStep();result.pocketed+=r.pocketed;result.scratch=result.scratch||r.scratch;}draw();if(moving()){animFrame=requestAnimationFrame(animateShot);}else settleShot(result);}
+function shoot(){if(gameOver||shooting||!isMyTurn())return;const cue=balls[0];if(!cue?.alive)return;if(mode==="online"){clock[turn]=clockValue(turn);if(clock[turn]<=0){timeExpired(turn);return;}}const dx=aim.x-cue.x,dy=aim.y-cue.y,len=Math.hypot(dx,dy)||1;const force=power/100*17;cue.vx=dx/len*force;cue.vy=dy/len*force;shooting=true;$("pool-shoot").disabled=true;status("Balls are moving…");if(mode==="online"&&matchChannel&&user){matchChannel.send({type:"broadcast",event:"pool-shot",payload:{by:user.id,aim,power,clock:[...clock],startedAt:Date.now()}});}animateShot();}
+function computerShot(){if(mode!=="ai"||gameOver||turn!==1)return;const cue=balls[0],targets=balls.filter(b=>b.id>0&&b.alive);if(!targets.length){endGame();return;}const target=targets[Math.floor(Math.random()*targets.length)];aim={x:target.x+(Math.random()-.5)*70,y:target.y+(Math.random()-.5)*70};power=35+Math.random()*45;$("pool-power").value=String(Math.round(power));$("pool-power-value").textContent=Math.round(power)+"%";draw();shoot();}
+function pointer(e){const rect=canvas.getBoundingClientRect();aim={x:clamp((e.clientX-rect.left)/rect.width*W,0,W),y:clamp((e.clientY-rect.top)/rect.height*H,0,H)};draw();}
+canvas.addEventListener("pointermove",e=>{if(!shooting&&!gameOver&&isMyTurn())pointer(e);});canvas.addEventListener("pointerdown",e=>{if(!shooting&&!gameOver&&isMyTurn())pointer(e);});
+$("pool-power").addEventListener("input",e=>{power=Number(e.target.value);$("pool-power-value").textContent=power+"%";draw();});
+$("pool-shoot").addEventListener("click",shoot);
+$("pool-play-ai").addEventListener("click",()=>{if(mode==="online"&&activeMatchId&&!gameOver){status("Finish your online match before starting a computer game.");return;}reset("ai");});
+$("pool-reset").addEventListener("click",()=>{if(mode==="online"&&activeMatchId&&!gameOver){status("Finish your online match before starting a new one.");return;}reset("ai");});
+function flattenPresence(){if(!lobby)return[];const found=new Map();Object.values(lobby.presenceState()).flat().forEach(p=>{if(p?.userId&&p.userId!==user?.id&&p.isPublic===true)found.set(p.userId,{id:p.userId,username:String(p.username||"Player")});});return [...found.values()].sort((a,b)=>a.username.localeCompare(b.username));}
+function renderPlayers(){if(!user)return;const ps=flattenPresence();$("pool-player-list").replaceChildren();if(!ps.length){const p=document.createElement("p");p.className="chess-empty";p.textContent="No other public players are in Pool right now."; $("pool-player-list").append(p);return;}ps.forEach(p=>{const row=document.createElement("div");row.className="chess-player-row";const name=document.createElement("span");name.className="chess-player-name";name.textContent=p.username;const btn=document.createElement("button");btn.className="secondary-button chess-challenge-button";btn.textContent="CHALLENGE";btn.addEventListener("click",()=>sendChallenge(p));row.append(name,btn);$("pool-player-list").append(row);});}
+async function sendChallenge(p){if(!lobby||!user){$("pool-online-status").textContent="Sign in to challenge another player.";return;}if(mode==="online"&&activeMatchId){$("pool-online-status").textContent="Finish your current match first.";return;}const challengeId=crypto.randomUUID();outgoingChallenge={challengeId,targetName:p.username};$("pool-online-status").textContent="Challenge sent to "+p.username+"…";const {error}=await lobby.send({type:"broadcast",event:"pool-challenge",payload:{challengeId,targetId:p.id,fromId:user.id,fromName:profile.username}});if(error){outgoingChallenge=null;$("pool-online-status").textContent="Could not send challenge. Try again.";}}
+function showInvite(p){if(mode==="online"&&activeMatchId)return;pendingInvite=p;$("pool-invite-text").textContent=p.fromName+" challenged you to a Pool game. Each player gets five minutes total."; $("pool-invite-card").classList.remove("hidden");}
+async function answerInvite(accept){if(!pendingInvite)return;const p=pendingInvite;pendingInvite=null;$("pool-invite-card").classList.add("hidden");await lobby.send({type:"broadcast",event:"pool-challenge-response",payload:{challengeId:p.challengeId,targetId:p.fromId,fromId:user.id,accepted:accept}});if(accept)beginOnline({id:p.challengeId,opponent:p.fromName,seat:1});else $("pool-online-status").textContent="Challenge declined.";}
+async function beginOnline(info){if(!user||!client)return;if(matchChannel)await client.removeChannel(matchChannel);activeMatchId=info.id;mode="online";opponentName=info.opponent;$("pool-two-name").textContent=opponentName.toUpperCase();playersOnline=info.seat===0?[{id:user.id},{id:info.opponentId}]:[{id:info.opponentId},{id:user.id}];rack();turn=0;clock=[START_MS,START_MS];stopClock();startClock(0);$("pool-online-status").textContent="Online match with "+opponentName+". You have five minutes total.";matchChannel=client.channel("arcade-pool-match-"+info.id);
+matchChannel.on("broadcast",{event:"pool-shot"},msg=>{const p=msg.payload;if(!p||p.by===user.id||activeMatchId!==info.id)return;aim=p.aim;power=p.power;clock=p.clock||clock;const cue=balls[0];const dx=aim.x-cue.x,dy=aim.y-cue.y,len=Math.hypot(dx,dy)||1;cue.vx=dx/len*(power/100*17);cue.vy=dy/len*(power/100*17);shooting=true;$("pool-shoot").disabled=true;animateShot();})
+.on("broadcast",{event:"pool-state"},msg=>{const p=msg.payload;if(p?.by!==user.id&&activeMatchId===info.id)applySnapshot(p.state);})
+.on("broadcast",{event:"pool-timeout"},msg=>{const p=msg.payload;if(p?.by!==user.id&&activeMatchId===info.id){gameOver=true;stopClock();status("Your opponent ran out of time. You win!");$("pool-shoot").disabled=true;}})
+.on("broadcast",{event:"pool-finished"},msg=>{const p=msg.payload;if(p?.by!==user.id&&activeMatchId===info.id){applySnapshot(p.state);gameOver=true;stopClock();status("Match finished. "+(p.message||""));}})
+.subscribe(st=>{if(st==="SUBSCRIBED"){status("Online match connected. Your turn.");startClock(turn);}else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")status("Connection lost. Do not close this page until the match reconnects.");});}
+async function setupRealtime(){const {data}=await client.auth.getSession();user=data?.session?.user||null;if(!user){$("pool-online-status").textContent="Sign in to see other players and challenge them. Computer mode is available without an account.";return;}const {data:row,error}=await client.from("profiles").select("id,username,is_profile_public").eq("id",user.id).maybeSingle();if(error||!row){$("pool-online-status").textContent="Could not load your Arcade profile. Refresh to retry.";return;}profile=row;lobby=client.channel("arcade-pool-lobby");lobby.on("presence",{event:"sync"},renderPlayers).on("broadcast",{event:"pool-challenge"},msg=>{const p=msg.payload;if(p?.targetId===user.id&&p.fromId!==user.id)showInvite(p);}).on("broadcast",{event:"pool-challenge-response"},msg=>{const p=msg.payload;if(!outgoingChallenge||p?.challengeId!==outgoingChallenge.challengeId||p.targetId!==user.id)return;if(p.accepted){const info={id:p.challengeId,opponent:outgoingChallenge.targetName,opponentId:p.fromId,seat:0};outgoingChallenge=null;beginOnline(info);}else{$("pool-online-status").textContent=outgoingChallenge.targetName+" declined.";outgoingChallenge=null;}}).subscribe(async st=>{if(st==="SUBSCRIBED"){await lobby.track({userId:user.id,username:profile.username,isPublic:profile.is_profile_public===true,joinedAt:new Date().toISOString()});$("pool-online-status").textContent=profile.is_profile_public?"You're in the Pool room. Public players can challenge you.":"Your profile is private, so you won't appear in the public player list.";renderPlayers();}else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")$("pool-online-status").textContent="Could not connect to the Pool room. Refresh to retry.";});}
+$("pool-accept").addEventListener("click",()=>answerInvite(true));$("pool-decline").addEventListener("click",()=>answerInvite(false));
+const cfg=window.SUPABASE_CONFIG||{};if(window.supabase&&cfg.url&&cfg.anonKey){client=window.supabase.createClient(cfg.url,cfg.anonKey);setupRealtime().catch(e=>{console.error(e);$("pool-online-status").textContent="Online room unavailable.";});}else $("pool-online-status").textContent="Online play is unavailable because Arcade account services are not configured.";
+reset("none");$("pool-shoot").disabled=true;
+window.addEventListener("beforeunload",()=>{if(lobby)lobby.untrack();if(clockInterval)clearInterval(clockInterval);if(animFrame)cancelAnimationFrame(animFrame);if(matchChannel&&client)client.removeChannel(matchChannel);});
 })();
