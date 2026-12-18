@@ -62,6 +62,13 @@ export default {
     if (!authResponse.ok) {
       return json({ error: "Your sign-in expired. Please sign in again." }, 401, allowedOrigin);
     }
+    let account;
+    try { account = await authResponse.json(); } catch {
+      return json({ error: "Alfred could not verify your account. Please sign in again." }, 401, allowedOrigin);
+    }
+    if (!account?.id || account.is_anonymous === true) {
+      return json({ error: "Alfred is available only to registered ARCADE accounts. Please create an account or sign in." }, 403, allowedOrigin);
+    }
 
     let body;
     try {
@@ -89,6 +96,34 @@ export default {
       return json({ error: "The latest message must be from you." }, 400, allowedOrigin);
     }
 
+    // Atomically reserve one monthly message for this registered account.
+    let quotaResponse;
+    try {
+      quotaResponse = await fetch(env.SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1/rpc/reserve_alfred_message", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + accessToken,
+          "apikey": env.SUPABASE_ANON_KEY,
+          "Content-Type": "application/json"
+        },
+        body: "{}"
+      });
+    } catch {
+      return json({ error: "Alfred could not check your monthly message allowance. Please try again." }, 503, allowedOrigin);
+    }
+    if (!quotaResponse.ok) {
+      console.error("Alfred quota check failed:", await quotaResponse.text());
+      return json({ error: "Alfred could not check your monthly message allowance. Please try again." }, 503, allowedOrigin);
+    }
+    let quota;
+    try { quota = await quotaResponse.json(); } catch { quota = null; }
+    if (!quota || quota.allowed !== true) {
+      return json({
+        error: "You've used all " + Number(quota?.limit || 0) + " of your Alfred messages this month. Your allowance will update next month based on usage.",
+        usage: quota
+      }, 429, allowedOrigin);
+    }
+
     try {
       const result = await env.AI.run(MODEL, {
         messages,
@@ -99,7 +134,10 @@ export default {
       if (typeof reply !== "string" || !reply.trim()) {
         return json({ error: "Alfred couldn't create a reply. Please try again." }, 502, allowedOrigin);
       }
-      return json({ reply: reply.trim().slice(0, 10000) }, 200, allowedOrigin);
+      return json({
+        reply: reply.trim().slice(0, 10000),
+        usage: quota
+      }, 200, allowedOrigin);
     } catch (error) {
       console.error("Workers AI request failed:", error);
       return json({ error: "Alfred is temporarily busy or the free daily AI allowance may have been reached. Please try again later." }, 503, allowedOrigin);
