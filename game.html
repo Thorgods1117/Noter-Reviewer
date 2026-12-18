@@ -11,7 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="game.js?v=20261218-activity2"></script>
+  <script defer src="game.js?v=20261218-report1"></script>
   <script defer src="community-notifications.js?v=20261218-2"></script>
 </head>
 
@@ -95,6 +95,47 @@
     </section>
 
     <div id="game-message" class="game-message hidden"></div>
+
+    <section class="game-report-section" aria-labelledby="game-report-heading">
+      <div class="game-report-intro">
+        <div>
+          <p class="eyebrow">HELP IMPROVE ARCADE</p>
+          <h2 id="game-report-heading">Something wrong with this game?</h2>
+          <p>Send a report so we can look into it. You can report games that are not working.</p>
+        </div>
+        <button id="open-game-report" class="secondary-button" type="button" aria-expanded="false" aria-controls="game-report-form">⚑ REPORT GAME</button>
+      </div>
+
+      <form id="game-report-form" class="game-report-form hidden">
+        <label for="game-report-type">What is the issue?</label>
+        <select id="game-report-type" name="issue_type" required>
+          <option value="not_working">Game is not working</option>
+          <option value="bug">I found a bug</option>
+          <option value="other">Other issue</option>
+        </select>
+
+        <label for="game-report-device">What device are you using?</label>
+        <select id="game-report-device" name="device" required>
+          <option value="">Choose your device</option>
+          <option value="Chromebook">Chromebook</option>
+          <option value="Windows PC">Windows PC</option>
+          <option value="Mac">Mac</option>
+          <option value="iPhone">iPhone</option>
+          <option value="Android phone">Android phone</option>
+          <option value="iPad / tablet">iPad / tablet</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <label for="game-report-details">Anything else we should know? <span>(optional)</span></label>
+        <textarea id="game-report-details" name="details" rows="3" maxlength="1500" placeholder="Tell us what happened..."></textarea>
+
+        <div class="game-report-actions">
+          <button id="submit-game-report" class="hero-button" type="submit">SUBMIT REPORT</button>
+          <button id="cancel-game-report" class="secondary-button" type="button">CANCEL</button>
+        </div>
+        <p id="game-report-status" class="game-report-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
 
     <div class="player-bottom">
       <span>Having trouble? Try refreshing the page.</span>
