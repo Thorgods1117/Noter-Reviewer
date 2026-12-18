@@ -11,7 +11,7 @@ let pendingInvite=null,outgoingChallenge=null,opponentName="Computer",lastShotAt
 function status(t){$("pool-status").textContent=t;}
 function clockValue(i){return Math.max(0,clock[i]-(clockRunning===i&&clockStartedAt?Date.now()-clockStartedAt:0));}
 function fmt(ms){const s=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
-function renderClock(){for(let i=0;i<2;i++){const n=$("pool-clock");if(n)n.textContent=fmt(clockValue(turn));$("pool-player-"+(i===0?"one":"two")).classList.toggle("is-active",!gameOver&&turn===i);}$("pool-clock").parentElement.classList.toggle("is-low",!gameOver&&clockValue(turn)<=15000);}
+function renderClock(){for(let i=0;i<2;i++){const side=i===0?"one":"two";const n=$("pool-"+side+"-clock");if(n)n.textContent=fmt(clockValue(i));$("pool-player-"+side).classList.toggle("is-active",!gameOver&&turn===i);$("pool-player-"+side).classList.toggle("is-low",!gameOver&&clockValue(i)<=15000);}const active=$("pool-clock");if(active)active.textContent=fmt(clockValue(turn));$("pool-clock").parentElement.classList.toggle("is-low",!gameOver&&clockValue(turn)<=15000);}
 function stopClock(){if(clockInterval)clearInterval(clockInterval);clockInterval=null;if(clockRunning>=0){clock[clockRunning]=clockValue(clockRunning);}clockRunning=-1;clockStartedAt=0;renderClock();}
 function startClock(i,stamp=Date.now()){if(gameOver)return;if(clockInterval)clearInterval(clockInterval);clockRunning=i;clockStartedAt=Number(stamp)||Date.now();renderClock();clockInterval=setInterval(()=>{renderClock();if(clockValue(i)<=0)timeExpired(i);},200);}
 function myIndex(){return mode==="online"?(user?.id===playersOnline[0]?.id?0:1):0;}
