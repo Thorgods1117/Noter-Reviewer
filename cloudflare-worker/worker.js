@@ -35,9 +35,13 @@ export default {
     }
 
     if (!allowedOrigin) return new Response("Forbidden", { status: 403 });
-    if (new URL(request.url).pathname !== "/chat") return json({ error: "Not found." }, 404, allowedOrigin);
+    const route = new URL(request.url).pathname;
+    if (!["/chat", "/upload"].includes(route)) return json({ error: "Not found." }, 404, allowedOrigin);
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, allowedOrigin);
-    if (!env.AI || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+    if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+      return json({ error: "The service is not fully configured yet." }, 503, allowedOrigin);
+    }
+    if (route === "/chat" && !env.AI) {
       return json({ error: "Alfred's AI service is not fully configured yet." }, 503, allowedOrigin);
     }
 
@@ -62,6 +66,88 @@ export default {
     }
     if (!account?.id || account.is_anonymous === true) {
       return json({ error: "Alfred is available only to registered ARCADE accounts. Please create an account or sign in." }, 403, allowedOrigin);
+    }
+
+    if (route === "/upload") {
+      if (!env.GITHUB_TOKEN) return json({ error: "GitHub Storage is not configured yet. Ask the site owner to finish setup." }, 503, allowedOrigin);
+
+      let profileResponse;
+      try {
+        profileResponse = await fetch(env.SUPABASE_URL.replace(/\/$/, "") +
+          "/rest/v1/profiles?id=eq." + encodeURIComponent(account.id) + "&select=role", {
+            headers: {
+              "Authorization": "Bearer " + accessToken,
+              "apikey": env.SUPABASE_ANON_KEY
+            }
+          });
+      } catch {
+        return json({ error: "Your staff permissions could not be checked. Please try again." }, 503, allowedOrigin);
+      }
+      if (!profileResponse.ok) {
+        console.error("Staff role lookup failed:", await profileResponse.text());
+        return json({ error: "Your staff permissions could not be checked." }, 503, allowedOrigin);
+      }
+      let profiles = [];
+      try { profiles = await profileResponse.json(); } catch {}
+      const role = Array.isArray(profiles) ? profiles[0]?.role : null;
+      if (!["owner", "admin", "moderator", "co-designer"].includes(role)) {
+        return json({ error: "Only authorized ARCADE staff can upload game files." }, 403, allowedOrigin);
+      }
+
+      let upload;
+      try { upload = await request.json(); } catch {
+        return json({ error: "The upload request could not be read." }, 400, allowedOrigin);
+      }
+      const path = typeof upload.path === "string" ? upload.path : "";
+      const encoded = typeof upload.content === "string" ? upload.content : "";
+      const declaredSize = Number(upload.size);
+      if (!/^games\/[0-9a-f-]{36}\/[A-Za-z0-9._/-]+$/.test(path) ||
+          path.split("/").some(part => !part || part === "." || part === ".." || part.startsWith(".")) ||
+          path.includes("//")) {
+        return json({ error: "The game file path is invalid." }, 400, allowedOrigin);
+      }
+      if (!Number.isSafeInteger(declaredSize) || declaredSize < 1 || declaredSize > 15 * 1024 * 1024) {
+        return json({ error: "Each uploaded file must be 15 MB or smaller." }, 413, allowedOrigin);
+      }
+      if (!encoded || encoded.length > 21 * 1024 * 1024 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
+        return json({ error: "The uploaded file data is invalid or too large." }, 413, allowedOrigin);
+      }
+      let actualSize;
+      try { actualSize = atob(encoded).length; } catch {
+        return json({ error: "The uploaded file data is not valid Base64." }, 400, allowedOrigin);
+      }
+      if (actualSize !== declaredSize) return json({ error: "The uploaded file size did not match." }, 400, allowedOrigin);
+
+      const githubPath = path.split("/").map(encodeURIComponent).join("/");
+      let githubResponse;
+      try {
+        githubResponse = await fetch("https://api.github.com/repos/Thorgods1117/arcade-game-files/contents/" + githubPath, {
+          method: "PUT",
+          headers: {
+            "Authorization": "Bearer " + env.GITHUB_TOKEN,
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "ARCADE-Game-Uploader",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: "Add ARCADE game file " + path.split("/").pop(),
+            content: encoded,
+            branch: "main"
+          })
+        });
+      } catch {
+        return json({ error: "GitHub could not be reached. Please try again." }, 503, allowedOrigin);
+      }
+      if (!githubResponse.ok) {
+        const details = await githubResponse.text();
+        console.error("GitHub upload failed:", githubResponse.status, details.slice(0, 1000));
+        if (githubResponse.status === 401 || githubResponse.status === 403) {
+          return json({ error: "GitHub rejected the upload token or its repository permissions. Check the GITHUB_TOKEN secret." }, 502, allowedOrigin);
+        }
+        return json({ error: "GitHub could not save this file (HTTP " + githubResponse.status + "). Check the repository and try again." }, 502, allowedOrigin);
+      }
+      return json({ uploaded: true, path }, 200, allowedOrigin);
     }
 
     let body;
