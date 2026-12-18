@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>Leaderboards — Arcade</title>
+  <link rel="stylesheet" href="styles.css?v=20261217f">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="config.js"></script>
+  <script defer src="leaderboards.js?v=20261218-1"></script>
+  <style>
+    .leaderboard-page{width:min(1100px,calc(100% - 36px));margin:54px auto 80px}
+    .leaderboard-intro{margin-bottom:30px}
+    .leaderboard-intro h1{font-size:clamp(38px,7vw,64px);margin:8px 0}
+    .leaderboard-intro h1 span{color:var(--cyan)}
+    .leaderboard-intro p:last-child{color:var(--muted);max-width:650px;line-height:1.6}
+    .leaderboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .leaderboard-panel{padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}
+    .leaderboard-panel h2{font-size:16px;letter-spacing:.5px;margin:0 0 18px}
+    .leaderboard-panel ol{list-style:none;padding:0;margin:0;display:grid;gap:0}
+    .leaderboard-panel li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:13px}
+    .leaderboard-rank{color:var(--muted);font:12px var(--mono,monospace)}
+    .leaderboard-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .leaderboard-score{color:var(--cyan);font:12px var(--mono,monospace);white-space:nowrap}
+    .leaderboard-empty{display:block!important;color:var(--muted);padding:12px 0!important}
+    .leaderboard-status{color:var(--muted);margin:18px 0;font-size:13px}
+    @media(max-width:700px){.leaderboard-grid{grid-template-columns:1fr}.leaderboard-panel{padding:18px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand brand-icon-only" href="./" aria-label="Arcade home"><span class="brand-mark">✦</span></a>
+    <a class="community-link" href="./">← BACK TO HOME</a>
+    <div class="topbar-right"><span class="live-dot"></span><span class="topbar-label">ARCADE COMMUNITY</span></div>
+  </header>
+  <main class="leaderboard-page">
+    <section class="leaderboard-intro">
+      <p class="eyebrow">ARCADE COMMUNITY</p>
+      <h1>THE <span>LEADERBOARDS.</span></h1>
+      <p>Top 10 players in each category. Rankings update as signed-in players build activity. Only public profiles that share activity are shown.</p>
+    </section>
+    <p id="leaderboard-status" class="leaderboard-status">Loading leaderboards…</p>
+    <div class="leaderboard-grid">
+      <section class="leaderboard-panel"><h2>MOST PLAY TIME</h2><ol id="leaderboard-play-time"><li class="leaderboard-empty">Loading…</li></ol></section>
+      <section class="leaderboard-panel"><h2>LONGEST DAILY STREAK</h2><ol id="leaderboard-daily-streak"><li class="leaderboard-empty">Loading…</li></ol></section>
+      <section class="leaderboard-panel"><h2>LONGEST SINGLE SESSION</h2><ol id="leaderboard-longest-session"><li class="leaderboard-empty">Loading…</li></ol></section>
+      <section class="leaderboard-panel"><h2>MOST COMMUNITY MESSAGES</h2><ol id="leaderboard-messages"><li class="leaderboard-empty">Loading…</li></ol></section>
+    </div>
+  </main>
+  <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">ARCADE COMMUNITY</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
+</body>
+</html>
