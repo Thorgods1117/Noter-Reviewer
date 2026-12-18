@@ -2,7 +2,7 @@
   "use strict";
   const cfg=window.SUPABASE_CONFIG||{};
   const NEWS_KEY="arcade-news-last-seen-version";
-  const NEWS_VERSION="v19.0.3";
+  const NEWS_VERSION="v19.0.4";
   const client=(window.supabase&&cfg.url&&cfg.anonKey)?window.supabase.createClient(cfg.url,cfg.anonKey):null;
   let userId=null, channel=null, toastTimer=null;
   const seen=new Set();
