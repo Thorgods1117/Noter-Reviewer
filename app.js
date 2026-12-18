@@ -539,9 +539,12 @@
       client.auth.getSession().then(({ data }) => applySession(data?.session || null));
       client.auth.onAuthStateChange((_event, session) => applySession(session));
 
+      // Only download fields needed to build the homepage cards.
+      // Selecting * also downloaded the full HTML game source for every row,
+      // which can make the homepage extremely slow as the game library grows.
       const { data, error } = await client
         .from(cfg.table || "Games")
-        .select("*")
+        .select('id, "Name of Game", Genre, "On Home Page?", Academic, "Game Preview"')
         .order("id", { ascending: true });
 
       if (error) throw error;
