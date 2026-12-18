@@ -390,6 +390,104 @@
     });
   }
 
+
+  function formatActivityTime(seconds) {
+    const total = Math.max(0, Number(seconds) || 0);
+    if (total < 3600) return Math.floor(total / 60) + "m";
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    return hours + "h " + minutes + "m";
+  }
+
+  function localDateString(date = new Date()) {
+    return date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,"0") + "-" + String(date.getDate()).padStart(2,"0");
+  }
+
+  async function loadArcadeActivity(client, session) {
+    const signInNote = $("activity-signin-note");
+    const streakCard = $("my-streak-card");
+    const recapButton = $("monthly-recap-open");
+    if (signInNote) signInNote.classList.toggle("hidden", !!session?.user);
+    if (streakCard) streakCard.classList.toggle("hidden", !session?.user);
+    if (recapButton) recapButton.classList.add("hidden");
+
+    const lists = {
+      play_time: $("leaderboard-play-time"),
+      daily_streak: $("leaderboard-daily-streak"),
+      longest_session: $("leaderboard-longest-session"),
+      messages: $("leaderboard-messages")
+    };
+    const { data: ranks, error: rankError } = await client.rpc("get_arcade_leaderboards");
+    if (rankError) {
+      console.warn("Could not load Arcade leaderboards:", rankError.message);
+      Object.values(lists).forEach(list => { if(list) list.innerHTML='<li class="leaderboard-empty">Leaderboard unavailable.</li>'; });
+    } else {
+      Object.entries(lists).forEach(([key,list]) => {
+        if(!list)return;
+        list.replaceChildren();
+        const rows=(ranks||[]).filter(row=>row.leaderboard===key);
+        if(!rows.length){const li=document.createElement("li");li.className="leaderboard-empty";li.textContent="No scores yet.";list.append(li);return;}
+        rows.forEach((row,index)=>{
+          const li=document.createElement("li"),name=document.createElement("span"),score=document.createElement("span");
+          name.className="leader-name";name.textContent=(index+1)+". "+row.username;
+          score.className="leader-score";
+          score.textContent=key==="play_time"||key==="longest_session"?formatActivityTime(row.score):key==="daily_streak"?row.score+" days":Number(row.score).toLocaleString();
+          li.append(name,score);list.append(li);
+        });
+      });
+    }
+
+    if(!session?.user)return;
+    const {data:latest,error}=await client.from("user_activity_daily").select("activity_date,streak_count").eq("user_id",session.user.id).order("activity_date",{ascending:false}).limit(1).maybeSingle();
+    if(error)console.warn("Could not load your daily streak:",error.message);
+    if(streakCard){
+      const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+      const isCurrent=latest && latest.activity_date>=localDateString(yesterday);
+      $("my-streak-value").textContent=(isCurrent?latest.streak_count:0)+" "+((isCurrent?latest.streak_count:0)===1?"DAY":"DAYS");
+      $("my-streak-caption").textContent=isCurrent?"Keep playing on consecutive days to grow your streak.":"Play a game while signed in today to start a new streak.";
+    }
+    await maybeShowMonthlyRecap(client,session);
+  }
+
+  async function maybeShowMonthlyRecap(client,session) {
+    const now=new Date(),tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    if(tomorrow.getMonth()===now.getMonth())return;
+    const monthKey="arcade-wrapped-seen-"+now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+    let seen=false;try{seen=localStorage.getItem(monthKey)==="yes";}catch(_){}
+    const button=$("monthly-recap-open");
+    if(button){button.classList.remove("hidden");button.onclick=()=>openMonthlyRecap(client,session,now.getFullYear(),now.getMonth()+1,monthKey);}
+    if(seen)return;
+    await openMonthlyRecap(client,session,now.getFullYear(),now.getMonth()+1,monthKey);
+  }
+
+  async function openMonthlyRecap(client,session,year,month,monthKey) {
+    if(document.getElementById("arcade-wrapped-backdrop"))return;
+    const {data,error}=await client.rpc("get_my_arcade_monthly_recap",{p_year:year,p_month:month});
+    if(error){console.warn("Monthly recap unavailable:",error.message);return;}
+    const stats=Array.isArray(data)?data[0]:data;
+    if(!stats)return;
+    const minutes=Math.floor((Number(stats.play_seconds)||0)/60);
+    const hours=Math.floor(minutes/60),remaining=minutes%60;
+    const slides=[
+      {label:"YOUR ARCADE RECAP",title:"YOUR MONTH.<br>YOUR HIGHLIGHTS.",value:"✦",caption:"Here’s what you got up to on ARCADE in "+new Date(year,month-1,1).toLocaleString(undefined,{month:"long",year:"numeric"})+"."},
+      {label:"TIME PLAYED",title:"YOU SPENT",value:hours?hours+"h "+remaining+"m":minutes+"m",caption:"of active game time. Only time with a game page visible is counted."},
+      {label:"DAYS ACTIVE",title:"YOU SHOWED UP",value:Number(stats.active_days)||0,caption:"different days with tracked game activity."},
+      {label:"GAMES STARTED",title:"YOU PRESSED PLAY",value:Number(stats.games_started)||0,caption:"tracked game sessions started this month."},
+      {label:"LONGEST SESSION",title:"YOUR LONGEST RUN",value:formatActivityTime(stats.longest_session_seconds),caption:"was your longest continuous active game session."},
+      {label:"DAILY STREAK",title:"CONSISTENCY COUNTS",value:(Number(stats.best_streak)||0)+" days",caption:"was your longest streak during the month."},
+      {label:"COMMUNITY",title:"YOU HAD A VOICE",value:Number(stats.messages_sent)||0,caption:"community messages sent this month. Thanks for being part of ARCADE."}
+    ];
+    let current=0;
+    const backdrop=document.createElement("div");backdrop.id="arcade-wrapped-backdrop";backdrop.className="arcade-wrapped-backdrop";
+    backdrop.innerHTML='<section class="arcade-wrapped-card" role="dialog" aria-modal="true" aria-label="Your monthly Arcade recap"><div><div class="arcade-wrapped-kicker" id="wrapped-label"></div><div class="arcade-wrapped-progress"><span id="wrapped-progress"></span></div><h2 id="wrapped-title"></h2><div class="arcade-wrapped-value" id="wrapped-value"></div><p class="arcade-wrapped-caption" id="wrapped-caption"></p></div><div class="arcade-wrapped-actions"><button type="button" class="secondary-button" id="wrapped-close">CLOSE</button><button type="button" class="hero-button" id="wrapped-next">PLAY RECAP →</button></div></section>';
+    document.body.append(backdrop);
+    const show=()=>{const slide=slides[current];$("wrapped-label").textContent=slide.label;$("wrapped-title").innerHTML=slide.title;$("wrapped-value").textContent=slide.value;$("wrapped-caption").textContent=slide.caption;$("wrapped-progress").style.width=((current+1)/slides.length*100)+"%";$("wrapped-next").textContent=current===slides.length-1?"FINISH ↗":"NEXT →";};
+    const close=()=>{try{localStorage.setItem(monthKey,"yes");}catch(_){}backdrop.remove();};
+    $("wrapped-close").addEventListener("click",close);
+    $("wrapped-next").addEventListener("click",()=>{if(current<slides.length-1){current++;show();}else close();});
+    show();
+  }
+
   async function init() {
     const cfg = window.SUPABASE_CONFIG || {};
 
@@ -417,6 +515,7 @@
         currentSession = session || null;
         updateCommunityNav(currentSession);
         renderFavorites();
+        loadArcadeActivity(client, currentSession);
       };
       client.auth.getSession().then(({ data }) => applySession(data?.session || null));
       client.auth.onAuthStateChange((_event, session) => applySession(session));
