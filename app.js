@@ -415,7 +415,7 @@
       if(flame){
         const streak=isCurrent?(Number(latest.streak_count)||0):0;
         const size=streak>=100?112:streak>=60?96:streak>=30?84:streak>=14?72:streak>=7?62:streak>=3?54:streak>=1?48:40;
-        const level=streak>=30?"blazing":streak>=7?"hot":streak>=1?"warm":"cold";
+        const level=streak>=100?"tier-100":streak>=60?"tier-60":streak>=30?"tier-30":streak>=7?"hot":streak>=1?"warm":"cold";
         flame.textContent=streak>=1?"🔥":"✦";
         flame.style.setProperty("--flame-size",size+"px");
         flame.className="streak-flame streak-"+level;
