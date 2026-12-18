@@ -27,6 +27,9 @@
   let enginePromise = null;
   let conversationListLoadSequence = 0;
   let latestUsage = null;
+  let latestProvider = "";
+  let selectedImage = null;
+  let selectedImageUrl = "";
 
   function createAlfredCharacter() {
     const wrapper = document.createElement("span");
@@ -85,10 +88,11 @@
     sendButton.disabled = value;
     $("alfred-new-chat").disabled = value;
     input.disabled = value;
+    $("alfred-attach-button").disabled = value;
     sendButton.textContent = value ? "THINKING..." : "SEND ↗";
   }
 
-  function appendMessage(message) {
+  function appendMessage(message, imageUrl) {
     clearWelcome();
     const row = document.createElement("article");
     row.className = "alfred-message alfred-message-" + (message.role === "assistant" ? "assistant" : "user");
@@ -104,6 +108,13 @@
     content.className = "alfred-message-text";
     content.textContent = message.content || "";
     body.append(name, content);
+    if (imageUrl) {
+      const image = document.createElement("img");
+      image.className = "alfred-message-image";
+      image.src = imageUrl;
+      image.alt = "Image attached to this message";
+      body.append(image);
+    }
     row.append(avatar, body);
     messagesBox.append(row);
     messagesBox.scrollTop = messagesBox.scrollHeight;
@@ -203,7 +214,7 @@
 
   const SYSTEM_PROMPT = "You are Alfred, the friendly AI assistant for the ARCADE games website. Be clear, patient, helpful, and age-appropriate. The user may be a minor. Help with games, ARCADE, learning, coding, and everyday questions. Do not request passwords, home addresses, phone numbers, school details, or account credentials. Do not provide instructions for self-harm, dangerous activities, weapons, drugs, sexual content, or wrongdoing. If a user may be in immediate danger, encourage them to contact a trusted adult or emergency services. Be honest about uncertainty and never claim to access account data.";
 
-  async function askAlfred(history) {
+  async function askAlfred(history, image) {
     const messages = history.slice(-10).map(item => ({
       role: item.role,
       content: String(item.content || "").slice(0, 1600)
@@ -218,7 +229,7 @@
           "Content-Type": "application/json",
           "Authorization": "Bearer " + accessToken
         },
-        body: JSON.stringify({ messages })
+        body: JSON.stringify({ messages, image: image || null })
       });
       let result = {};
       try { result = await response.json(); } catch (_) {}
@@ -227,6 +238,7 @@
         throw new Error(result.error || "Alfred's cloud AI is temporarily unavailable.");
       }
       latestUsage = result.usage || null;
+      latestProvider = result.provider || "Cloud AI";
       return String(result.reply || "").trim();
     }
 
@@ -260,17 +272,21 @@
         deleteButton.classList.remove("hidden");
       }
 
-      storedUserMessage = { role: "user", content: text };
+      const imageForRequest = selectedImage ? await readSelectedImage() : null;
+      const imageUrlForMessage = selectedImageUrl;
+      const savedContent = text + (imageForRequest ? "\\n[Image attached]" : "");
+      storedUserMessage = { role: "user", content: savedContent };
       const { data: savedMessage, error: saveError } = await client.from("alfred_messages")
-        .insert({ conversation_id: activeConversationId, user_id: user.id, role: "user", content: text })
+        .insert({ conversation_id: activeConversationId, user_id: user.id, role: "user", content: savedContent })
         .select("id,role,content,created_at").single();
       if (saveError) throw saveError;
-      appendMessage(savedMessage);
+      appendMessage(savedMessage, imageUrlForMessage);
       activeMessages.push(storedUserMessage);
       input.value = "";
+      clearSelectedImage();
       setStatus(ALFRED_API_URL ? "Alfred is thinking using Cloudflare AI..." : "Alfred is thinking using the temporary local AI backup...");
 
-      const reply = await askAlfred(activeMessages);
+      const reply = await askAlfred(activeMessages, imageForRequest);
       if (!reply) throw new Error("Alfred couldn't create a reply. Please try again.");
       const { data: assistantMessage, error: assistantError } = await client.from("alfred_messages")
         .insert({ conversation_id: activeConversationId, user_id: user.id, role: "assistant", content: reply.slice(0, 12000) })
@@ -280,7 +296,7 @@
       appendMessage(assistantMessage);
       await client.from("alfred_conversations").update({ updated_at: new Date().toISOString() }).eq("id", activeConversationId);
       setStatus(ALFRED_API_URL
-        ? "Alfred replied using Cloudflare AI." + (latestUsage ? " " + latestUsage.remaining + " of " + latestUsage.limit + " messages left this month." : "")
+        ? "Alfred replied using " + (latestProvider || "cloud AI") + "." + (latestUsage ? " " + latestUsage.remaining + " of " + latestUsage.limit + " messages left this month." : "")
         : "Alfred replied using the temporary local backup.");
       await loadConversationList();
     } catch (error) {
@@ -332,13 +348,73 @@
       : "Cloud AI setup is pending. Alfred temporarily uses the local backup until the Worker is connected.");
   }
 
+  function clearSelectedImage() {
+    selectedImage = null;
+    if (selectedImageUrl) URL.revokeObjectURL(selectedImageUrl);
+    selectedImageUrl = "";
+    $("alfred-file-input").value = "";
+    $("alfred-attachment-preview").replaceChildren();
+    $("alfred-attachment-preview").classList.add("hidden");
+    $("alfred-file-label").textContent = "Cloudflare primary · Gemini backup";
+  }
+
+  function readSelectedImage() {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        const comma = dataUrl.indexOf(",");
+        if (comma < 0) return reject(new Error("The image could not be read."));
+        resolve({ mimeType: selectedImage.type, data: dataUrl.slice(comma + 1) });
+      };
+      reader.onerror = () => reject(new Error("The image could not be read."));
+      reader.readAsDataURL(selectedImage);
+    });
+  }
+
+  function handleImageSelection(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setStatus("Please choose a JPG, PNG, or WebP image.", true);
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setStatus("Please choose an image smaller than 5 MB.", true);
+      event.target.value = "";
+      return;
+    }
+    clearSelectedImage();
+    selectedImage = file;
+    selectedImageUrl = URL.createObjectURL(file);
+    const preview = $("alfred-attachment-preview");
+    const image = document.createElement("img");
+    image.src = selectedImageUrl;
+    image.alt = "Image ready to send";
+    const name = document.createElement("span");
+    name.className = "alfred-preview-name";
+    name.textContent = file.name;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "secondary-button";
+    remove.textContent = "REMOVE";
+    remove.addEventListener("click", clearSelectedImage);
+    preview.append(image, name, remove);
+    preview.classList.remove("hidden");
+    $("alfred-file-label").textContent = "Image ready · " + (file.size / 1024 / 1024).toFixed(1) + " MB";
+    setStatus("Image attached. Add a question or press SEND.");
+  }
+
   $("alfred-new-chat").addEventListener("click", startNewChat);
   $("alfred-composer").addEventListener("submit", sendMessage);
   deleteButton.addEventListener("click", deleteCurrentConversation);
-  $("alfred-attach-button").classList.add("hidden");
-  $("alfred-file-input").classList.add("hidden");
+  $("alfred-attach-button").classList.remove("hidden");
+  $("alfred-file-input").classList.remove("hidden");
   $("alfred-attachment-preview").classList.add("hidden");
-  $("alfred-file-label").textContent = "Cloudflare-hosted AI · free daily allowance";
+  $("alfred-file-label").textContent = "Cloudflare primary · Gemini backup";
+  $("alfred-attach-button").addEventListener("click", () => $("alfred-file-input").click());
+  $("alfred-file-input").addEventListener("change", handleImageSelection);
   document.querySelectorAll(".alfred-suggestions [data-prompt]").forEach(button => {
     button.addEventListener("click", () => { input.value = button.dataset.prompt || ""; input.focus(); });
   });
