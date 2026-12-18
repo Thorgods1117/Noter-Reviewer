@@ -216,7 +216,7 @@
   function startAccountActivityTracking(client) {
     if (!currentUser?.id) return;
     let pendingSeconds=0,sessionSeconds=0,lastTick=Date.now(),newSession=true,saving=false;
-    const activityDate=()=>localDateString(new Date());
+    const activityDate=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
     const flush=async()=>{
       if(saving||pendingSeconds<=0)return;
       saving=true;
