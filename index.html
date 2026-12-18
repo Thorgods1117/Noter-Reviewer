@@ -13,6 +13,35 @@
   <script defer src="app.js?v=20261217h"></script>
   <script defer src="community-notifications.js?v=20261217g"></script>
   <style>.pool-development-card{cursor:not-allowed;pointer-events:none;opacity:.82}.pool-development-card .game-art{position:relative}.pool-development-sticker{position:absolute;top:14px;right:12px;z-index:2;padding:8px 10px;border:1px solid #f4c66a;border-radius:4px;background:#5b3b12;color:#ffe3a3;font:700 10px/1.2 var(--mono,monospace);letter-spacing:1px;transform:rotate(4deg);box-shadow:0 4px 14px #0005;text-align:center}.pool-development-card .game-card-details{filter:saturate(.65)}</style>
+
+  <style>
+    .arcade-activity-section{margin:34px 0 48px}
+    .my-streak-card{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 26px;margin:18px 0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(115deg,var(--panel2),var(--panel))}
+    .my-streak-card strong{display:block;margin:7px 0;font:800 clamp(28px,5vw,44px) var(--mono,monospace);color:var(--cyan)}
+    .my-streak-card p,.activity-signin-note{color:var(--muted);font-size:13px}
+    .streak-flame{font-size:48px;color:var(--cyan)}
+    .activity-signin-note{padding:14px 0}
+    .arcade-leaderboards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+    .leaderboard-card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+    .leaderboard-card ol{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:11px}
+    .leaderboard-card li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+    .leaderboard-card li .leader-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+    .leaderboard-card li .leader-score{white-space:nowrap;color:var(--cyan);font:11px var(--mono,monospace)}
+    .leaderboard-empty{color:var(--muted);font-size:12px}
+    .monthly-recap-open{margin-top:18px}
+    .arcade-wrapped-backdrop{position:fixed;inset:0;z-index:10000;background:#050811ed;display:grid;place-items:center;padding:18px}
+    .arcade-wrapped-card{position:relative;width:min(620px,100%);min-height:440px;padding:34px;border:1px solid #ffffff2a;border-radius:18px;background:radial-gradient(circle at 90% 10%,#7446c9 0,transparent 42%),linear-gradient(145deg,#101c3d,#11101d 70%);color:#fff;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+    .arcade-wrapped-kicker{font:11px var(--mono,monospace);letter-spacing:2px;color:#b7a9ff}
+    .arcade-wrapped-card h2{font-size:clamp(32px,7vw,58px);line-height:1.02;margin:22px 0}
+    .arcade-wrapped-value{font:800 clamp(46px,10vw,86px) var(--mono,monospace);color:#8cf2e5;line-height:1.1}
+    .arcade-wrapped-caption{max-width:440px;color:#d2d6e9;font-size:15px;line-height:1.6}
+    .arcade-wrapped-actions{display:flex;justify-content:space-between;gap:10px;margin-top:28px}
+    .arcade-wrapped-progress{height:4px;background:#ffffff2b;border-radius:8px;overflow:hidden;margin:18px 0}
+    .arcade-wrapped-progress span{display:block;height:100%;width:0;background:#8cf2e5;transition:width .25s}
+    @media(max-width:900px){.arcade-leaderboards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:520px){.arcade-leaderboards{grid-template-columns:1fr}.leaderboard-card{padding:15px}.arcade-wrapped-card{padding:25px;min-height:400px}}
+  </style>
+
 </head>
 <body>
   <header class="topbar">
@@ -42,6 +71,20 @@
         <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span>
         <span class="art-cross cross-one">＋</span><span class="art-cross cross-two">＋</span>
       </div>
+    </section>
+
+
+    <section id="activity-section" class="feature-section arcade-activity-section" aria-labelledby="activity-title">
+      <div class="section-heading"><div><p class="eyebrow">YOUR ARCADE STATS</p><h2 id="activity-title">Your activity <span class="count">✦</span></h2></div><p class="academic-description">Your streak and the community's top players.</p></div>
+      <div id="my-streak-card" class="my-streak-card hidden"><div><span class="eyebrow">YOUR DAILY STREAK</span><strong id="my-streak-value">0 DAYS</strong><p id="my-streak-caption">Play a game while signed in to start your streak.</p></div><span class="streak-flame" aria-hidden="true">✦</span></div>
+      <div id="activity-signin-note" class="activity-signin-note">Sign in and play games to track your personal stats and streak.</div>
+      <div class="arcade-leaderboards">
+        <section class="leaderboard-card"><p class="eyebrow">MOST PLAY TIME</p><ol id="leaderboard-play-time"><li>Loading…</li></ol></section>
+        <section class="leaderboard-card"><p class="eyebrow">LONGEST DAILY STREAK</p><ol id="leaderboard-daily-streak"><li>Loading…</li></ol></section>
+        <section class="leaderboard-card"><p class="eyebrow">LONGEST SINGLE SESSION</p><ol id="leaderboard-longest-session"><li>Loading…</li></ol></section>
+        <section class="leaderboard-card"><p class="eyebrow">MOST COMMUNITY MESSAGES</p><ol id="leaderboard-messages"><li>Loading…</li></ol></section>
+      </div>
+      <button id="monthly-recap-open" class="secondary-button monthly-recap-open hidden" type="button">VIEW MY MONTHLY RECAP ↗</button>
     </section>
 
     <section id="favorites-section" class="feature-section hidden" aria-labelledby="favorites-title">
