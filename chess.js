@@ -131,7 +131,7 @@
   function activeColor() { return game.turn(); }
   function colorName(color) { return color === "w" ? "White" : "Black"; }
   function isMyTurn() {
-    if (mode === "ai") return game.turn() === "w" && !aiThinking;
+    if (mode === "ai") return game.turn() === myColor && !aiThinking;
     if (mode === "online") return game.turn() === myColor && !aiThinking;
     return false;
   }
@@ -166,27 +166,27 @@
   function updateMaterial() {
     if (!game) return;
     const captured = {w: [], b: []};
-    game.history({verbose:true}).forEach(move => { if (move.captured) captured[move.color].push(move.captured); });
+    game.history({verbose:true}).forEach(move => { if (move.captured) captured[move.color].push({type:move.captured,color:move.color==="w"?"b":"w"}); });
     const order = {q:0,r:1,b:2,n:3,p:4};
     const symbols = {p:"♟",n:"♞",b:"♝",r:"♜",q:"♛"};
     ["w","b"].forEach(color => {
-      captured[color].sort((a,b)=>order[a]-order[b]);
+      captured[color].sort((a,b)=>order[a.type]-order[b.type]);
       const target = $("captured-" + color);
-      if (target) target.textContent = captured[color].map(piece=>symbols[piece]).join(" ") || "—";
-      const points = captured[color].reduce((sum,piece)=>sum+({p:1,n:3,b:3,r:5,q:9}[piece]||0),0);
+      if (target) target.textContent = captured[color].map(piece=>glyphs[piece.color+piece.type]).join(" ") || "—";
+      const points = captured[color].reduce((sum,piece)=>sum+({p:1,n:3,b:3,r:5,q:9}[piece.type]||0),0);
       const scoreTarget = $("captured-" + color + "-score");
       if (scoreTarget) scoreTarget.textContent = "+" + points;
     });
   }
   function updateLabels() {
     turnEl.textContent = getGameStatus();
-    countEl.textContent = "Move " + (Math.floor(game.history().length / 2) + 1);
+    countEl.textContent = "Move " + Math.ceil(game.history().length / 2);
     if (game.game_over()) {
       setStatus(getGameStatus());
       $("chess-resign-button").disabled = true;
     } else {
       $("chess-resign-button").disabled = mode !== "online";
-      if (mode === "ai") setStatus(game.turn() === "w" ? "Your turn — White." : "Computer is thinking...");
+      if (mode === "ai") setStatus(game.turn() === myColor ? "Your turn — " + colorName(myColor) + "." : "Computer is thinking...");
       else if (mode === "online") setStatus(game.turn() === myColor ? "Your turn." : opponentName + " is thinking...");
       else setStatus("Choose a game mode to begin.");
     }
@@ -206,8 +206,10 @@
       }
     }
     const movesBySquare = new Set(legalMoves.map(move => move.to));
-    for (let row = 0; row < 8; row++) {
-      for (let col = 0; col < 8; col++) {
+    for (let displayRow = 0; displayRow < 8; displayRow++) {
+      for (let displayCol = 0; displayCol < 8; displayCol++) {
+        const row = myColor === "b" ? 7 - displayRow : displayRow;
+        const col = myColor === "b" ? 7 - displayCol : displayCol;
         const square = squareName(row, col);
         const piece = board[row][col];
         const button = document.createElement("button");
@@ -226,13 +228,13 @@
           span.setAttribute("aria-hidden", "true");
           button.append(span);
         }
-        if (col === 0) {
+        if (displayCol === 0) {
           const rank = document.createElement("span");
           rank.className = "chess-coordinate rank-coordinate";
           rank.textContent = String(8 - row);
           button.append(rank);
         }
-        if (row === 7) {
+        if (displayRow === 7) {
           const file = document.createElement("span");
           file.className = "chess-coordinate file-coordinate";
           file.textContent = "abcdefgh"[col];
@@ -251,7 +253,7 @@
     clockRemaining = {w:0,b:0};
     activeMatchId = null;
     mode = nextMode;
-    myColor = "w";
+    myColor = nextMode === "ai" ? (Math.random() < 0.5 ? "w" : "b") : "w";
     opponentName = nextMode === "ai" ? "Computer" : "";
     game = new ChessCtor();
     updateMaterial();
@@ -263,9 +265,10 @@
     $("chess-result-overlay")?.classList.add("hidden");
     $("chess-result-overlay")?.setAttribute("aria-hidden", "true");
     aiThinking = false;
-    opponentEl.textContent = nextMode === "ai" ? "VS COMPUTER" : "LOCAL GAME";
+    opponentEl.textContent = nextMode === "ai" ? "VS COMPUTER · YOU ARE " + colorName(myColor).toUpperCase() : "LOCAL GAME";
     setConnection(nextMode === "ai" ? "AI READY" : "READY");
     renderBoard();
+    if (nextMode === "ai" && myColor === "b") { aiThinking = true; renderBoard(); window.setTimeout(makeComputerMove, 450); }
   }
   function handleSquare(square) {
     if (!game || game.game_over() || !isMyTurn()) return;
@@ -277,7 +280,7 @@
         return;
       }
     }
-    if (piece && piece.color === game.turn() && piece.color === (mode === "online" ? myColor : "w")) {
+    if (piece && piece.color === game.turn() && piece.color === myColor) {
       selectedSquare = square;
       legalMoves = game.moves({square, verbose:true});
     } else {
@@ -312,7 +315,7 @@
       if (mode === "online" && matchChannel) matchChannel.send({type:"broadcast",event:"finished",payload:{by:user.id,result:getGameStatus()}});
       return;
     }
-    if (mode === "ai" && game.turn() === "b") {
+    if (mode === "ai" && game.turn() !== myColor) {
       aiThinking = true;
       renderBoard();
       window.setTimeout(makeComputerMove, 450);
@@ -326,7 +329,7 @@
     let choices = [];
     for (const move of moves) {
       game.move(move);
-      let score = evaluateForBlack();
+      let score = evaluateForBlack() * (myColor === "b" ? 1 : -1);
       if (game.in_checkmate()) score += 100000;
       else if (game.in_check()) score += 18;
       game.undo();
@@ -386,10 +389,11 @@
     if (!lobby || !user) { onlineStatus.textContent="Sign in to challenge another player."; return; }
     if (mode === "online" && activeMatchId) { onlineStatus.textContent="Finish your current online game first."; return; }
     const challengeId = crypto.randomUUID();
-    outgoingChallenge = {challengeId, targetId:player.id, targetName:player.username, timeMinutes};
+    const challengerColor = Math.random() < 0.5 ? "w" : "b";
+    outgoingChallenge = {challengeId, targetId:player.id, targetName:player.username, timeMinutes, color:challengerColor};
     onlineStatus.textContent = "Sent a " + timeMinutes + "-minute challenge to " + player.username + ". Waiting for them to accept...";
     const {error} = await lobby.send({type:"broadcast",event:"challenge",payload:{
-      challengeId,targetId:player.id,fromId:user.id,fromName:profile.username,timeMinutes
+      challengeId,targetId:player.id,fromId:user.id,fromName:profile.username,timeMinutes,challengerColor
     }});
     if (error) { outgoingChallenge=null; onlineStatus.textContent="Could not send the challenge. Try again."; }
   }
@@ -408,9 +412,9 @@
     pendingInvite = null;
     inviteCard.classList.add("hidden");
     await lobby.send({type:"broadcast",event:"challenge-response",payload:{
-      challengeId:invite.challengeId,fromId:user.id,targetId:invite.fromId,accepted
+      challengeId:invite.challengeId,fromId:user.id,targetId:invite.fromId,accepted,challengerColor:invite.challengerColor
     }});
-    if (accepted) beginOnlineMatch({matchId:invite.challengeId, opponentId:invite.fromId, opponentName:invite.fromName, color:"b", timeMinutes:invite.timeMinutes});
+    if (accepted) beginOnlineMatch({matchId:invite.challengeId, opponentId:invite.fromId, opponentName:invite.fromName, color:invite.challengerColor==="b"?"w":"b", timeMinutes:invite.timeMinutes});
     else onlineStatus.textContent="Challenge declined.";
   }
   async function beginOnlineMatch(info) {
@@ -490,7 +494,7 @@
         const p=payload.payload;
         if(!outgoingChallenge || p?.challengeId!==outgoingChallenge.challengeId || p.targetId!==user.id) return;
         if(p.accepted) {
-          const info={matchId:p.challengeId,opponentId:p.fromId,opponentName:outgoingChallenge.targetName,color:"w",timeMinutes:outgoingChallenge.timeMinutes};
+          const info={matchId:p.challengeId,opponentId:p.fromId,opponentName:outgoingChallenge.targetName,color:outgoingChallenge.color,timeMinutes:outgoingChallenge.timeMinutes};
           outgoingChallenge=null;
           beginOnlineMatch(info);
         } else {
