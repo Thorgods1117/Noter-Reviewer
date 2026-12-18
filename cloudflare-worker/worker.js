@@ -99,7 +99,7 @@ export default {
     // Atomically reserve one monthly message for this registered account.
     let quotaResponse;
     try {
-      quotaResponse = await fetch(env.SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1/rpc/reserve_alfred_message", {
+      quotaResponse = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/rpc/reserve_alfred_message", {
         method: "POST",
         headers: {
           "Authorization": "Bearer " + accessToken,
