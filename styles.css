@@ -915,6 +915,8 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .chat-role-co-designer::before{display:inline-block;content:"CO-DESIGNER";background:#a66bff18}
 .chat-role-special{color:#b7ff00;text-shadow:0 0 9px #8ad900aa}
 .chat-role-special::before{display:inline-block;content:"SPECIAL";background:#b7ff0020}
+.chat-role-tester{color:#70e1ff;text-shadow:0 0 9px #35cfff99}
+.chat-role-tester::before{display:inline-block;content:"TESTER";background:#35cfff20}
 :root{--personal-glow-one:#b7ff00;--personal-glow-two:#00a86b}
 @keyframes arcade-owner-glow{0%,100%{text-shadow:0 0 5px #ffbd4366}50%{text-shadow:0 0 13px #ffbd43,0 0 20px #ffbd4366}}
 
