@@ -317,7 +317,7 @@
 
     const WORKER_UPLOAD_URL = "https://arcade-alfred-ai.danielmailum.workers.dev/upload";
     const MAX_FILE_BYTES = 15 * 1024 * 1024;
-    const MAX_TOTAL_BYTES = 50 * 1024 * 1024;
+    const MAX_TOTAL_BYTES = 57 * 1024 * 1024;
 
     const loadZipLibrary = () => new Promise((resolve, reject) => {
       if (window.JSZip) return resolve(window.JSZip);
@@ -417,7 +417,7 @@
             return;
           }
           if (chosenFile && chosenFile.size > MAX_TOTAL_BYTES) {
-            status.textContent = "The selected file is over the 50 MB upload limit.";
+            status.textContent = "The selected file is over the 57 MB upload limit.";
             return;
           }
         } else {
@@ -454,7 +454,7 @@
                 const blob = await entry.async("blob");
                 totalBytes += blob.size;
                 if (blob.size > MAX_FILE_BYTES) throw new Error("A file in the ZIP is larger than 15 MB.");
-                if (totalBytes > MAX_TOTAL_BYTES) throw new Error("The unpacked ZIP is larger than the 50 MB total limit.");
+                if (totalBytes > MAX_TOTAL_BYTES) throw new Error("The unpacked ZIP is larger than the 57 MB total limit.");
                 filesToUpload.push({ path: relativePath, blob });
               }
             } else {
@@ -466,7 +466,7 @@
             const indexFile = filesToUpload.find(item => item.path.toLowerCase() === "index.html");
             if (!indexFile) throw new Error("Your ZIP must contain index.html at its top level.");
             const totalBytes = filesToUpload.reduce((sum, item) => sum + item.blob.size, 0);
-            if (totalBytes > MAX_TOTAL_BYTES) throw new Error("The game files exceed the 50 MB total upload limit.");
+            if (totalBytes > MAX_TOTAL_BYTES) throw new Error("The game files exceed the 57 MB total upload limit.");
 
             const gameFolder = "games/" + crypto.randomUUID();
             const { data: sessionInfo } = await client.auth.getSession();
