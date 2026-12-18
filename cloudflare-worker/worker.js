@@ -1,5 +1,5 @@
 const MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
-const GEMINI_MODEL = "gemini-3.8-flash";
+const VISION_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 const ALLOWED_ORIGINS = new Set(["https://web-dashers.github.io"]);
 const SYSTEM_PROMPT = `You are Alfred, the friendly AI assistant for the ARCADE games website. Be clear, patient, helpful, and age-appropriate. The user may be a minor. Help with games, ARCADE, learning, coding, and everyday questions. Never ask for passwords, home addresses, phone numbers, school details, or account credentials. Do not provide instructions for self-harm, dangerous activities, weapons, drugs, sexual content, or wrongdoing. If a user may be in immediate danger, encourage them to contact a trusted adult or emergency services. Be honest about uncertainty. Never claim to access private account data unless the user has shared it in this chat.`;
 
@@ -13,42 +13,7 @@ const json = (data, status, origin) => new Response(JSON.stringify(data), {
   }
 });
 
-function getText(result) {
-  return result?.response || result?.choices?.[0]?.message?.content || "";
-}
-
-async function askGemini(env, messages, image) {
-  if (!env.GEMINI_API_KEY) throw new Error("Gemini backup is not configured yet.");
-  const contents = messages.filter(m => m.role !== "system").map((message, index, all) => {
-    const parts = [{ text: message.content }];
-    if (image && index === all.length - 1 && message.role === "user") {
-      parts.push({ inlineData: { mimeType: image.mimeType, data: image.data } });
-    }
-    return { role: message.role === "assistant" ? "model" : "user", parts };
-  });
-  const response = await fetch(
-    "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY),
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents,
-        generationConfig: { maxOutputTokens: 650, temperature: 0.65 }
-      })
-    }
-  );
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    console.error("Gemini backup failed:", response.status, result?.error?.message || "No error detail");
-    throw new Error(response.status === 429
-      ? "Both AI services are currently at their usage limits. Please try again later."
-      : "Gemini backup is temporarily unavailable. Please try again later.");
-  }
-  const reply = result?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim() || "";
-  if (!reply) throw new Error("Gemini couldn't create a reply. Please try again.");
-  return reply;
-}
+const getText = result => result?.response || result?.choices?.[0]?.message?.content || "";
 
 export default {
   async fetch(request, env) {
@@ -133,7 +98,7 @@ export default {
       image = { mimeType: body.image.mimeType, data: body.image.data };
     }
 
-    // Reserve one personal monthly message, regardless of which AI provider handles it.
+    // Atomically reserve one monthly message for this registered account.
     let quotaResponse;
     try {
       quotaResponse = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/rpc/reserve_alfred_message", {
@@ -161,41 +126,34 @@ export default {
       }, 429, allowedOrigin);
     }
 
-    // Cloudflare is the primary for text. Gemini is the independent fallback.
-    // Images go straight to Gemini because the configured Cloudflare model is text-only.
-    if (image) {
-      try {
-        const reply = await askGemini(env, messages, image);
-        return json({ reply: reply.slice(0, 10000), usage: quota, provider: "Gemini" }, 200, allowedOrigin);
-      } catch (error) {
-        console.error("Gemini image request failed:", error);
-        return json({ error: error.message || "Alfred couldn't read that image. Please try again.", usage: quota }, 503, allowedOrigin);
-      }
-    }
-
     try {
-      const result = await env.AI.run(MODEL, {
-        messages,
-        max_tokens: 550,
-        temperature: 0.65
-      });
+      const result = image
+        ? await env.AI.run(VISION_MODEL, {
+            messages,
+            image: "data:" + image.mimeType + ";base64," + image.data,
+            max_tokens: 650,
+            temperature: 0.65
+          })
+        : await env.AI.run(MODEL, {
+            messages,
+            max_tokens: 550,
+            temperature: 0.65
+          });
       const reply = getText(result);
-      if (typeof reply === "string" && reply.trim()) {
-        return json({ reply: reply.trim().slice(0, 10000), usage: quota, provider: "Cloudflare" }, 200, allowedOrigin);
+      if (typeof reply !== "string" || !reply.trim()) {
+        return json({ error: "Alfred couldn't create a reply. Please try again." }, 502, allowedOrigin);
       }
-      throw new Error("Cloudflare returned an empty response.");
-    } catch (primaryError) {
-      console.warn("Cloudflare AI unavailable; trying Gemini backup:", primaryError?.message || primaryError);
-      try {
-        const reply = await askGemini(env, messages, null);
-        return json({ reply: reply.slice(0, 10000), usage: quota, provider: "Gemini backup" }, 200, allowedOrigin);
-      } catch (backupError) {
-        console.error("Both AI providers failed:", backupError);
-        return json({
-          error: backupError.message || "Alfred's AI services are temporarily unavailable. Please try again later.",
-          usage: quota
-        }, 503, allowedOrigin);
-      }
+      return json({
+        reply: reply.trim().slice(0, 10000),
+        usage: quota,
+        provider: image ? "Cloudflare Vision" : "Cloudflare Workers AI"
+      }, 200, allowedOrigin);
+    } catch (error) {
+      console.error("Workers AI request failed:", error);
+      return json({
+        error: "Alfred's AI service is temporarily busy or its available usage has been reached. Please try again later.",
+        usage: quota
+      }, 503, allowedOrigin);
     }
   }
 };
