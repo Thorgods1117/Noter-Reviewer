@@ -30,6 +30,10 @@
     <section class="chess-layout">
       <div class="chess-board-panel">
         <div class="chess-board-top"><div><strong id="chess-opponent-label">LOCAL GAME</strong><span id="chess-turn-label">White to move</span></div><span class="chess-live-indicator" id="chess-connection">READY</span></div>
+        <div class="chess-clocks" aria-label="Game clocks">
+          <div class="chess-clock"><span>WHITE</span><strong id="chess-clock-white">--:--</strong></div>
+          <div class="chess-clock"><span>BLACK</span><strong id="chess-clock-black">--:--</strong></div>
+        </div>
         <div id="chess-board" class="chess-board" role="group" aria-label="Chess board"></div>
         <section class="chess-material-panel" aria-label="Captured pieces">
           <div><strong>WHITE CAPTURED</strong><span id="captured-w">—</span><b id="captured-w-score">+0</b></div>
