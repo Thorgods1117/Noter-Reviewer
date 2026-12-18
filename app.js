@@ -308,31 +308,202 @@
   }
 
 
-  async function setupStaffGameAdd(client){
-    const {data:sessionData}=await client.auth.getSession();
-    const user=sessionData?.session?.user;if(!user)return;
-    const {data:profile}=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();
-    if(!["owner","admin","moderator","co-designer"].includes(profile?.role))return;
-    grid.addEventListener("click",event=>{
-      const tile=event.target.closest(".coming-soon-card");if(!tile)return;
+  async function setupStaffGameAdd(client) {
+    const { data: sessionData } = await client.auth.getSession();
+    const user = sessionData?.session?.user;
+    if (!user) return;
+    const { data: profile } = await client.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    if (!["owner", "admin", "moderator", "co-designer"].includes(profile?.role)) return;
+
+    const WORKER_UPLOAD_URL = "https://arcade-alfred-ai.danielmailum.workers.dev/upload";
+    const MAX_FILE_BYTES = 15 * 1024 * 1024;
+    const MAX_TOTAL_BYTES = 50 * 1024 * 1024;
+
+    const loadZipLibrary = () => new Promise((resolve, reject) => {
+      if (window.JSZip) return resolve(window.JSZip);
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+      script.onload = () => window.JSZip ? resolve(window.JSZip) : reject(new Error("ZIP support could not start."));
+      script.onerror = () => reject(new Error("Could not load ZIP support. Try again or upload an HTML file."));
+      document.head.append(script);
+    });
+
+    const toBase64 = async blob => {
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    };
+
+    grid.addEventListener("click", event => {
+      const tile = event.target.closest(".coming-soon-card");
+      if (!tile) return;
       event.preventDefault();
-      if(document.getElementById("staff-add-game-dialog"))return;
-      const dialog=document.createElement("dialog");dialog.id="staff-add-game-dialog";dialog.className="profile-view-dialog";
-      dialog.innerHTML='<form method="dialog" class="staff-add-game-form"><h2>Add a game to ARCADE</h2><label>Game name<input id="staff-game-name" maxlength="80" required></label><label>Genre<input id="staff-game-genre" maxlength="50" required placeholder="Action, Puzzle, etc."></label><label>Game HTML code or game URL<textarea id="staff-game-source" rows="12" maxlength="1000000" required placeholder="Paste complete HTML or an https:// game link"></textarea></label><label>Or choose an HTML file<input id="staff-game-file" type="file" accept=".html,.htm,text/html"></label><label>Preview image URL (optional)<input id="staff-game-preview" type="url" placeholder="https://..."></label><label class="settings-check"><input id="staff-game-academic" type="checkbox"><span>Academic / educational game</span></label><p id="staff-game-status" class="settings-status" role="status"></p><div class="profile-view-actions"><button type="button" class="secondary-button" id="staff-game-cancel">CANCEL</button><button type="button" class="hero-button" id="staff-game-save">ADD GAME</button></div></form>';
-      document.body.append(dialog);dialog.showModal();
-      const source=dialog.querySelector("#staff-game-source"),file=dialog.querySelector("#staff-game-file"),status=dialog.querySelector("#staff-game-status");
-      file.addEventListener("change",async()=>{const f=file.files?.[0];if(!f)return;if(f.size>1000000){status.textContent="HTML files must be 1 MB or smaller.";file.value="";return;}source.value=await f.text();});
-      dialog.querySelector("#staff-game-cancel").addEventListener("click",()=>{dialog.close();dialog.remove();});
-      dialog.querySelector("#staff-game-save").addEventListener("click",async buttonEvent=>{
-        const button=buttonEvent.currentTarget;const name=dialog.querySelector("#staff-game-name").value.trim(),genre=dialog.querySelector("#staff-game-genre").value.trim(),gameSource=source.value.trim(),preview=dialog.querySelector("#staff-game-preview").value.trim();
-        if(!name||!genre||!gameSource){status.textContent="Complete the name, genre, and game code or URL.";return;}
-        if(gameSource.length>1000000){status.textContent="Game code must be 1 MB or smaller.";return;}
-        if(/^https?:\/\//i.test(gameSource)===false && !/<html[\s>]|<!doctype html|<body[\s>]/i.test(gameSource)){status.textContent="Paste a complete HTML game or a valid http(s) game link.";return;}
-        button.disabled=true;status.textContent="Adding game...";
-        const {data,error}=await client.rpc("add_game_to_library",{p_game_name:name,p_genre:genre,p_game_source:gameSource,p_preview:preview||null,p_academic:dialog.querySelector("#staff-game-academic").checked});
-        if(error){status.textContent=error.message||"Could not add the game.";button.disabled=false;return;}
-        status.textContent="Game added successfully (ID "+data+"). Refresh the homepage to see it.";
-        button.textContent="ADDED";
+      if (document.getElementById("staff-add-game-dialog")) return;
+
+      const dialog = document.createElement("dialog");
+      dialog.id = "staff-add-game-dialog";
+      dialog.className = "profile-view-dialog";
+      dialog.innerHTML = '<form method="dialog" class="staff-add-game-form"><h2>Add a game to ARCADE</h2><label>Game name<input id="staff-game-name" maxlength="80" required></label><label>Genre<input id="staff-game-genre" maxlength="50" required placeholder="Action, Puzzle, etc."></label><label>Storage location<select id="staff-game-storage"><option value="supabase">Supabase (existing limit: 1 MB)</option><option value="github">GitHub Storage (larger HTML / ZIP games)</option></select></label><label id="staff-game-source-label">Game HTML code or game URL<textarea id="staff-game-source" rows="10" maxlength="1000000" required placeholder="Paste complete HTML or an https:// game link"></textarea></label><label id="staff-game-file-label">Or choose an HTML file<input id="staff-game-file" type="file" accept=".html,.htm,text/html"></label><label>Preview image URL (optional)<input id="staff-game-preview" type="url" placeholder="https://..."></label><label class="settings-check"><input id="staff-game-academic" type="checkbox"><span>Academic / educational game</span></label><p id="staff-game-status" class="settings-status" role="status"></p><div class="profile-view-actions"><button type="button" class="secondary-button" id="staff-game-cancel">CANCEL</button><button type="button" class="hero-button" id="staff-game-save">ADD GAME</button></div></form>';
+
+      document.body.append(dialog);
+      dialog.showModal();
+      const source = dialog.querySelector("#staff-game-source");
+      const file = dialog.querySelector("#staff-game-file");
+      const fileLabel = dialog.querySelector("#staff-game-file-label");
+      const sourceLabel = dialog.querySelector("#staff-game-source-label");
+      const storage = dialog.querySelector("#staff-game-storage");
+      const status = dialog.querySelector("#staff-game-status");
+
+      storage.addEventListener("change", () => {
+        const github = storage.value === "github";
+        sourceLabel.querySelector("label");
+        sourceLabel.firstChild.textContent = github ? "Game HTML code (or select an HTML/ZIP file below)" : "Game HTML code or game URL";
+        source.maxLength = github ? 2000000 : 1000000;
+        source.required = !github;
+        file.accept = github ? ".html,.htm,.zip,text/html,application/zip" : ".html,.htm,text/html";
+        fileLabel.firstChild.textContent = github ? "Or choose an HTML or ZIP file" : "Or choose an HTML file";
+        file.value = "";
+        source.value = "";
+        source.placeholder = github ? "Paste complete HTML, or choose a ZIP containing index.html and its assets" : "Paste complete HTML or an https:// game link";
+      });
+
+      file.addEventListener("change", async () => {
+        const chosen = file.files?.[0];
+        if (!chosen) return;
+        if (storage.value === "supabase") {
+          if (chosen.size > 1000000) {
+            status.textContent = "HTML files must be 1 MB or smaller for Supabase.";
+            file.value = "";
+            return;
+          }
+          source.value = await chosen.text();
+        } else {
+          source.value = "";
+          status.textContent = chosen.name.toLowerCase().endsWith(".zip")
+            ? "ZIP selected. It will be unpacked during upload."
+            : "HTML file selected.";
+        }
+      });
+
+      dialog.querySelector("#staff-game-cancel").addEventListener("click", () => {
+        dialog.close();
+        dialog.remove();
+      });
+
+      dialog.querySelector("#staff-game-save").addEventListener("click", async buttonEvent => {
+        const button = buttonEvent.currentTarget;
+        const name = dialog.querySelector("#staff-game-name").value.trim();
+        const genre = dialog.querySelector("#staff-game-genre").value.trim();
+        const gameSource = source.value.trim();
+        const chosenFile = file.files?.[0] || null;
+        const preview = dialog.querySelector("#staff-game-preview").value.trim();
+        const githubMode = storage.value === "github";
+
+        if (!name || !genre) {
+          status.textContent = "Enter the game name and genre.";
+          return;
+        }
+        if (githubMode) {
+          if (!chosenFile && !gameSource) {
+            status.textContent = "Paste the game's HTML or choose an HTML/ZIP file.";
+            return;
+          }
+          if (!chosenFile && !/<html[\s>]|<!doctype html|<body[\s>]/i.test(gameSource)) {
+            status.textContent = "Paste a complete HTML game, or choose an HTML/ZIP file.";
+            return;
+          }
+          if (chosenFile && chosenFile.size > MAX_TOTAL_BYTES) {
+            status.textContent = "The selected file is over the 50 MB upload limit.";
+            return;
+          }
+        } else {
+          if (!gameSource) {
+            status.textContent = "Complete the game code or URL.";
+            return;
+          }
+          if (gameSource.length > 1000000) {
+            status.textContent = "Game code must be 1 MB or smaller for Supabase.";
+            return;
+          }
+          if (!/^https?:\/\//i.test(gameSource) && !/<html[\s>]|<!doctype html|<body[\s>]/i.test(gameSource)) {
+            status.textContent = "Paste a complete HTML game or a valid http(s) game link.";
+            return;
+          }
+        }
+
+        button.disabled = true;
+        try {
+          let gameSourceForDatabase = gameSource;
+          if (githubMode) {
+            status.textContent = "Preparing game files...";
+            let filesToUpload = [];
+            if (chosenFile && /\.zip$/i.test(chosenFile.name)) {
+              const JSZip = await loadZipLibrary();
+              const archive = await JSZip.loadAsync(chosenFile);
+              const entries = Object.values(archive.files).filter(entry => !entry.dir);
+              let totalBytes = 0;
+              for (const entry of entries) {
+                const relativePath = entry.name.replace(/\\/g, "/");
+                if (!relativePath || relativePath.startsWith("/") || relativePath.split("/").some(part => !part || part === "." || part === "..")) {
+                  throw new Error("The ZIP contains an unsafe file path.");
+                }
+                const blob = await entry.async("blob");
+                totalBytes += blob.size;
+                if (blob.size > MAX_FILE_BYTES) throw new Error("A file in the ZIP is larger than 15 MB.");
+                if (totalBytes > MAX_TOTAL_BYTES) throw new Error("The unpacked ZIP is larger than the 50 MB total limit.");
+                filesToUpload.push({ path: relativePath, blob });
+              }
+            } else {
+              const htmlBlob = chosenFile || new Blob([gameSource], { type: "text/html" });
+              if (htmlBlob.size > MAX_FILE_BYTES) throw new Error("The HTML file is larger than 15 MB.");
+              filesToUpload = [{ path: "index.html", blob: htmlBlob }];
+            }
+
+            const indexFile = filesToUpload.find(item => item.path.toLowerCase() === "index.html");
+            if (!indexFile) throw new Error("Your ZIP must contain index.html at its top level.");
+            const totalBytes = filesToUpload.reduce((sum, item) => sum + item.blob.size, 0);
+            if (totalBytes > MAX_TOTAL_BYTES) throw new Error("The game files exceed the 50 MB total upload limit.");
+
+            const gameFolder = "games/" + crypto.randomUUID();
+            const { data: sessionInfo } = await client.auth.getSession();
+            const accessToken = sessionInfo?.session?.access_token;
+            if (!accessToken) throw new Error("Your sign-in expired. Please sign in again.");
+
+            for (let i = 0; i < filesToUpload.length; i++) {
+              const item = filesToUpload[i];
+              status.textContent = "Uploading file " + (i + 1) + " of " + filesToUpload.length + "...";
+              const encoded = await toBase64(item.blob);
+              const response = await fetch(WORKER_UPLOAD_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + accessToken },
+                body: JSON.stringify({ path: gameFolder + "/" + item.path, content: encoded, size: item.blob.size })
+              });
+              const result = await response.json().catch(() => ({}));
+              if (!response.ok) throw new Error(result.error || "A game file could not be uploaded.");
+            }
+            gameSourceForDatabase = "https://thorgods1117.github.io/arcade-game-files/" + gameFolder + "/index.html";
+          }
+
+          status.textContent = "Saving game to the library...";
+          const { data, error } = await client.rpc("add_game_to_library", {
+            p_game_name: name,
+            p_genre: genre,
+            p_game_source: gameSourceForDatabase,
+            p_preview: preview || null,
+            p_academic: dialog.querySelector("#staff-game-academic").checked
+          });
+          if (error) throw error;
+          status.textContent = "Game added successfully (ID " + data + "). Refresh the homepage to see it.";
+          button.textContent = "ADDED";
+        } catch (error) {
+          console.error("Staff game upload failed:", error);
+          status.textContent = error.message || "Could not add the game.";
+          button.disabled = false;
+        }
       });
     });
   }
