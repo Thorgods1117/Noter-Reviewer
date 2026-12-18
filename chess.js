@@ -29,6 +29,11 @@
   let aiThinking = false;
   let lastMove = null;
   let resultShown = false;
+  let clockRemaining = {w:0,b:0};
+  let clockRunningColor = null;
+  let clockStartedAt = 0;
+  let clockInterval = null;
+  let clockEnabled = false;
 
   const glyphs = {
     wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
@@ -37,6 +42,88 @@
   const pieceValues = {p:100,n:320,b:335,r:500,q:900,k:20000};
 
   function setStatus(text) { statusEl.textContent = text; }
+  function clockText(ms) {
+    const seconds = Math.ceil(Math.max(0, ms) / 1000);
+    return String(Math.floor(seconds / 60)).padStart(2,"0") + ":" + String(seconds % 60).padStart(2,"0");
+  }
+  function currentClockValue(color) {
+    let value = clockRemaining[color] || 0;
+    if (clockEnabled && clockRunningColor === color && clockStartedAt) value -= Date.now() - clockStartedAt;
+    return Math.max(0,value);
+  }
+  function renderClocks() {
+    ["w","b"].forEach(color => {
+      const node = $("chess-clock-" + (color === "w" ? "white" : "black"));
+      if (!node) return;
+      const value = currentClockValue(color);
+      node.textContent = clockEnabled ? clockText(value) : "--:--";
+      const box = node.closest(".chess-clock");
+      box?.classList.toggle("is-active",clockEnabled && clockRunningColor === color);
+      box?.classList.toggle("is-low",clockEnabled && value <= 10000);
+    });
+  }
+  function consumeClock(color) {
+    if (!clockEnabled || clockRunningColor !== color || !clockStartedAt) return;
+    clockRemaining[color] = currentClockValue(color);
+    clockStartedAt = Date.now();
+    renderClocks();
+  }
+  function startClock(color, startedAt = Date.now()) {
+    if (!clockEnabled) return;
+    if (clockInterval) clearInterval(clockInterval);
+    clockRunningColor = color;
+    clockStartedAt = Number(startedAt) || Date.now();
+    renderClocks();
+    clockInterval = window.setInterval(() => {
+      renderClocks();
+      if (currentClockValue(clockRunningColor) <= 0) flagFall(clockRunningColor);
+    },200);
+  }
+  function stopClock() {
+    if (clockInterval) clearInterval(clockInterval);
+    clockInterval = null;
+    if (clockEnabled && clockRunningColor) consumeClock(clockRunningColor);
+    clockRunningColor = null;
+    clockStartedAt = 0;
+    renderClocks();
+  }
+  function flagFall(color) {
+    if (!clockEnabled || !color) return;
+    clockRemaining[color] = 0;
+    clockEnabled = false;
+    if (clockInterval) clearInterval(clockInterval);
+    clockInterval = null;
+    clockRunningColor = null;
+    clockStartedAt = 0;
+    const message = colorName(color === "w" ? "b" : "w") + " wins on time.";
+    setStatus(message);
+    showEndScreen("TIME EXPIRED",message);
+    setConnection("MATCH ENDED");
+    $("chess-resign-button").disabled = true;
+    if (mode === "online" && matchChannel && user) {
+      matchChannel.send({type:"broadcast",event:"time-expired",payload:{by:user.id,loserColor:color}});
+    }
+    activeMatchId = null;
+    mode = "none";
+    renderClocks();
+  }
+  async function recordChessPlay() {
+    if (!client) return;
+    try {
+      let visitorId = localStorage.getItem("arcade-original-visitor-id");
+      if (!visitorId) {
+        visitorId = crypto.randomUUID();
+        localStorage.setItem("arcade-original-visitor-id",visitorId);
+      }
+      const {error} = await client.from("arcade_original_play_events").upsert({
+        game_slug:"chess",visitor_id:visitorId,user_id:user?.id || null
+      },{onConflict:"game_slug,visitor_id",ignoreDuplicates:true});
+      if (error) console.warn("Could not record Chess popularity:",error.message);
+    } catch(error) {
+      console.warn("Could not record Chess popularity:",error);
+    }
+  }
+
   function setConnection(text, good = true) {
     connectionEl.textContent = text;
     connectionEl.classList.toggle("is-offline", !good);
@@ -69,6 +156,8 @@
   }
   function finishIfNeeded() {
     if (!game || !game.game_over()) return false;
+    clockEnabled = false;
+    stopClock();
     const title = game.in_checkmate() ? "CHECKMATE" : game.in_stalemate() ? "STALEMATE" : "DRAW";
     showEndScreen(title, getGameStatus());
     $("chess-resign-button").disabled = true;
@@ -157,11 +246,16 @@
   }
   function beginNewGame(nextMode) {
     if (matchChannel) { client.removeChannel(matchChannel); matchChannel = null; }
+    stopClock();
+    clockEnabled = false;
+    clockRemaining = {w:0,b:0};
     activeMatchId = null;
     mode = nextMode;
     myColor = "w";
     opponentName = nextMode === "ai" ? "Computer" : "";
     game = new ChessCtor();
+    updateMaterial();
+    renderClocks();
     selectedSquare = null;
     legalMoves = [];
     lastMove = null;
@@ -193,6 +287,11 @@
     renderBoard();
   }
   function makeMove(from, to) {
+    if (mode === "online" && clockEnabled) {
+      const mover = game.turn();
+      consumeClock(mover);
+      if (clockRemaining[mover] <= 0) { flagFall(mover); return; }
+    }
     const move = game.move({from, to, promotion:"q"});
     if (!move) return;
     lastMove = {from, to};
@@ -201,7 +300,11 @@
     renderBoard();
     updateMaterial();
     if (mode === "online" && matchChannel) {
-      matchChannel.send({type:"broadcast",event:"move",payload:{fen:game.fen(),by:user.id,from,to,san:move.san}});
+      if (clockEnabled) startClock(game.turn());
+      matchChannel.send({type:"broadcast",event:"move",payload:{
+        fen:game.fen(),by:user.id,from,to,san:move.san,
+        clocks:{w:clockRemaining.w,b:clockRemaining.b},clockStartedAt
+      }});
     }
     if (game.game_over()) {
       setStatus(getGameStatus());
@@ -318,6 +421,10 @@
     myColor=info.color;
     opponentName=info.opponentName;
     const timeMinutes=[1,3,5,10].includes(Number(info.timeMinutes))?Number(info.timeMinutes):5;
+    clockEnabled=true;
+    clockRemaining={w:timeMinutes*60000,b:timeMinutes*60000};
+    clockRunningColor=null; clockStartedAt=0;
+    renderClocks();
     game=new ChessCtor();
     selectedSquare=null; legalMoves=[]; lastMove=null; aiThinking=false;
     opponentEl.textContent="VS " + opponentName.toUpperCase() + " · " + timeMinutes + " MIN · YOU ARE " + colorName(myColor).toUpperCase();
@@ -330,14 +437,28 @@
       const next=new ChessCtor();
       if (next.load(data.fen)) {
         game=next; lastMove={from:data.from,to:data.to}; selectedSquare=null; legalMoves=[];
+        if (data.clocks && clockEnabled) {
+          clockRemaining={w:Number(data.clocks.w)||0,b:Number(data.clocks.b)||0};
+          startClock(game.turn(),Number(data.clockStartedAt)||Date.now());
+        }
         renderBoard(); updateMaterial(); finishIfNeeded();
+      }
+    }).on("broadcast",{event:"time-expired"},payload=>{
+      const data=payload.payload;
+      if (data?.by!==user.id && activeMatchId===info.matchId) {
+        clockEnabled=false; stopClock();
+        const winner=colorName(data?.loserColor==="w"?"b":"w");
+        const message=winner+" wins on time.";
+        setStatus(message); showEndScreen("TIME EXPIRED",message);
+        setConnection("MATCH ENDED"); activeMatchId=null; mode="none";
+        $("chess-resign-button").disabled=true;
       }
     }).on("broadcast",{event:"finished"},payload=>{
       if (payload.payload?.by!==user.id) { setStatus(payload.payload?.result || "The game has ended."); finishIfNeeded(); }
     }).on("broadcast",{event:"resigned"},payload=>{
       if (payload.payload?.by!==user.id) { setStatus(opponentName+" resigned. You win!"); showEndScreen("OPPONENT RESIGNED",opponentName+" resigned. You win!"); setConnection("MATCH ENDED"); activeMatchId=null; mode="none"; $("chess-resign-button").disabled=true; }
     }).subscribe(status=>{
-      if(status==="SUBSCRIBED") { setConnection("ONLINE MATCH"); renderBoard(); }
+      if(status==="SUBSCRIBED") { setConnection("ONLINE MATCH"); if(!clockRunningColor) startClock("w"); renderBoard(); }
       if(status==="CHANNEL_ERROR"||status==="TIMED_OUT") setConnection("CONNECTION LOST",false);
     });
     $("chess-resign-button").disabled=false;
@@ -346,6 +467,7 @@
   async function setupRealtime() {
     const {data:sessionData} = await client.auth.getSession();
     user = sessionData?.session?.user || null;
+    recordChessPlay();
     if (!user) {
       onlineStatus.textContent="Sign in to see other players and send challenges. You can still play the computer.";
       setConnection("AI AVAILABLE");
@@ -407,6 +529,7 @@
     $("chess-resign-button").addEventListener("click",async()=>{
       if(mode==="online" && matchChannel && user) {
         await matchChannel.send({type:"broadcast",event:"resigned",payload:{by:user.id}});
+        clockEnabled=false; stopClock();
         setStatus("You resigned. "+opponentName+" wins.");
         showEndScreen("YOU RESIGNED", "You resigned. "+opponentName+" wins.");
         setConnection("MATCH ENDED");
@@ -424,6 +547,7 @@
     }
     window.addEventListener("beforeunload",()=>{
       if(lobby) lobby.untrack();
+      if(clockInterval) clearInterval(clockInterval);
       if(matchChannel && client) client.removeChannel(matchChannel);
     });
   }
