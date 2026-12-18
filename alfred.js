@@ -285,7 +285,7 @@
       activeMessages.push(storedUserMessage);
       input.value = "";
       clearSelectedImage();
-      setStatus(imageForRequest ? "Alfred is looking at your image with Gemini..." : "Alfred is thinking using the cloud AI services...");
+      setStatus(imageForRequest ? "Alfred is looking at your image..." : "Alfred is thinking using the cloud AI services...");
 
       const reply = await askAlfred(activeMessages, imageForRequest);
       if (!reply) throw new Error("Alfred couldn't create a reply. Please try again.");
@@ -345,7 +345,7 @@
     await loadConversationList();
     showWelcome();
     setStatus(ALFRED_API_URL
-      ? "Cloudflare primary and Gemini backup are connected. Your chats are saved to your ARCADE account."
+      ? "Cloudflare AI is ready, including image understanding. Your chats are saved to your ARCADE account."
       : "Cloud AI setup is pending. Alfred temporarily uses the local backup until the Worker is connected.");
   }
 
@@ -356,7 +356,7 @@
     $("alfred-file-input").value = "";
     $("alfred-attachment-preview").replaceChildren();
     $("alfred-attachment-preview").classList.add("hidden");
-    $("alfred-file-label").textContent = "Cloudflare primary · Gemini backup";
+    $("alfred-file-label").textContent = "Cloudflare AI · image understanding";
   }
 
   function readSelectedImage() {
@@ -413,7 +413,7 @@
   $("alfred-attach-button").classList.remove("hidden");
   $("alfred-file-input").classList.remove("hidden");
   $("alfred-attachment-preview").classList.add("hidden");
-  $("alfred-file-label").textContent = "Cloudflare primary · Gemini backup";
+  $("alfred-file-label").textContent = "Cloudflare AI · image understanding";
   $("alfred-attach-button").addEventListener("click", () => $("alfred-file-input").click());
   $("alfred-file-input").addEventListener("change", handleImageSelection);
   document.querySelectorAll(".alfred-suggestions [data-prompt]").forEach(button => {
