@@ -180,7 +180,7 @@
   }
   function updateLabels() {
     turnEl.textContent = getGameStatus();
-    countEl.textContent = "Move " + Math.ceil(game.history().length / 2);
+    countEl.textContent = "Move " + (Math.floor((game.history().length + 1) / 2) + 1);
     if (game.game_over()) {
       setStatus(getGameStatus());
       $("chess-resign-button").disabled = true;
