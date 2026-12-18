@@ -11,14 +11,19 @@
     const dot=document.createElement("span");dot.className="arcade-unread-dot";dot.setAttribute("aria-label",label);link.append(dot);
   }
   function removeDot(link){link?.querySelector(".arcade-unread-dot")?.remove();}
+  function currentNewsVersion(){
+    return document.querySelector(".site-version span")?.textContent?.trim() || "v18.11.2";
+  }
+  function markNewsRead(){
+    try{localStorage.setItem(NEWS_KEY,currentNewsVersion());}catch(_){}
+    removeDot(document.querySelector('.settings-nav[href="news.html"]'));
+  }
   function updateNewsDot(){
     const link=document.querySelector('.settings-nav[href="news.html"]');
-    const current=document.querySelector(".site-version span")?.textContent?.trim()||"v18.7.0";
+    const isNewsPage=location.pathname.endsWith("/news.html")||location.pathname==="news.html";
+    if(isNewsPage){markNewsRead();return;}
     let last="";try{last=localStorage.getItem(NEWS_KEY)||"";}catch(_){}
-    if(location.pathname.endsWith("/news.html")||location.pathname==="news.html"){
-      try{localStorage.setItem(NEWS_KEY,current);}catch(_){}
-      removeDot(link);
-    }else if(last!==current)addDot(link,"Unread news");
+    if(last!==currentNewsVersion())addDot(link,"Unread news");
     else removeDot(link);
   }
   function showToast(message,conversation){
@@ -49,19 +54,44 @@
     window.ArcadePreferences?.playNotificationSound();
     clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("is-visible"),16000);
   }
+  function ensureUnreadCounter(){
+    let counter=$("arcade-unread-counter");
+    if(counter)return counter;
+    counter=document.createElement("a");
+    counter.id="arcade-unread-counter";
+    counter.className="arcade-unread-counter";
+    counter.href="community.html";
+    counter.setAttribute("aria-label","Unread community messages");
+    counter.innerHTML="<span class=\\"arcade-unread-counter-label\\">UNREAD MESSAGES</span><strong>0</strong>";
+    document.body.append(counter);
+    const style=document.createElement("style");
+    style.id="arcade-unread-counter-style";
+    style.textContent=".arcade-unread-counter{position:fixed;left:16px;bottom:16px;z-index:10020;display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid rgba(139,115,232,.55);border-radius:12px;background:rgba(12,18,31,.96);color:#f5f3ff;text-decoration:none;font:700 11px/1.2 system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 8px 28px rgba(0,0,0,.3)}.arcade-unread-counter strong{display:grid;place-items:center;min-width:23px;height:23px;padding:0 6px;border-radius:999px;background:#e5485d;color:white;font-size:12px;letter-spacing:0}.arcade-unread-counter[hidden]{display:none}@media(max-width:600px){.arcade-unread-counter{left:10px;bottom:10px;padding:8px 10px}}";
+    document.head.append(style);
+    return counter;
+  }
   async function refreshUnread(){
     if(!client||!userId)return;
     const link=document.querySelector('.settings-nav[href="community.html"]');
     const {data:members,error}=await client.from("conversation_members").select("conversation_id,last_read_at,notifications_silenced").eq("user_id",userId);
     if(error||!members)return;
-    const active=members.filter(m=>!m.notifications_silenced);
-    let unread=false;
-    for(const member of active){
-      const {data}=await client.from("conversation_messages").select("id").eq("conversation_id",member.conversation_id).neq("sender_id",userId).gt("created_at",member.last_read_at).limit(1);
-      if(data?.length){unread=true;break;}
+    let totalUnread=0,activeUnread=0;
+    for(const member of members){
+      let query=client.from("conversation_messages").select("id",{count:"exact",head:true})
+        .eq("conversation_id",member.conversation_id).neq("sender_id",userId);
+      if(member.last_read_at)query=query.gt("created_at",member.last_read_at);
+      const {count,error:countError}=await query;
+      if(countError)continue;
+      const unread=Number(count||0);
+      totalUnread+=unread;
+      if(!member.notifications_silenced)activeUnread+=unread;
     }
-    if(unread)addDot(link,"Unread messages");
+    if(activeUnread>0)addDot(link,"Unread messages");
     else removeDot(link);
+    const counter=ensureUnreadCounter();
+    counter.querySelector("strong").textContent=totalUnread>99?"99+":String(totalUnread);
+    counter.hidden=totalUnread===0;
+    counter.setAttribute("aria-label",totalUnread+" unread community messages. Open Community.");
   }
   async function handleIncoming(row){
     if(!client||!userId||!row||row.sender_id===userId||seen.has(row.id))return;
@@ -84,6 +114,9 @@
     links.forEach(link=>count>0?addDot(link,"Pending game submissions"):removeDot(link));
   }
   updateNewsDot();
+  document.querySelector('.settings-nav[href="news.html"]')?.addEventListener("click",markNewsRead);
+  window.addEventListener("storage",event=>{if(event.key===NEWS_KEY)updateNewsDot();});
+  window.addEventListener("pageshow",updateNewsDot);
   if(client){
     client.auth.getSession().then(({data})=>{
       userId=data?.session?.user?.id||null;if(!userId)return;
