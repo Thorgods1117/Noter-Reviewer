@@ -31,11 +31,18 @@
     if(!toast){toast=document.createElement("section");toast.id="arcade-notification-toast";toast.className="arcade-notification-toast";toast.setAttribute("role","status");document.body.append(toast);}
     toast.replaceChildren();
     const heading=document.createElement("strong");heading.className="arcade-toast-heading";heading.textContent="NEW MESSAGE · "+(conversation.name||"Direct message");
+    const sender=document.createElement("div");sender.className="arcade-toast-sender";
+    const avatar=document.createElement("img");avatar.className="arcade-toast-avatar";avatar.alt="";avatar.src="";avatar.referrerPolicy="no-referrer";
+    const senderName=document.createElement("strong");senderName.className="arcade-toast-username";senderName.textContent="ARCADE Player";
+    sender.append(avatar,senderName);
+    client.from("profiles").select("username,avatar_url").eq("id",message.sender_id).maybeSingle().then(({data})=>{
+      if(data){senderName.textContent=data.username||"ARCADE Player";avatar.src=data.avatar_url||"";avatar.classList.toggle("has-avatar",!!data.avatar_url);}
+    }).catch(()=>{});
     const preview=document.createElement("p");preview.className="arcade-toast-preview";preview.textContent=message.content||"Sent an attachment";
     const actions=document.createElement("div");actions.className="arcade-toast-actions";
     const open=document.createElement("a");open.href="community.html";open.textContent="OPEN CHAT";
     const reply=document.createElement("button");reply.type="button";reply.textContent="REPLY";
-    actions.append(open,reply);toast.append(heading,preview,actions);
+    actions.append(open,reply);toast.append(heading,sender,preview,actions);
     reply.addEventListener("click",()=>{
       const form=document.createElement("form");form.className="arcade-toast-reply";
       const input=document.createElement("input");input.type="text";input.maxLength=500;input.placeholder="Write a quick reply…";input.required=true;
@@ -131,3 +138,5 @@
     window.addEventListener("arcade:conversation-read",()=>refreshUnread());
   }
 })();
+/* Sender identity in incoming-message preview */
+.arcade-toast-sender{display:flex;align-items:center;gap:9px;margin:9px 0 5px}.arcade-toast-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover;background:var(--panel2);border:1px solid var(--cyan)}.arcade-toast-username{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:0}
