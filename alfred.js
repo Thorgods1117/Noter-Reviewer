@@ -26,6 +26,7 @@
   let engine = null;
   let enginePromise = null;
   let conversationListLoadSequence = 0;
+  let latestUsage = null;
 
   function createAlfredCharacter() {
     const wrapper = document.createElement("span");
@@ -221,7 +222,11 @@
       });
       let result = {};
       try { result = await response.json(); } catch (_) {}
-      if (!response.ok) throw new Error(result.error || "Alfred's cloud AI is temporarily unavailable.");
+      if (!response.ok) {
+        if (result.usage) latestUsage = result.usage;
+        throw new Error(result.error || "Alfred's cloud AI is temporarily unavailable.");
+      }
+      latestUsage = result.usage || null;
       return String(result.reply || "").trim();
     }
 
@@ -274,7 +279,9 @@
       activeMessages.push({ role: "assistant", content: assistantMessage.content });
       appendMessage(assistantMessage);
       await client.from("alfred_conversations").update({ updated_at: new Date().toISOString() }).eq("id", activeConversationId);
-      setStatus(ALFRED_API_URL ? "Alfred replied using Cloudflare AI." : "Alfred replied using the temporary local backup.");
+      setStatus(ALFRED_API_URL
+        ? "Alfred replied using Cloudflare AI." + (latestUsage ? " " + latestUsage.remaining + " of " + latestUsage.limit + " messages left this month." : "")
+        : "Alfred replied using the temporary local backup.");
       await loadConversationList();
     } catch (error) {
       console.error("Alfred AI error:", error);
@@ -310,7 +317,8 @@
     const { data, error } = await client.auth.getSession();
     if (error) console.warn("Could not read ARCADE session:", error.message);
     user = data?.session?.user || null;
-    if (!user) {
+    if (!user || user.is_anonymous === true) {
+      user = null;
       authGate.classList.remove("hidden");
       app.classList.add("hidden");
       return;
@@ -336,7 +344,8 @@
   });
   client.auth.onAuthStateChange((_event, session) => {
     user = session?.user || null;
-    if (!user) {
+    if (!user || user.is_anonymous === true) {
+      user = null;
       app.classList.add("hidden");
       authGate.classList.remove("hidden");
       conversationListLoadSequence++;
