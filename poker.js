@@ -38,8 +38,18 @@ function shoot(isComputer=false){if(gameOver||shooting||(!isMyTurn()&&!(isComput
 function computerShot(){if(mode!=="ai"||gameOver||turn!==1)return;const cue=balls[0],targets=balls.filter(b=>b.id>0&&b.alive);if(!targets.length){endGame();return;}const target=targets[Math.floor(Math.random()*targets.length)];aim={x:target.x+(Math.random()-.5)*70,y:target.y+(Math.random()-.5)*70};power=35+Math.random()*45;$("pool-power-value").textContent=Math.round(power)+"%";$("pool-charge-fill").style.width=Math.round(power)+"%";draw();shoot(true);}
 function pointer(e){const rect=canvas.getBoundingClientRect();aim={x:clamp((e.clientX-rect.left)/rect.width*W,0,W),y:clamp((e.clientY-rect.top)/rect.height*H,0,H)};draw();}
 canvas.addEventListener("pointermove",e=>{if(!shooting&&!gameOver&&isMyTurn())pointer(e);});canvas.addEventListener("pointerdown",e=>{if(!shooting&&!gameOver&&isMyTurn())pointer(e);});
-$("pool-power").addEventListener("input",e=>{power=Number(e.target.value);$("pool-power-value").textContent=power+"%";draw();});
-$("pool-shoot").addEventListener("click",shoot);
+function updateCharge(){if(!charging)return;power=Math.min(100,8+((performance.now()-chargeStartedAt)/1800)*92);$("pool-power-value").textContent=Math.round(power)+"%";$("pool-charge-fill").style.width=power+"%";chargeFrame=requestAnimationFrame(updateCharge);}
+function beginCharge(e){if(gameOver||shooting||!isMyTurn()||charging)return;e?.preventDefault?.();charging=true;chargeStartedAt=performance.now();power=8;$("pool-shoot").classList.add("is-charging");$("pool-shoot").textContent="RELEASE TO SHOOT";updateCharge();try{if(e?.pointerId!==undefined)$("pool-shoot").setPointerCapture(e.pointerId);}catch(_){}}
+function releaseCharge(e){if(!charging)return;e?.preventDefault?.();charging=false;if(chargeFrame)cancelAnimationFrame(chargeFrame);chargeFrame=null;$("pool-shoot").classList.remove("is-charging");$("pool-shoot").textContent="HOLD TO CHARGE";if(power>=99)power=100;shoot();}
+function cancelCharge(){if(!charging)return;charging=false;if(chargeFrame)cancelAnimationFrame(chargeFrame);chargeFrame=null;$("pool-shoot")?.classList.remove("is-charging");if($("pool-shoot"))$("pool-shoot").textContent="HOLD TO CHARGE";}
+const shootButton=$("pool-shoot");
+shootButton.addEventListener("pointerdown",beginCharge);
+shootButton.addEventListener("pointerup",releaseCharge);
+shootButton.addEventListener("pointercancel",cancelCharge);
+shootButton.addEventListener("lostpointercapture",()=>{if(charging)releaseCharge();});
+shootButton.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){beginCharge(e);}});
+shootButton.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter")releaseCharge(e);});
+shootButton.addEventListener("contextmenu",e=>e.preventDefault());
 $("pool-play-ai").addEventListener("click",()=>{if(mode==="online"&&activeMatchId&&!gameOver){status("Finish your online match before starting a computer game.");return;}reset("ai");});
 $("pool-reset").addEventListener("click",()=>{if(mode==="online"&&activeMatchId&&!gameOver){status("Finish your online match before starting a new one.");return;}reset("ai");});
 function flattenPresence(){if(!lobby)return[];const found=new Map();Object.values(lobby.presenceState()).flat().forEach(p=>{if(p?.userId&&p.userId!==user?.id&&p.isPublic===true)found.set(p.userId,{id:p.userId,username:String(p.username||"Player")});});return [...found.values()].sort((a,b)=>a.username.localeCompare(b.username));}
