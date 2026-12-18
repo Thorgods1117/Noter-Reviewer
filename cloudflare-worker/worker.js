@@ -107,10 +107,10 @@ export default {
           path.includes("//")) {
         return json({ error: "The game file path is invalid." }, 400, allowedOrigin);
       }
-      if (!Number.isSafeInteger(declaredSize) || declaredSize < 1 || declaredSize > 15 * 1024 * 1024) {
-        return json({ error: "Each uploaded file must be 15 MB or smaller." }, 413, allowedOrigin);
+      if (!Number.isSafeInteger(declaredSize) || declaredSize < 1 || declaredSize > 57 * 1024 * 1024) {
+        return json({ error: "Each uploaded file must be 57 MB or smaller." }, 413, allowedOrigin);
       }
-      if (!encoded || encoded.length > 21 * 1024 * 1024 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
+      if (!encoded || encoded.length > 76 * 1024 * 1024 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
         return json({ error: "The uploaded file data is invalid or too large." }, 413, allowedOrigin);
       }
       let actualSize;
