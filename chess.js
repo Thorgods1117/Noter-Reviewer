@@ -164,18 +164,18 @@
         report.type = "button";
         report.className = "secondary-button chess-report-opponent";
         report.textContent = "REPORT OPPONENT";
-        report.addEventListener("click", submitChessReport);
+        report.addEventListener("click", () => submitChessReport(activeMatchId,opponentId));
         actions.append(report);
       }
     }
   }
-  async function submitChessReport() {
-    if (!client || !user || !activeMatchId || !opponentId) return;
+  async function submitChessReport(matchId = activeMatchId, reportedPlayerId = opponentId) {
+    if (!client || !user || !matchId || !reportedPlayerId) return;
     const button = document.querySelector(".chess-report-opponent");
     if (button) button.disabled = true;
     const details = window.prompt("Briefly describe why you believe this game involved cheating (optional):") || "";
     const {error} = await client.from("arcade_chess_reports").insert({
-      match_id:activeMatchId, reporter_id:user.id, reported_player_id:opponentId,
+      match_id:matchId, reporter_id:user.id, reported_player_id:reportedPlayerId,
       reason:"suspected_cheating", details:details.trim().slice(0,1500) || null
     });
     if (error) {
