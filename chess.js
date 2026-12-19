@@ -186,7 +186,7 @@
       setStatus(getGameStatus());
       $("chess-resign-button").disabled = true;
     } else {
-      $("chess-resign-button").disabled = mode !== "online";
+      $("chess-resign-button").disabled = mode !== "online" && mode !== "ai";
       if (mode === "ai") setStatus(game.turn() === myColor ? "Your turn — " + colorName(myColor) + "." : "Computer is thinking...");
       else if (mode === "online") setStatus(game.turn() === myColor ? "Your turn." : opponentName + " is thinking...");
       else setStatus("Choose a game mode to begin.");
@@ -616,6 +616,13 @@
         setConnection("MATCH ENDED");
         $("chess-resign-button").disabled=true;
         activeMatchId=null;
+        mode="none";
+      } else if(mode==="ai" && game && !game.game_over()) {
+        aiThinking=false;
+        setStatus("You resigned. The computer wins.");
+        showEndScreen("YOU RESIGNED", "You resigned. The computer wins.");
+        setConnection("GAME ENDED");
+        $("chess-resign-button").disabled=true;
         mode="none";
       }
     });
