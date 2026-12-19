@@ -533,6 +533,7 @@
     if(friendRequest?.status==="accepted"){friendButton.textContent="FRIENDS";friendButton.disabled=true;}
     else if(friendRequest?.status==="pending"&&friendRequest.sender_id===currentUser.id)friendButton.textContent="CANCEL REQUEST";
     else if(friendRequest?.status==="pending"&&friendRequest.receiver_id===currentUser.id)friendButton.textContent="ACCEPT REQUEST";
+    else if(isBlocked){friendButton.textContent="USER BLOCKED";friendButton.disabled=true;}
     else if(profile.allow_friend_requests===false){friendButton.textContent="REQUESTS OFF";friendButton.disabled=true;}
     const blockButton=makeButton(isBlocked?"UNBLOCK USER":"BLOCK USER",isBlocked?"secondary-button":"chat-delete-button",async()=>{
       blockButton.disabled=true;
