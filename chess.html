@@ -10,7 +10,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="chess.js?v=20261219-1.1.8-promotion"></script>
+  <script defer src="chess.js?v=20261219-1.1.8-ai-resign"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 <style>.chess-promotion-overlay{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:#03070bdc;backdrop-filter:blur(6px)}.chess-promotion-card{width:min(420px,100%);padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 24px 90px #0008;text-align:center}.chess-promotion-card>strong{font:700 12px var(--mono);letter-spacing:1.5px;color:var(--cyan)}.chess-promotion-choices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.chess-promotion-choice{min-width:0;aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-size:clamp(34px,8vw,52px);cursor:pointer}.chess-promotion-choice:hover,.chess-promotion-choice:focus-visible{border-color:var(--cyan);outline:2px solid var(--cyan);outline-offset:2px}</style></head>
 <body class="game-page">
@@ -61,7 +61,7 @@
             <button id="chess-new-button" class="secondary-button" type="button">NEW GAME</button>
             <button id="chess-resign-button" class="secondary-button" type="button" disabled>RESIGN</button>
           </div>
-          <p class="chess-help">Select one of your pieces, then select a highlighted square. Pawn promotion is automatic to a queen.</p>
+          <p class="chess-help">Select one of your pieces, then select a highlighted square. When a pawn reaches the last rank, choose a promotion piece.</p>
         </section>
         <section class="chess-side-card chess-invite-card hidden" id="chess-invite-card">
           <p class="eyebrow">CHALLENGE RECEIVED</p>
