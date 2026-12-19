@@ -46,6 +46,7 @@
   let hybridSquares = new Set();
   let pieceDrag = null;
   let suppressNextBoardClick = false;
+  let queuedPremove = null;
 
   const glyphs = {
     wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
@@ -501,7 +502,7 @@
         button.addEventListener("click", () => {if(suppressNextBoardClick){suppressNextBoardClick=false;return;}if(arrowMarks.length){arrowMarks=[];renderArrowOverlay();}handleSquare(square);});
         button.addEventListener("pointerdown",event=>{
           if(event.button===2){handleBoardContextDrag(event);return;}
-          if(event.button!==0||!piece||piece.color!==game.turn()||piece.color!==myColor||!isMyTurn())return;
+          if(event.button!==0||!piece||piece.color!==myColor||!isMyTurn()&&!(mode==="online"&&game.turn()!==myColor))return;
           pieceDrag={from:square,ghost:null};
           selectedSquare=square;
           legalMoves=game.moves({square,verbose:true});
@@ -550,9 +551,48 @@
     renderBoard();
     if (nextMode === "ai" && myColor === "b") { aiThinking = true; renderBoard(); window.setTimeout(makeComputerMove, 450); }
   }
+  function getPremoveMoves(square) {
+    if (!game || mode !== "online" || game.turn() === myColor) return [];
+    const fields=game.fen().split(" ");
+    fields[1]=myColor;
+    const position=new ChessCtor();
+    if(!position.load(fields.join(" "))) return [];
+    return position.moves({square,verbose:true});
+  }
+  function runQueuedPremove() {
+    if(!queuedPremove || mode!=="online" || game.turn()!==myColor) return;
+    const queued=queuedPremove;
+    queuedPremove=null;
+    const legal=game.moves({square:queued.from,verbose:true});
+    const move=legal.find(candidate=>candidate.to===queued.to);
+    if(move) {
+      if(move.promotion) makeMove(queued.from,queued.to,"q");
+      else makeMove(queued.from,queued.to);
+    } else {
+      selectedSquare=null;legalMoves=[];renderBoard();
+      setStatus("Premove cancelled because that move is no longer legal.");
+    }
+  }
   function handleSquare(square) {
-    if (!game || game.game_over() || isCurrentSideCheckmated() || !isMyTurn()) return;
+    if (!game || game.game_over() || isCurrentSideCheckmated()) return;
     const piece = game.get(square);
+    if(mode==="online" && game.turn()!==myColor) {
+      if(selectedSquare && legalMoves.some(move=>move.to===square)) {
+        queuedPremove={from:selectedSquare,to:square};
+        selectedSquare=null;legalMoves=[];renderBoard();
+        setStatus("Premove queued. It will play automatically if it is legal on your turn.");
+        return;
+      }
+      if(piece && piece.color===myColor) {
+        selectedSquare=square;
+        legalMoves=getPremoveMoves(square);
+      } else {
+        selectedSquare=null;legalMoves=[];
+      }
+      renderBoard();
+      return;
+    }
+    if(!isMyTurn()) return;
     if (selectedSquare) {
       const candidates = legalMoves.filter(move => move.to === square);
       if (candidates.length) {
@@ -806,7 +846,7 @@
     renderClocks();
     game=new ChessCtor();
     arrowMarks=[]; arrowDrag=null; recordedPly=0; hybridSquares=new Set();
-    selectedSquare=null; legalMoves=[]; lastMove=null; aiThinking=false;
+    selectedSquare=null; legalMoves=[]; lastMove=null; aiThinking=false; queuedPremove=null;
     opponentEl.textContent="VS " + opponentName.toUpperCase() + " · " + timeMinutes + " MIN · YOU ARE " + colorName(myColor).toUpperCase();
     setConnection("ONLINE MATCH");
     onlineStatus.textContent="Connected to your " + timeMinutes + "-minute match with " + opponentName + ".";
@@ -824,7 +864,7 @@
           clockRemaining={w:Number(data.clocks.w)||0,b:Number(data.clocks.b)||0};
           startClock(game.turn(),Number(data.clockStartedAt)||Date.now());
         }
-        renderBoard(); updateMaterial(); finishIfNeeded();
+        renderBoard(); updateMaterial(); finishIfNeeded(); runQueuedPremove();
       }
     }).on("broadcast",{event:"time-expired"},payload=>{
       const data=payload.payload;
