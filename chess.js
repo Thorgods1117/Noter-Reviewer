@@ -560,7 +560,7 @@
     return position.moves({square,verbose:true});
   }
   function runQueuedPremove() {
-    if(!queuedPremove || mode!=="online" || game.turn()!==myColor) return;
+    if(!queuedPremove || mode!=="online" || game.game_over() || isCurrentSideCheckmated() || game.turn()!==myColor) return;
     const queued=queuedPremove;
     queuedPremove=null;
     const legal=game.moves({square:queued.from,verbose:true});
