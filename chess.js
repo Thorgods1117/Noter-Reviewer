@@ -34,6 +34,7 @@
   let clockStartedAt = 0;
   let clockInterval = null;
   let clockEnabled = false;
+  let promotionPending = null;
 
   const glyphs = {
     wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
@@ -274,8 +275,12 @@
     if (!game || game.game_over() || !isMyTurn()) return;
     const piece = game.get(square);
     if (selectedSquare) {
-      const candidate = legalMoves.find(move => move.to === square);
-      if (candidate) {
+      const candidates = legalMoves.filter(move => move.to === square);
+      if (candidates.length) {
+        if (candidates.some(move => move.promotion)) {
+          showPromotionPicker(selectedSquare, square, game.turn());
+          return;
+        }
         makeMove(selectedSquare, square);
         return;
       }
@@ -289,13 +294,59 @@
     }
     renderBoard();
   }
-  function makeMove(from, to) {
+  function showPromotionPicker(from, to, color) {
+    promotionPending = {from,to};
+    let overlay = $("chess-promotion-overlay");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "chess-promotion-overlay";
+      overlay.className = "chess-promotion-overlay";
+      overlay.setAttribute("role","dialog");
+      overlay.setAttribute("aria-modal","true");
+      overlay.setAttribute("aria-label","Choose a promotion piece");
+      const card = document.createElement("div");
+      card.className = "chess-promotion-card";
+      const title = document.createElement("strong");
+      title.textContent = "PROMOTE YOUR PAWN";
+      const choices = document.createElement("div");
+      choices.className = "chess-promotion-choices";
+      card.append(title,choices);
+      overlay.append(card);
+      document.body.append(overlay);
+    }
+    const choices = overlay.querySelector(".chess-promotion-choices");
+    choices.replaceChildren();
+    ["q","n","r","b"].forEach(type => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chess-promotion-choice";
+      button.textContent = glyphs[color+type];
+      button.setAttribute("aria-label",({q:"Queen",n:"Knight",r:"Rook",b:"Bishop"})[type]);
+      button.title = ({q:"Queen",n:"Knight",r:"Rook",b:"Bishop"})[type];
+      button.addEventListener("click",() => {
+        const pending = promotionPending;
+        promotionPending = null;
+        overlay.remove();
+        if (pending) makeMove(pending.from,pending.to,type);
+      });
+      choices.append(button);
+    });
+    overlay.addEventListener("click",event => {
+      if (event.target === overlay) {
+        overlay.remove();
+        promotionPending = null;
+      }
+    },{once:true});
+    document.body.append(overlay);
+    choices.querySelector("button")?.focus();
+  }
+  function makeMove(from, to, promotion = "q") {
     if (mode === "online" && clockEnabled) {
       const mover = game.turn();
       consumeClock(mover);
       if (clockRemaining[mover] <= 0) { flagFall(mover); return; }
     }
-    const move = game.move({from, to, promotion:"q"});
+    const move = game.move({from, to, promotion});
     if (!move) return;
     lastMove = {from, to};
     selectedSquare = null;
