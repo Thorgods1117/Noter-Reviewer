@@ -41,6 +41,8 @@
   let ratingSubmissionMatch = null;
   let arrowMarks = [];
   let arrowDrag = null;
+  let recordedPly = 0;
+  let hybridSquares = new Set();
 
   const glyphs = {
     wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
@@ -246,7 +248,8 @@
   }
   function queueMatchMove(move, from, to) {
     if (mode !== "online" || !activeMatchId || !user || !client) return;
-    const row = {match_id:activeMatchId,ply:game.history().length,player_id:user.id,color:move.color,from_square:from,to_square:to,san:move.san,fen_after:game.fen()};
+    const ply = ++recordedPly;
+    const row = {match_id:activeMatchId,ply,player_id:user.id,color:move.color,from_square:from,to_square:to,san:move.san,fen_after:game.fen()};
     matchRecordPromise = matchRecordPromise.then(async () => {
       const {error} = await client.from("arcade_chess_moves").insert(row);
       if (error) throw error;
@@ -305,16 +308,65 @@
     marks.forEach(mark=>{const p=displaySquareAtPointForSquare(mark.from),q=displaySquareAtPointForSquare(mark.to);if(!p||!q)return;const dx=q.x-p.x,dy=q.y-p.y;const knight=(Math.abs(dx)===1&&Math.abs(dy)===2)||(Math.abs(dx)===2&&Math.abs(dy)===1);const shape=document.createElementNS(svg.namespaceURI,knight?"polyline":"line");if(knight){const elbow=Math.abs(dx)===1?{x:p.x,y:q.y}:{x:q.x,y:p.y};shape.setAttribute("points",p.x+","+p.y+" "+elbow.x+","+elbow.y+" "+q.x+","+q.y);}else{shape.setAttribute("x1",p.x);shape.setAttribute("y1",p.y);shape.setAttribute("x2",q.x);shape.setAttribute("y2",q.y);}shape.setAttribute("fill","none");shape.setAttribute("stroke","#ffcf4a");shape.setAttribute("stroke-width","0.12");shape.setAttribute("stroke-linecap","round");shape.setAttribute("stroke-linejoin","round");shape.setAttribute("marker-end","url(#chess-arrow-head)");svg.append(shape);});
     boardEl.append(svg);
   }
-  function promotePawnAnywhere(square) {
-    if(!canUseOwnerTools()||!game||!user)return false;
-    const piece=game.get(square);if(!piece||piece.type!=="p"||piece.color!==myColor)return false;
-    const board=game.board(),row=8-Number(square[1]),col="abcdefgh".indexOf(square[0]);board[row][col]={type:"q",color:piece.color};
+  function fenWithBoard(board,turn,halfmove=0,fullmove=1) {
     const placement=board.map(rank=>{let encoded="",empty=0;rank.forEach(cell=>{if(!cell)empty++;else{if(empty){encoded+=empty;empty=0;}encoded+=cell.color==="w"?cell.type.toUpperCase():cell.type;}});if(empty)encoded+=empty;return encoded;}).join("/");
-    const fields=game.fen().split(" ");fields[0]=placement;const updatedFen=fields.join(" ");
-    if(!game.load(updatedFen))return false;
-    selectedSquare=null;legalMoves=[];lastMove=null;renderBoard();updateMaterial();setStatus("Owner tool: your pawn was promoted to a queen.");
-    if(mode==="online"&&matchChannel)matchChannel.send({type:"broadcast",event:"admin-promotion",payload:{by:user.id,fen:updatedFen}});
+    return placement+" "+turn+" - - "+halfmove+" "+fullmove;
+  }
+  function showOwnerPromotionPicker(square) {
+    const piece=game?.get(square);
+    if(!canUseOwnerTools()||!piece||piece.type!=="p"||piece.color!==myColor)return false;
+    let overlay=$("chess-owner-promotion");
+    if(!overlay){
+      overlay=document.createElement("div");overlay.id="chess-owner-promotion";overlay.className="chess-promotion-overlay";
+      const card=document.createElement("div");card.className="chess-promotion-card";
+      const title=document.createElement("strong");title.textContent="OWNER PROMOTION";
+      const choices=document.createElement("div");choices.className="chess-promotion-choices";
+      card.append(title,choices);overlay.append(card);document.body.append(overlay);
+    }
+    const choices=overlay.querySelector(".chess-promotion-choices");choices.replaceChildren();
+    const options=[["q","Queen","♕"],["h","Queen-Knight","♕♘"],["r","Rook","♖"],["b","Bishop","♗"],["n","Knight","♘"]];
+    options.forEach(([type,label,symbol])=>{
+      const button=document.createElement("button");button.type="button";button.className="chess-promotion-choice";button.textContent=symbol;button.title=label;button.setAttribute("aria-label",label);
+      button.addEventListener("click",()=>{overlay.remove();setOwnerPromotedPiece(square,type);});
+      choices.append(button);
+    });
     return true;
+  }
+  function setOwnerPromotedPiece(square,type) {
+    const piece=game?.get(square);if(!canUseOwnerTools()||!piece||piece.type!=="p"||piece.color!==myColor)return false;
+    const board=game.board(),row=8-Number(square[1]),col="abcdefgh".indexOf(square[0]);
+    board[row][col]={type:type==="h"?"q":type,color:piece.color};
+    const fields=game.fen().split(" "),updatedFen=fenWithBoard(board,fields[1],Number(fields[4])||0,Number(fields[5])||1);
+    if(!game.load(updatedFen))return false;
+    hybridSquares.delete(square);if(type==="h")hybridSquares.add(square);
+    selectedSquare=null;legalMoves=[];lastMove=null;renderBoard();updateMaterial();
+    setStatus("Owner tool: pawn promoted to "+(type==="h"?"Queen-Knight hybrid":({q:"queen",r:"rook",b:"bishop",n:"knight"}[type]))+".");
+    if(mode==="online"&&matchChannel)matchChannel.send({type:"broadcast",event:"admin-promotion",payload:{by:user.id,fen:updatedFen,hybrids:[...hybridSquares]}});
+    return true;
+  }
+  function promotePawnAnywhere(square) { return showOwnerPromotionPicker(square); }
+  function hybridKnightTargets(square) {
+    const file="abcdefgh".indexOf(square[0]),rank=Number(square[1]),targets=[];
+    [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].forEach(([df,dr])=>{
+      const f=file+df,r=rank+dr;if(f<0||f>7||r<1||r>8)return;
+      const target="abcdefgh"[f]+r,piece=game.get(target);
+      if(!piece||piece.color!==game.turn())targets.push({from:square,to:target,hybridKnight:true});
+    });
+    return targets;
+  }
+  function makeHybridKnightMove(from,to) {
+    const mover=game.turn(),board=game.board(),fromRow=8-Number(from[1]),fromCol="abcdefgh".indexOf(from[0]),toRow=8-Number(to[1]),toCol="abcdefgh".indexOf(to[0]);
+    const moving=board[fromRow][fromCol],captured=board[toRow][toCol];
+    if(!moving||!hybridSquares.has(from)||moving.color!==mover||captured?.type==="k")return null;
+    board[fromRow][fromCol]=null;board[toRow][toCol]=moving;
+    const fields=game.fen().split(" "),half=Number(fields[4])||0,full=Number(fields[5])||1;
+    const nextHalf=(captured||moving.type==="p")?0:half+1,nextFull=mover==="b"?full+1:full;
+    const candidate=fenWithBoard(board,mover,nextHalf,nextFull);
+    const test=new ChessCtor();if(!test.load(candidate)||test.in_check())return null;
+    const finalFen=fenWithBoard(board,mover==="w"?"b":"w",nextHalf,nextFull);
+    if(!game.load(finalFen))return null;
+    hybridSquares.delete(from);hybridSquares.add(to);
+    return {color:mover,san:"QN"+to,from,to};
   }
   function handleBoardContextDrag(event) {
     if(event.button!==2)return;event.preventDefault();const point=displaySquareAtPoint(event.clientX,event.clientY);arrowDrag={from:point.square,to:point};renderArrowOverlay();
@@ -358,7 +410,8 @@
         if (piece) {
           const span = document.createElement("span");
           span.className = "chess-piece " + (piece.color === "w" ? "white-piece" : "black-piece");
-          span.textContent = glyphs[piece.color + piece.type];
+          span.textContent = hybridSquares.has(square) ? (piece.color==="w"?"♕♘":"♛♞") : glyphs[piece.color + piece.type];
+          if(hybridSquares.has(square)) span.classList.add("hybrid-piece");
           span.setAttribute("aria-hidden", "true");
           button.append(span);
         }
@@ -392,7 +445,7 @@
     clockRemaining = {w:0,b:0};
     activeMatchId = null;
     mode = nextMode;
-    arrowMarks=[]; arrowDrag=null;
+    arrowMarks=[]; arrowDrag=null; recordedPly=0; hybridSquares=new Set();
     myColor = nextMode === "ai" ? (Math.random() < 0.5 ? "w" : "b") : "w";
     opponentName = nextMode === "ai" ? "Computer" : "";
     game = new ChessCtor();
@@ -427,6 +480,7 @@
     if (piece && piece.color === game.turn() && piece.color === myColor) {
       selectedSquare = square;
       legalMoves = game.moves({square, verbose:true});
+      if(hybridSquares.has(square)) legalMoves.push(...hybridKnightTargets(square));
     } else {
       selectedSquare = null;
       legalMoves = [];
@@ -485,8 +539,11 @@
       consumeClock(mover);
       if (clockRemaining[mover] <= 0) { flagFall(mover); return; }
     }
-    const move = game.move({from, to, promotion});
+    const wasHybrid=hybridSquares.has(from);
+    const customKnight=wasHybrid && !game.moves({square:from,verbose:true}).some(candidate=>candidate.to===to);
+    const move=customKnight ? makeHybridKnightMove(from,to) : game.move({from,to,promotion});
     if (!move) return;
+    if(wasHybrid && !customKnight){hybridSquares.delete(from);hybridSquares.add(to);}
     lastMove = {from, to};
     selectedSquare = null;
     legalMoves = [];
@@ -496,7 +553,7 @@
       queueMatchMove(move,from,to);
       if (clockEnabled) startClock(game.turn());
       matchChannel.send({type:"broadcast",event:"move",payload:{
-        fen:game.fen(),by:user.id,from,to,san:move.san,
+        fen:game.fen(),by:user.id,from,to,san:move.san,hybrids:[...hybridSquares],
         clocks:{w:clockRemaining.w,b:clockRemaining.b},clockStartedAt
       }});
     }
@@ -658,7 +715,7 @@
     clockRunningColor=null; clockStartedAt=0;
     renderClocks();
     game=new ChessCtor();
-    arrowMarks=[]; arrowDrag=null;
+    arrowMarks=[]; arrowDrag=null; recordedPly=0; hybridSquares=new Set();
     selectedSquare=null; legalMoves=[]; lastMove=null; aiThinking=false;
     opponentEl.textContent="VS " + opponentName.toUpperCase() + " · " + timeMinutes + " MIN · YOU ARE " + colorName(myColor).toUpperCase();
     setConnection("ONLINE MATCH");
@@ -666,13 +723,13 @@
     matchChannel=client.channel("arcade-chess-match-"+info.matchId);
     matchChannel.on("broadcast",{event:"admin-promotion"},payload=>{
       const data=payload.payload;
-      if(data?.by===opponentId&&activeMatchId===info.matchId&&typeof data.fen==="string"){const adjusted=new ChessCtor();if(adjusted.load(data.fen)){game=adjusted;selectedSquare=null;legalMoves=[];lastMove=null;renderBoard();updateMaterial();setStatus("An owner/admin adjusted a pawn promotion in this match.");}}
+      if(data?.by===opponentId&&activeMatchId===info.matchId&&typeof data.fen==="string"){const adjusted=new ChessCtor();if(adjusted.load(data.fen)){game=adjusted;hybridSquares=new Set(Array.isArray(data.hybrids)?data.hybrids:[]);selectedSquare=null;legalMoves=[];lastMove=null;renderBoard();updateMaterial();setStatus("An owner/admin adjusted a pawn promotion in this match.");}}
     }).on("broadcast",{event:"move"},payload=>{
       const data=payload.payload;
       if (!data || data.by===user.id || activeMatchId!==info.matchId) return;
       const next=new ChessCtor();
       if (next.load(data.fen)) {
-        game=next; lastMove={from:data.from,to:data.to}; selectedSquare=null; legalMoves=[];
+        game=next; recordedPly++; hybridSquares=new Set(Array.isArray(data.hybrids)?data.hybrids:[]); lastMove={from:data.from,to:data.to}; selectedSquare=null; legalMoves=[];
         if (data.clocks && clockEnabled) {
           clockRemaining={w:Number(data.clocks.w)||0,b:Number(data.clocks.b)||0};
           startClock(game.turn(),Number(data.clockStartedAt)||Date.now());
