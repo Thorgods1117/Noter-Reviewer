@@ -116,7 +116,7 @@
       }
       $("account-email").textContent = currentUser.email || "Email unavailable";
       $("recovery-email").value = currentUser.email || "";
-      const { data, error } = await client.from("profiles").select("username,avatar_url,role,created_at,is_profile_public,profile_description,show_play_activity").eq("id", currentUser.id).maybeSingle();
+      const { data, error } = await client.from("profiles").select("username,avatar_url,role,created_at,is_profile_public,profile_description,show_play_activity,allow_friend_requests").eq("id", currentUser.id).maybeSingle();
       if (error) status(accountStatus, "Could not load your profile: " + error.message, true);
       else {
         currentProfileData = data || {};
@@ -128,6 +128,7 @@
         $("profile-visibility").checked = data?.is_profile_public !== false;
         $("profile-description").value = data?.profile_description || "";
         $("show-play-activity").checked = data?.show_play_activity === true;
+        $("allow-friend-requests").checked = data?.allow_friend_requests !== false;
       }
     }
     $("preview-my-profile").addEventListener("click", async () => {
@@ -200,6 +201,16 @@
         if(error) throw error;
         status(accountStatus,toggle.checked?"Your game activity will appear on your visible profile.":"Your game activity is hidden.");
       }catch(error){toggle.checked=!toggle.checked;status(accountStatus,error.message||"Could not update game activity setting.",true);}
+      finally{toggle.disabled=false;}
+    });
+    $("allow-friend-requests").addEventListener("change",async event=>{
+      if(!currentUser) return;
+      const toggle=event.target; toggle.disabled=true;
+      try{
+        const {error}=await client.from("profiles").update({allow_friend_requests:toggle.checked}).eq("id",currentUser.id);
+        if(error) throw error;
+        status(accountStatus,toggle.checked?"Other players can send you friend requests.":"New friend requests are now turned off.");
+      }catch(error){toggle.checked=!toggle.checked;status(accountStatus,error.message||"Could not update friend request setting.",true);}
       finally{toggle.disabled=false;}
     });
     $("profile-visibility").addEventListener("change",async event=>{
