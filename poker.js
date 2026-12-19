@@ -85,7 +85,47 @@ draw();renderClock();if(mode==="ai"&&turn===1){placeComputerCueBall();setTimeout
 
 function animateShot(){if(!shooting)return;if(!shotResult)shotResult={pocketed:0,pocketedBalls:[],scratch:false};for(let i=0;i<3;i++){const r=physicsStep();shotResult.pocketed+=r.pocketed;shotResult.pocketedBalls.push(...r.pocketedBalls);shotResult.scratch=shotResult.scratch||r.scratch;}draw();if(moving()){animFrame=requestAnimationFrame(animateShot);}else{const finalResult=shotResult;shotResult=null;settleShot(finalResult);}}
 function shoot(isComputer=false){if(gameOver||shooting||ballInHand||(!isMyTurn()&&!(isComputer&&mode==="ai"&&turn===1)))return;if(!Number.isFinite(power)||power<10){power=0;$("pool-power-value").textContent="0%";$("pool-charge-fill").style.width="0%";status("Shot cancelled — build up at least 10% power before releasing.");draw();return;}const cue=balls[0];if(!cue?.alive)return;if(mode==="online"){clock[turn]=clockValue(turn);if(clock[turn]<=0){timeExpired(turn);return;}}const dx=aim.x-cue.x,dy=aim.y-cue.y,len=Math.hypot(dx,dy)||1;ballInHand=false;shotContacted=false;const force=power/100*9.5;const side=spin.x*.16;cue.vx=(dx/len*force)-(dy/len*side);cue.vy=(dy/len*force)+(dx/len*side);cue.spinX=spin.x;cue.spinY=spin.y;shooting=true;$("pool-shoot").disabled=true;status("Balls are moving…");if(mode==="online"&&matchChannel&&user){clock[turn]=clockValue(turn);clockStartedAt=Date.now();matchChannel.send({type:"broadcast",event:"pool-shot",payload:{by:user.id,aim,power,cuePosition:{x:cue.x,y:cue.y},clock:[...clock],startedAt:clockStartedAt}});}animateShot();}
-function computerShot(){if(mode!=="ai"||gameOver||turn!==1)return;const cue=balls[0],targets=balls.filter(b=>b.id>0&&b.alive);if(!targets.length){endGame();return;}const target=targets[Math.floor(Math.random()*targets.length)];aim={x:target.x+(Math.random()-.5)*70,y:target.y+(Math.random()-.5)*70};power=25+Math.random()*35;$("pool-power-value").textContent=Math.round(power)+"%";$("pool-charge-fill").style.width=Math.round(power)+"%";draw();shoot(true);}
+function computerShot(){
+if(mode!=="ai"||gameOver||turn!==1)return;
+const cue=balls[0],targets=balls.filter(b=>b.id>0&&b.id!==8&&b.alive);
+if(!cue?.alive||!targets.length){endGame();return;}
+const pocketsForAI=pockets;
+const ownGroup=groups[1];
+const allowed=ownGroup?targets.filter(b=>ownGroup==="red"?b.id<=7:b.id>=9):targets;
+const candidates=[];
+function segmentBlocked(x1,y1,x2,y2,ignoreId){
+const dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy;
+for(const b of balls){if(!b.alive||b.id===ignoreId||b.id===0)continue;
+const t=clamp(((b.x-x1)*dx+(b.y-y1)*dy)/(len2||1),0,1);
+const px=x1+t*dx,py=y1+t*dy;
+if(Math.hypot(b.x-px,b.y-py)<R*2+2)return true;
+}return false;
+}
+for(const target of allowed){
+for(const pocket of pocketsForAI){
+const ox=pocket.x-target.x,oy=pocket.y-target.y,olen=Math.hypot(ox,oy);
+if(olen<1)continue;
+const ux=ox/olen,uy=oy/olen;
+const contactX=target.x-ux*(R*2+1),contactY=target.y-uy*(R*2+1);
+if(contactX<55||contactX>W-55||contactY<55||contactY>H-55)continue;
+if(segmentBlocked(target.x,target.y,pocket.x,pocket.y,target.id))continue;
+if(segmentBlocked(cue.x,cue.y,contactX,contactY,target.id))continue;
+const cueDistance=Math.hypot(contactX-cue.x,contactY-cue.y);
+const cutAngle=Math.abs((cue.x-contactX)*uy-(cue.y-contactY)*ux)/(cueDistance||1);
+const score=cueDistance*0.7+olen*0.35+cutAngle*95+(Math.random()*7);
+candidates.push({score,x:contactX,y:contactY,distance:cueDistance+olen});
+}}
+let choice=candidates.sort((a,b)=>a.score-b.score)[0];
+if(!choice){
+const target=allowed.slice().sort((a,b)=>Math.hypot(a.x-cue.x,a.y-cue.y)-Math.hypot(b.x-cue.x,b.y-cue.y))[0]||targets[0];
+choice={x:target.x,y:target.y,distance:Math.hypot(target.x-cue.x,target.y-cue.y)};
+}
+aim={x:choice.x,y:choice.y};
+power=clamp(32+choice.distance*.055,32,72);
+$("pool-power-value").textContent=Math.round(power)+"%";
+$("pool-charge-fill").style.width=Math.round(power)+"%";
+draw();shoot(true);
+}
 function pointerPosition(e){const rect=canvas.getBoundingClientRect();return {x:clamp((e.clientX-rect.left)/rect.width*W,55,W-55),y:clamp((e.clientY-rect.top)/rect.height*H,55,H-55)};}
 function pointer(e){aim=pointerPosition(e);draw();}
 function placeCueAt(x,y){const cue=balls[0];if(!cue)return false;const blocked=balls.some(b=>b.alive&&b.id!==0&&Math.hypot(b.x-x,b.y-y)<R*2+3);if(blocked)return false;cue.x=x;cue.y=y;cue.vx=cue.vy=0;cue.alive=true;draw();return true;}
