@@ -9,8 +9,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="settings.js?v=20261217a"></script>
-  <script defer src="community-notifications.js?v=20261218-19.0.5"></script>
+  <script defer src="settings.js?v=20261219-friends"></script>
+  <script defer src="community-notifications.js?v=20261219-friends"></script>
 </head>
 <body>
   <header class="topbar">
@@ -47,6 +47,7 @@
           <button id="save-profile-description" class="secondary-button" type="button">SAVE DESCRIPTION</button>
         </div>
         <label class="settings-check profile-visibility-setting"><input id="show-play-activity" type="checkbox"><span><strong>Show what I play</strong><small>Allow people who can view your profile to see games you've played for at least 30 seconds.</small></span></label>
+        <label class="settings-check profile-visibility-setting"><input id="allow-friend-requests" type="checkbox" checked><span><strong>Allow friend requests</strong><small>When turned off, other players cannot send you new friend requests. Existing requests are not removed.</small></span></label>
         <form id="username-form" class="settings-form">
           <label for="new-username">Change username</label>
           <div class="settings-inline"><input id="new-username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" required><button class="secondary-button" type="submit">SAVE USERNAME</button></div>
