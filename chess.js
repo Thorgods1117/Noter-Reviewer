@@ -37,6 +37,8 @@
   let promotionPending = null;
   let opponentId = null;
   let matchRecordPromise = Promise.resolve();
+  let aiDifficulty = "medium";
+  let ratingSubmissionMatch = null;
 
   const glyphs = {
     wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
@@ -192,7 +194,33 @@
     const title = game.in_checkmate() ? "CHECKMATE" : game.in_stalemate() ? "STALEMATE" : "DRAW";
     showEndScreen(title, getGameStatus());
     $("chess-resign-button").disabled = true;
+    if (mode === "online" && activeMatchId) verifyAndRateMatch(activeMatchId);
     return true;
+  }
+  async function verifyAndRateMatch(matchId) {
+    if (!client || !user || ratingSubmissionMatch === matchId) return;
+    ratingSubmissionMatch = matchId;
+    try {
+      await new Promise(resolve => window.setTimeout(resolve, 1400));
+      await matchRecordPromise;
+      const {data,error} = await client.functions.invoke("chess-result",{body:{match_id:matchId}});
+      if (error || data?.error) {
+        console.warn("Chess rating was not changed:",error?.message || data?.error);
+        if (data?.error) setStatus(data.error);
+        return;
+      }
+      const {data:updated} = await client.from("profiles").select("chess_elo").eq("id",user.id).maybeSingle();
+      if (updated) {
+        profile.chess_elo = updated.chess_elo;
+        renderOwnChessRating();
+        const own = data?.white?.new === updated.chess_elo ? data.white : data?.black;
+        if (own && own.new === updated.chess_elo) setStatus("Verified online result · Elo " + (own.change >= 0 ? "+" : "") + (own.new-own.old) + " · now " + updated.chess_elo + ".");
+      }
+    } catch(error) { console.warn("Chess rating verification failed:",error); }
+  }
+  function renderOwnChessRating() {
+    const node=$("chess-elo-value");
+    if(node) node.textContent = user && profile ? Number(profile.chess_elo || 1200).toLocaleString() : "Sign in to get a rating";
   }
   async function createMatchRecord(info) {
     if (!client || !user || !profile) return;
@@ -432,13 +460,22 @@
     const computerColor = myColor === "w" ? "b" : "w";
     const moves = game.moves({verbose:true});
     if (!moves.length) { aiThinking = false; renderBoard(); return; }
+    if (aiDifficulty === "beginner") {
+      const chosen = moves[Math.floor(Math.random() * moves.length)];
+      game.move(chosen);
+      lastMove = {from:chosen.from,to:chosen.to};
+      aiThinking = false;
+      renderBoard(); updateMaterial(); finishIfNeeded();
+      return;
+    }
+    const searchDepth = ({easy:1,medium:2,hard:3,expert:3})[aiDifficulty] || 2;
     let best = -Infinity;
     let choices = [];
     for (const move of moves) {
       game.move(move);
-      const score = searchChessPosition(2, -Infinity, Infinity, computerColor);
+      const score = searchChessPosition(searchDepth, -Infinity, Infinity, computerColor);
       game.undo();
-      const adjusted = score + (Math.random() * 0.8);
+      const adjusted = score + (aiDifficulty === "expert" ? 0 : Math.random() * (aiDifficulty === "easy" ? 80 : aiDifficulty === "hard" ? 4 : 0.8));
       if (adjusted > best) { best = adjusted; choices = [move]; }
       else if (Math.abs(adjusted - best) < 0.15) choices.push(move);
     }
@@ -494,7 +531,7 @@
     const found = new Map();
     Object.values(state).flat().forEach(p => {
       if (!p || !p.userId || p.userId === user?.id || p.isPublic !== true) return;
-      found.set(p.userId, {id:p.userId,username:String(p.username || "Player")});
+      found.set(p.userId, {id:p.userId,username:String(p.username || "Player"),chessElo:Number(p.chessElo)||1200});
     });
     return [...found.values()].sort((a,b)=>a.username.localeCompare(b.username));
   }
@@ -508,7 +545,7 @@
     }
     players.forEach(player => {
       const row=document.createElement("div"); row.className="chess-player-row";
-      const info=document.createElement("span"); info.className="chess-player-name"; info.textContent=player.username;
+      const info=document.createElement("span"); info.className="chess-player-name"; info.textContent=player.username + " · " + player.chessElo.toLocaleString() + " Elo";
       const controls=document.createElement("div"); controls.className="chess-challenge-controls";
       const timeSelect=document.createElement("select"); timeSelect.className="chess-time-select"; timeSelect.setAttribute("aria-label","Choose game time control");
       [1,3,5,10].forEach(minutes=>{const option=document.createElement("option");option.value=String(minutes);option.textContent=minutes+" min";timeSelect.append(option);});
@@ -684,12 +721,13 @@
       setConnection("AI AVAILABLE");
       return;
     }
-    const {data:row,error} = await client.from("profiles").select("id,username,is_profile_public,role").eq("id",user.id).maybeSingle();
+    const {data:row,error} = await client.from("profiles").select("id,username,is_profile_public,role,chess_elo").eq("id",user.id).maybeSingle();
     if(error || !row) {
       onlineStatus.textContent="Your Arcade profile could not be loaded. Try refreshing.";
       return;
     }
     profile=row;
+    renderOwnChessRating();
     if (["admin","owner"].includes(String(profile.role || "").toLowerCase())) buildChessReviewPanel();
     onlineStatus.textContent="Connecting to the Chess room...";
     lobby=client.channel("arcade-chess-lobby");
@@ -712,7 +750,7 @@
       })
       .subscribe(async status=>{
         if(status==="SUBSCRIBED") {
-          await lobby.track({userId:user.id,username:profile.username,isPublic:profile.is_profile_public===true,joinedAt:new Date().toISOString()});
+          await lobby.track({userId:user.id,username:profile.username,chessElo:profile.chess_elo||1200,isPublic:profile.is_profile_public===true,joinedAt:new Date().toISOString()});
           onlineStatus.textContent=profile.is_profile_public ? "You're in the Chess room. Other public players can challenge you." : "You're in Chess, but your profile is private, so you won't appear in the player list.";
           renderPlayers();
         } else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT") {
@@ -721,6 +759,8 @@
       });
   }
   function init() {
+    const difficultySelect=$("chess-ai-difficulty");
+    difficultySelect?.addEventListener("change",()=>{aiDifficulty=difficultySelect.value;const labels={beginner:"~400 Elo · 1–3 sec per move",easy:"~800 Elo · 2–5 sec per move",medium:"~1200 Elo · 3–8 sec per move",hard:"~1600 Elo · 5–12 sec per move",expert:"~2000 Elo · 8–20 sec per move"};const note=$("chess-ai-estimate");if(note)note.textContent=labels[aiDifficulty]||labels.medium;});
     if (!ChessCtor) { setStatus("Chess engine could not load. Refresh the page to try again."); setConnection("ENGINE ERROR",false); return; }
     beginNewGame("none");
     $("play-ai-button").addEventListener("click",()=>{
