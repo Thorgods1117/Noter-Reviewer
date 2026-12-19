@@ -51,6 +51,10 @@
     bk:"♚", bq:"♛", br:"♜", bb:"♝", bn:"♞", bp:"♟"
   };
   const pieceValues = {p:100,n:320,b:335,r:500,q:900,k:20000};
+  const dragStyle=document.createElement("style");
+  dragStyle.textContent=".chess-drag-piece{position:fixed;z-index:2000;pointer-events:none;transform:translate(-50%,-55%);font-size:clamp(38px,7vw,68px);line-height:1;text-shadow:0 3px 8px #0009;filter:drop-shadow(0 2px 3px #0008)}.chess-square.is-selected{outline:3px solid #58c7ff;outline-offset:-4px}";
+  document.head.append(dragStyle);
+
 
   function setStatus(text) { statusEl.textContent = text; }
   function clockText(ms) {
@@ -317,7 +321,7 @@
   function showOwnerPromotionPicker(square) {
     const piece=game?.get(square);
     const promotionRank=piece?.color==="w"?"8":"1";
-    if(!canUseOwnerTools()||!piece||piece.type!=="p"||piece.color!==myColor||square[1]!==promotionRank)return false;
+    if(!canUseOwnerTools()||!piece||piece.type!=="p"||piece.color!==myColor)return false;
     let overlay=$("chess-owner-promotion");
     if(!overlay){
       overlay=document.createElement("div");overlay.id="chess-owner-promotion";overlay.className="chess-promotion-overlay";
@@ -327,7 +331,10 @@
       card.append(title,choices);overlay.append(card);document.body.append(overlay);
     }
     const choices=overlay.querySelector(".chess-promotion-choices");choices.replaceChildren();
-    const options=[["q","Queen","♕"],["h","Queen-Knight","♕♘"],["r","Rook","♖"],["b","Bishop","♗"],["n","Knight","♘"]];
+    const onPromotionRank=square[1]===promotionRank;
+    const options=[["q","Queen","♕"]];
+    if(onPromotionRank)options.push(["h","Queen-Knight","♕♘"],["r","Rook","♖"],["b","Bishop","♗"],["n","Knight","♘"]);
+    choices.dataset.square=square;
     options.forEach(([type,label,symbol])=>{
       const button=document.createElement("button");button.type="button";button.className="chess-promotion-choice";button.textContent=symbol;button.title=label;button.setAttribute("aria-label",label);
       button.addEventListener("click",()=>{overlay.remove();setOwnerPromotedPiece(square,type);});
@@ -336,7 +343,9 @@
     return true;
   }
   function setOwnerPromotedPiece(square,type) {
-    const piece=game?.get(square);const promotionRank=piece?.color==="w"?"8":"1";if(!canUseOwnerTools()||!piece||piece.type!=="p"||piece.color!==myColor||square[1]!==promotionRank)return false;
+    const piece=game?.get(square);const promotionRank=piece?.color==="w"?"8":"1";
+    if(!canUseOwnerTools()||!piece||piece.type!=="p"||piece.color!==myColor)return false;
+    if(type!=="q"&&square[1]!==promotionRank)return false;
     const board=game.board(),row=8-Number(square[1]),col="abcdefgh".indexOf(square[0]);
     board[row][col]={type:type==="h"?"q":type,color:piece.color};
     const fields=game.fen().split(" "),updatedFen=fenWithBoard(board,fields[1],Number(fields[4])||0,Number(fields[5])||1);
@@ -479,10 +488,21 @@
         button.addEventListener("click", () => {if(suppressNextBoardClick){suppressNextBoardClick=false;return;}if(arrowMarks.length){arrowMarks=[];renderArrowOverlay();}handleSquare(square);});
         button.addEventListener("pointerdown",event=>{
           if(event.button===2){handleBoardContextDrag(event);return;}
-          if(event.button===0&&piece&&piece.color===game.turn()&&piece.color===myColor&&isMyTurn())pieceDrag={from:square};
+          if(event.button!==0||!piece||piece.color!==game.turn()||piece.color!==myColor||!isMyTurn())return;
+          pieceDrag={from:square,ghost:null};
+          selectedSquare=square;
+          legalMoves=game.moves({square,verbose:true});
+          if(hybridSquares.has(square))legalMoves.push(...hybridKnightTargets(square));
+          if(arrowMarks.length)arrowMarks=[];
+          renderBoard();
+          const ghost=document.createElement("div");
+          ghost.className="chess-drag-piece";
+          ghost.textContent=hybridSquares.has(square)?(piece.color==="w"?"♕♘":"♛♞"):glyphs[piece.color+piece.type];
+          ghost.style.left=event.clientX+"px";ghost.style.top=event.clientY+"px";
+          document.body.append(ghost);pieceDrag.ghost=ghost;
+          event.preventDefault();
         });
         button.addEventListener("contextmenu",event=>event.preventDefault());
-        button.addEventListener("pointerdown",event=>{if(event.button===2)handleBoardContextDrag(event);});
         boardEl.append(button);
       }
     }
@@ -499,6 +519,7 @@
     activeMatchId = null;
     mode = nextMode;
     arrowMarks=[]; arrowDrag=null; recordedPly=0; hybridSquares=new Set();
+    pieceDrag?.ghost?.remove();pieceDrag=null;
     myColor = nextMode === "ai" ? (Math.random() < 0.5 ? "w" : "b") : "w";
     opponentName = nextMode === "ai" ? "Computer" : "";
     game = new ChessCtor();
@@ -933,16 +954,22 @@
       });
   }
   function init() {
+    document.addEventListener("pointermove",event=>{
+      if(!pieceDrag)return;
+      if(pieceDrag.ghost){pieceDrag.ghost.style.left=event.clientX+"px";pieceDrag.ghost.style.top=event.clientY+"px";}
+    });
     document.addEventListener("pointerup",event=>{
       if(event.button===2){finishBoardContextDrag(event);return;}
       if(event.button!==0||!pieceDrag)return;
       const drag=pieceDrag;pieceDrag=null;
       const target=document.elementFromPoint(event.clientX,event.clientY)?.closest?.("#chess-board [data-square]");
-      if(target&&target.dataset.square!==drag.from){
-        suppressNextBoardClick=true;
-        if(arrowMarks.length){arrowMarks=[];renderBoard();}
-        handleSquare(drag.from);
+      drag.ghost?.remove();
+      suppressNextBoardClick=true;
+      if(arrowMarks.length)arrowMarks=[];
+      if(target&&target.dataset.square!==drag.from&&legalMoves.some(move=>move.to===target.dataset.square)){
         handleSquare(target.dataset.square);
+      }else{
+        selectedSquare=null;legalMoves=[];renderBoard();
       }
     });
     document.addEventListener("contextmenu",event=>{if(event.target?.closest?.("#chess-board"))event.preventDefault();});
