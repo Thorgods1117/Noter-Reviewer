@@ -112,6 +112,48 @@
     if(message)showToast(message,conversation);
     refreshUnread();
   }
+  async function showFriendRequestToast(row){
+    const key="friend-request-"+row.id;
+    if(!row||seen.has(key)||row.status!=="pending")return;
+    seen.add(key);
+    const {data:sender}=await client.from("profiles").select("username,avatar_url").eq("id",row.sender_id).maybeSingle();
+    let toast=$("arcade-notification-toast");
+    if(!toast){toast=document.createElement("section");toast.id="arcade-notification-toast";toast.className="arcade-notification-toast";toast.setAttribute("role","status");document.body.append(toast);}
+    toast.replaceChildren();
+    const heading=document.createElement("strong");heading.className="arcade-toast-heading";heading.textContent="NEW FRIEND REQUEST";
+    const senderLine=document.createElement("div");senderLine.className="arcade-toast-sender";
+    const avatar=document.createElement("img");avatar.className="arcade-toast-avatar";avatar.alt="";avatar.src=sender?.avatar_url||"";avatar.referrerPolicy="no-referrer";
+    const name=document.createElement("strong");name.className="arcade-toast-username";name.textContent=sender?.username||"ARCADE Player";
+    senderLine.append(avatar,name);
+    const preview=document.createElement("p");preview.className="arcade-toast-preview";preview.textContent="wants to be your friend on ARCADE.";
+    const actions=document.createElement("div");actions.className="arcade-toast-actions";
+    const accept=document.createElement("button");accept.type="button";accept.textContent="ACCEPT";
+    const decline=document.createElement("button");decline.type="button";decline.textContent="DECLINE";
+    const open=document.createElement("a");open.href="community.html";open.textContent="OPEN COMMUNITY";
+    actions.append(accept,decline,open);toast.append(heading,senderLine,preview,actions);
+    async function respond(status,button){
+      button.disabled=true;accept.disabled=true;decline.disabled=true;
+      const {error}=await client.from("arcade_friend_requests").update({status}).eq("id",row.id).eq("receiver_id",userId).eq("status","pending");
+      if(error){preview.textContent="Could not update this request. Open Community and try again.";accept.disabled=false;decline.disabled=false;return;}
+      preview.textContent=status==="accepted"?"Friend request accepted. You are now friends.":"Friend request declined.";
+      accept.remove();decline.remove();
+    }
+    accept.addEventListener("click",()=>respond("accepted",accept));
+    decline.addEventListener("click",()=>respond("declined",decline));
+    toast.classList.add("is-visible");
+    window.ArcadePreferences?.playNotificationSound();
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("is-visible"),18000);
+  }
+  async function loadPendingFriendRequest(){
+    if(!client||!userId)return;
+    const {data,error}=await client.from("arcade_friend_requests").select("id,sender_id,receiver_id,status,created_at")
+      .eq("receiver_id",userId).eq("status","pending").order("created_at",{ascending:false}).limit(1);
+    if(!error&&data?.[0])showFriendRequestToast(data[0]);
+  }
+  function handleIncomingFriendRequest(row){
+    if(!row||row.receiver_id!==userId||row.sender_id===userId)return;
+    showFriendRequestToast(row);
+  }
   async function refreshSubmissionDot(){
     if(!client||!userId)return;
     const links=[...document.querySelectorAll('a[href="submit-game.html"]')];
@@ -129,8 +171,10 @@
     client.auth.getSession().then(({data})=>{
       userId=data?.session?.user?.id||null;if(!userId)return;
       refreshUnread();
+      loadPendingFriendRequest();
       channel=client.channel("arcade-notification-watch-"+userId)
         .on("postgres_changes",{event:"INSERT",schema:"public",table:"conversation_messages"},payload=>handleIncoming(payload.new))
+        .on("postgres_changes",{event:"INSERT",schema:"public",table:"arcade_friend_requests",filter:"receiver_id=eq."+userId},payload=>handleIncomingFriendRequest(payload.new))
         .subscribe();
       window.setInterval(refreshUnread,30000);
     });
