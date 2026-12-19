@@ -41,7 +41,6 @@
   let ratingSubmissionMatch = null;
   let arrowMarks = [];
   let arrowDrag = null;
-  let suppressNextClick = false;
 
   const glyphs = {
     wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
@@ -303,7 +302,7 @@
     marker.setAttribute("id","chess-arrow-head");marker.setAttribute("markerWidth","5");marker.setAttribute("markerHeight","5");marker.setAttribute("refX","4");marker.setAttribute("refY","2.5");marker.setAttribute("orient","auto");
     const tip=document.createElementNS(svg.namespaceURI,"path");tip.setAttribute("d","M0,0 L5,2.5 L0,5 Z");tip.setAttribute("fill","#ffcf4a");marker.append(tip);defs.append(marker);svg.append(defs);
     const marks=arrowMarks.slice();if(arrowDrag?.to)marks.push({from:arrowDrag.from,to:arrowDrag.to.square});
-    marks.forEach(mark=>{const p=displaySquareAtPointForSquare(mark.from),q=displaySquareAtPointForSquare(mark.to);if(!p||!q)return;const line=document.createElementNS(svg.namespaceURI,"line");line.setAttribute("x1",p.x);line.setAttribute("y1",p.y);line.setAttribute("x2",q.x);line.setAttribute("y2",q.y);line.setAttribute("stroke","#ffcf4a");line.setAttribute("stroke-width","0.12");line.setAttribute("stroke-linecap","round");line.setAttribute("marker-end","url(#chess-arrow-head)");svg.append(line);});
+    marks.forEach(mark=>{const p=displaySquareAtPointForSquare(mark.from),q=displaySquareAtPointForSquare(mark.to);if(!p||!q)return;const dx=q.x-p.x,dy=q.y-p.y;const knight=(Math.abs(dx)===1&&Math.abs(dy)===2)||(Math.abs(dx)===2&&Math.abs(dy)===1);const shape=document.createElementNS(svg.namespaceURI,knight?"polyline":"line");if(knight){const elbow=Math.abs(dx)===1?{x:p.x,y:q.y}:{x:q.x,y:p.y};shape.setAttribute("points",p.x+","+p.y+" "+elbow.x+","+elbow.y+" "+q.x+","+q.y);}else{shape.setAttribute("x1",p.x);shape.setAttribute("y1",p.y);shape.setAttribute("x2",q.x);shape.setAttribute("y2",q.y);}shape.setAttribute("fill","none");shape.setAttribute("stroke","#ffcf4a");shape.setAttribute("stroke-width","0.12");shape.setAttribute("stroke-linecap","round");shape.setAttribute("stroke-linejoin","round");shape.setAttribute("marker-end","url(#chess-arrow-head)");svg.append(shape);});
     boardEl.append(svg);
   }
   function promotePawnAnywhere(square) {
@@ -318,7 +317,7 @@
     return true;
   }
   function handleBoardContextDrag(event) {
-    if(event.button!==2)return;event.preventDefault();const point=displaySquareAtPoint(event.clientX,event.clientY);arrowDrag={from:point.square,to:point};suppressNextClick=true;renderArrowOverlay();
+    if(event.button!==2)return;event.preventDefault();const point=displaySquareAtPoint(event.clientX,event.clientY);arrowDrag={from:point.square,to:point};renderArrowOverlay();
   }
   function finishBoardContextDrag(event) {
     if(!arrowDrag||event.button!==2)return;const end=displaySquareAtPoint(event.clientX,event.clientY),start=arrowDrag.from;arrowDrag=null;
@@ -375,7 +374,7 @@
           file.textContent = "abcdefgh"[col];
           button.append(file);
         }
-        button.addEventListener("click", () => { if(suppressNextClick){suppressNextClick=false;return;} handleSquare(square); });
+        button.addEventListener("click", () => handleSquare(square));
         button.addEventListener("contextmenu",event=>event.preventDefault());
         button.addEventListener("pointerdown",event=>{if(event.button===2)handleBoardContextDrag(event);});
         boardEl.append(button);
