@@ -329,8 +329,9 @@
       overlay=document.createElement("div");overlay.id="chess-owner-promotion";overlay.className="chess-promotion-overlay";
       const card=document.createElement("div");card.className="chess-promotion-card";
       const title=document.createElement("strong");title.textContent="OWNER PROMOTION";
+      const close=document.createElement("button");close.type="button";close.className="chess-promotion-cancel";close.textContent="×";close.title="Cancel promotion";close.setAttribute("aria-label","Cancel promotion");close.addEventListener("click",()=>overlay.remove());
       const choices=document.createElement("div");choices.className="chess-promotion-choices";
-      card.append(title,choices);overlay.append(card);document.body.append(overlay);
+      card.append(title,close,choices);overlay.append(card);document.body.append(overlay);
     }
     const choices=overlay.querySelector(".chess-promotion-choices");choices.replaceChildren();
     const onPromotionRank=square[1]===promotionRank;
@@ -499,14 +500,16 @@
           file.textContent = "abcdefgh"[col];
           button.append(file);
         }
-        button.addEventListener("click", () => {if(suppressNextBoardClick){suppressNextBoardClick=false;return;}if(arrowMarks.length){arrowMarks=[];renderArrowOverlay();}handleSquare(square);});
+        button.addEventListener("click", () => {if(suppressNextBoardClick){suppressNextBoardClick=false;return;}redSquares.clear();arrowMarks=[];handleSquare(square);});
         button.addEventListener("pointerdown",event=>{
           if(event.button===2){handleBoardContextDrag(event);return;}
-          if(event.button!==0||!piece||piece.color!==myColor||!isMyTurn()&&!(mode==="online"&&game.turn()!==myColor))return;
+          if(event.button!==0)return;
+          redSquares.clear();arrowMarks=[];
+          if(!piece||piece.color!==myColor||!isMyTurn()&&!(mode==="online"&&game.turn()!==myColor)){renderBoard();return;}
           pieceDrag={from:square,ghost:null};
           selectedSquare=square;
-          legalMoves=game.moves({square,verbose:true});
-          if(hybridSquares.has(square))legalMoves.push(...hybridKnightTargets(square));
+          legalMoves=(mode==="online"&&game.turn()!==myColor)?getPremoveMoves(square):game.moves({square,verbose:true});
+          if(hybridSquares.has(square)&&game.turn()===myColor)legalMoves.push(...hybridKnightTargets(square));
           if(arrowMarks.length)arrowMarks=[];
           renderBoard();
           const ghost=document.createElement("div");
@@ -1020,7 +1023,10 @@
       suppressNextBoardClick=true;
       window.setTimeout(()=>{suppressNextBoardClick=false;},0);
       if(arrowMarks.length)arrowMarks=[];
-      if(target&&target.dataset.square!==drag.from&&legalMoves.some(move=>move.to===target.dataset.square)){
+      if(target&&target.dataset.square===drag.from){
+        selectedSquare=drag.from;
+        renderBoard();
+      }else if(target&&target.dataset.square!==drag.from&&legalMoves.some(move=>move.to===target.dataset.square)){
         handleSquare(target.dataset.square);
       }else{
         selectedSquare=null;legalMoves=[];renderBoard();
