@@ -88,10 +88,12 @@ function shoot(isComputer=false){if(gameOver||shooting||ballInHand||(!isMyTurn()
 function computerShot(){
 if(mode!=="ai"||gameOver||turn!==1)return;
 const cue=balls[0],targets=balls.filter(b=>b.id>0&&b.id!==8&&b.alive);
-if(!cue?.alive||!targets.length){endGame();return;}
+if(!cue?.alive){endGame();return;}
 const pocketsForAI=pockets;
 const ownGroup=groups[1];
-const allowed=ownGroup?targets.filter(b=>ownGroup==="red"?b.id<=7:b.id>=9):targets;
+const ownTargets=ownGroup?targets.filter(b=>ownGroup==="red"?b.id<=7:b.id>=9):targets;
+const allowed=ownGroup?(ownTargets.length?ownTargets:balls.filter(b=>b.id===8&&b.alive)):targets;
+if(!allowed.length){endGame();return;}
 const candidates=[];
 function segmentBlocked(x1,y1,x2,y2,ignoreId){
 const dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy;
