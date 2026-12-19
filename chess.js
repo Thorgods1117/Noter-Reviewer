@@ -323,19 +323,18 @@
   }
   function makeComputerMove() {
     if (mode !== "ai" || !game || game.game_over()) { aiThinking = false; return; }
+    const computerColor = myColor === "w" ? "b" : "w";
     const moves = game.moves({verbose:true});
     if (!moves.length) { aiThinking = false; renderBoard(); return; }
     let best = -Infinity;
     let choices = [];
     for (const move of moves) {
       game.move(move);
-      let score = evaluateForBlack() * (myColor === "b" ? 1 : -1);
-      if (game.in_checkmate()) score += 100000;
-      else if (game.in_check()) score += 18;
+      const score = searchChessPosition(2, -Infinity, Infinity, computerColor);
       game.undo();
-      score += Math.random() * 8;
-      if (score > best) { best = score; choices = [move]; }
-      else if (score === best || Math.abs(score - best) < 0.01) choices.push(move);
+      const adjusted = score + (Math.random() * 0.8);
+      if (adjusted > best) { best = adjusted; choices = [move]; }
+      else if (Math.abs(adjusted - best) < 0.15) choices.push(move);
     }
     const chosen = choices[Math.floor(Math.random() * choices.length)] || moves[0];
     game.move(chosen);
@@ -345,15 +344,42 @@
     updateMaterial();
     finishIfNeeded();
   }
-  function evaluateForBlack() {
+  function searchChessPosition(depth, alpha, beta, computerColor) {
+    if (game.in_checkmate()) return game.turn() === computerColor ? -100000-depth : 100000+depth;
+    if (game.in_draw() || game.in_stalemate() || game.in_threefold_repetition() || game.insufficient_material()) return 0;
+    if (depth <= 0) return evaluateChessPosition(computerColor);
+    const moves = game.moves({verbose:true});
+    if (!moves.length) return evaluateChessPosition(computerColor);
+    const maximizing = game.turn() === computerColor;
+    let best = maximizing ? -Infinity : Infinity;
+    for (const move of moves) {
+      game.move(move);
+      const score = searchChessPosition(depth-1,alpha,beta,computerColor);
+      game.undo();
+      if (maximizing) {
+        best = Math.max(best,score);
+        alpha = Math.max(alpha,best);
+      } else {
+        best = Math.min(best,score);
+        beta = Math.min(beta,best);
+      }
+      if (beta <= alpha) break;
+    }
+    return best;
+  }
+  function evaluateChessPosition(computerColor) {
     let score = 0;
     const board = game.board();
     for (let r=0;r<8;r++) for(let c=0;c<8;c++) {
       const p=board[r][c]; if(!p) continue;
-      const value=pieceValues[p.type] || 0;
-      const center=3.5-(Math.abs(3.5-r)+Math.abs(3.5-c))/2;
-      score += (p.color==="b"?1:-1) * (value + center * (p.type==="p"?5:3));
+      const sign = p.color === computerColor ? 1 : -1;
+      const value = pieceValues[p.type] || 0;
+      const center = 3.5-(Math.abs(3.5-r)+Math.abs(3.5-c))/2;
+      let positional = center * (p.type==="p"?7:p.type==="n"||p.type==="b"?9:p.type==="q"?3:1);
+      if (p.type === "p") positional += (p.color === "w" ? 6-r : r-1) * 3;
+      score += sign * (value + positional);
     }
+    if (game.in_check()) score += game.turn() === computerColor ? -28 : 28;
     return score;
   }
   function flattenPresence() {
