@@ -43,6 +43,8 @@
   let arrowDrag = null;
   let recordedPly = 0;
   let hybridSquares = new Set();
+  let pieceDrag = null;
+  let suppressNextBoardClick = false;
 
   const glyphs = {
     wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
@@ -145,12 +147,12 @@
     return false;
   }
   function getGameStatus() {
-    if (game.in_checkmate()) return colorName(game.turn() === "w" ? "b" : "w") + " wins by checkmate.";
+    if (isCurrentSideCheckmated()) return colorName(game.turn() === "w" ? "b" : "w") + " wins by checkmate.";
     if (game.in_stalemate()) return "Draw by stalemate.";
     if (game.in_threefold_repetition()) return "Draw by threefold repetition.";
     if (game.insufficient_material()) return "Draw — insufficient material.";
     if (game.in_draw()) return "The game is a draw.";
-    if (game.in_check()) return colorName(game.turn()) + " is in check.";
+    if (isCurrentSideInCheck()) return colorName(game.turn()) + " is in check.";
     return colorName(game.turn()) + " to move.";
   }
   function showEndScreen(title, message) {
@@ -192,10 +194,10 @@
     if (button) { button.textContent = "REPORT SUBMITTED"; button.disabled = true; }
   }
   function finishIfNeeded() {
-    if (!game || !game.game_over()) return false;
+    if (!game || (!game.game_over() && !isCurrentSideCheckmated())) return false;
     clockEnabled = false;
     stopClock();
-    const title = game.in_checkmate() ? "CHECKMATE" : game.in_stalemate() ? "STALEMATE" : "DRAW";
+    const title = isCurrentSideCheckmated() ? "CHECKMATE" : game.in_stalemate() ? "STALEMATE" : "DRAW";
     showEndScreen(title, getGameStatus());
     $("chess-resign-button").disabled = true;
     if (mode === "online" && activeMatchId) verifyAndRateMatch(activeMatchId);
@@ -273,7 +275,7 @@
   function updateLabels() {
     turnEl.textContent = getGameStatus();
     countEl.textContent = "Move " + (Math.floor((game.history().length + 1) / 2) + 1);
-    if (game.game_over()) {
+    if (game.game_over() || isCurrentSideCheckmated()) {
       setStatus(getGameStatus());
       $("chess-resign-button").disabled = true;
     } else {
@@ -303,9 +305,9 @@
     svg.setAttribute("class","chess-arrow-overlay");svg.setAttribute("viewBox","0 0 8 8");svg.setAttribute("preserveAspectRatio","none");
     const defs=document.createElementNS(svg.namespaceURI,"defs"),marker=document.createElementNS(svg.namespaceURI,"marker");
     marker.setAttribute("id","chess-arrow-head");marker.setAttribute("markerWidth","5");marker.setAttribute("markerHeight","5");marker.setAttribute("refX","4");marker.setAttribute("refY","2.5");marker.setAttribute("orient","auto");
-    const tip=document.createElementNS(svg.namespaceURI,"path");tip.setAttribute("d","M0,0 L5,2.5 L0,5 Z");tip.setAttribute("fill","#ffcf4a");marker.append(tip);defs.append(marker);svg.append(defs);
-    const marks=arrowMarks.slice();if(arrowDrag?.to)marks.push({from:arrowDrag.from,to:arrowDrag.to.square});
-    marks.forEach(mark=>{const p=displaySquareAtPointForSquare(mark.from),q=displaySquareAtPointForSquare(mark.to);if(!p||!q)return;const dx=q.x-p.x,dy=q.y-p.y;const knight=(Math.abs(dx)===1&&Math.abs(dy)===2)||(Math.abs(dx)===2&&Math.abs(dy)===1);const shape=document.createElementNS(svg.namespaceURI,knight?"polyline":"line");if(knight){const elbow=Math.abs(dx)===1?{x:p.x,y:q.y}:{x:q.x,y:p.y};shape.setAttribute("points",p.x+","+p.y+" "+elbow.x+","+elbow.y+" "+q.x+","+q.y);}else{shape.setAttribute("x1",p.x);shape.setAttribute("y1",p.y);shape.setAttribute("x2",q.x);shape.setAttribute("y2",q.y);}shape.setAttribute("fill","none");shape.setAttribute("stroke","#ffcf4a");shape.setAttribute("stroke-width","0.12");shape.setAttribute("stroke-linecap","round");shape.setAttribute("stroke-linejoin","round");shape.setAttribute("marker-end","url(#chess-arrow-head)");svg.append(shape);});
+    const tip=document.createElementNS(svg.namespaceURI,"path");tip.setAttribute("d","M0,0 L5,2.5 L0,5 Z");tip.setAttribute("fill","#ffcf4a");tip.setAttribute("fill-opacity","0.55");marker.append(tip);defs.append(marker);svg.append(defs);
+    const marks=arrowMarks.slice();
+    marks.forEach(mark=>{const p=displaySquareAtPointForSquare(mark.from),q=displaySquareAtPointForSquare(mark.to);if(!p||!q)return;const dx=q.x-p.x,dy=q.y-p.y;const knight=(Math.abs(dx)===1&&Math.abs(dy)===2)||(Math.abs(dx)===2&&Math.abs(dy)===1);const shape=document.createElementNS(svg.namespaceURI,knight?"polyline":"line");if(knight){const elbow=Math.abs(dx)===1?{x:p.x,y:q.y}:{x:q.x,y:p.y};shape.setAttribute("points",p.x+","+p.y+" "+elbow.x+","+elbow.y+" "+q.x+","+q.y);}else{shape.setAttribute("x1",p.x);shape.setAttribute("y1",p.y);shape.setAttribute("x2",q.x);shape.setAttribute("y2",q.y);}shape.setAttribute("fill","none");shape.setAttribute("stroke","#ffcf4a");shape.setAttribute("stroke-opacity","0.55");shape.setAttribute("stroke-width","0.12");shape.setAttribute("stroke-linecap","round");shape.setAttribute("stroke-linejoin","round");shape.setAttribute("marker-end","url(#chess-arrow-head)");svg.append(shape);});
     boardEl.append(svg);
   }
   function fenWithBoard(board,turn,halfmove=0,fullmove=1) {
@@ -314,7 +316,8 @@
   }
   function showOwnerPromotionPicker(square) {
     const piece=game?.get(square);
-    if(!canUseOwnerTools()||!piece||piece.type!=="p"||piece.color!==myColor)return false;
+    const promotionRank=piece?.color==="w"?"8":"1";
+    if(!canUseOwnerTools()||!piece||piece.type!=="p"||piece.color!==myColor||square[1]!==promotionRank)return false;
     let overlay=$("chess-owner-promotion");
     if(!overlay){
       overlay=document.createElement("div");overlay.id="chess-owner-promotion";overlay.className="chess-promotion-overlay";
@@ -333,7 +336,7 @@
     return true;
   }
   function setOwnerPromotedPiece(square,type) {
-    const piece=game?.get(square);if(!canUseOwnerTools()||!piece||piece.type!=="p"||piece.color!==myColor)return false;
+    const piece=game?.get(square);const promotionRank=piece?.color==="w"?"8":"1";if(!canUseOwnerTools()||!piece||piece.type!=="p"||piece.color!==myColor||square[1]!==promotionRank)return false;
     const board=game.board(),row=8-Number(square[1]),col="abcdefgh".indexOf(square[0]);
     board[row][col]={type:type==="h"?"q":type,color:piece.color};
     const fields=game.fen().split(" "),updatedFen=fenWithBoard(board,fields[1],Number(fields[4])||0,Number(fields[5])||1);
@@ -345,6 +348,50 @@
     return true;
   }
   function promotePawnAnywhere(square) { return showOwnerPromotionPicker(square); }
+  function createHybridSprite(color) {
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("class","hybrid-piece-sprite");svg.setAttribute("viewBox","0 0 100 100");svg.setAttribute("role","img");svg.setAttribute("aria-label","Queen-knight hybrid");
+    const text=document.createElementNS(svg.namespaceURI,"text");
+    text.setAttribute("x","50");text.setAttribute("y","72");text.setAttribute("text-anchor","middle");
+    text.setAttribute("font-size","68");text.setAttribute("font-family","serif");
+    text.setAttribute("fill",color==="w"?"#fff":"#171b24");
+    text.setAttribute("stroke",color==="w"?"#252a35":"#f2f2f2");text.setAttribute("stroke-width","1.5");
+    text.textContent=color==="w"?"♕♘":"♛♞";svg.append(text);return svg;
+  }
+  function sideInCheck(position,color,hybrids) {
+    const fields=position.fen().split(" ");fields[1]=color;
+    const probe=new ChessCtor();if(!probe.load(fields.join(" "))||probe.in_check())return true;
+    let king=null;const board=position.board();
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(p?.type==="k"&&p.color===color)king="abcdefgh"[c]+(8-r);}
+    if(!king)return true;
+    const kf="abcdefgh".indexOf(king[0]),kr=Number(king[1]);
+    for(const sq of hybrids||[]){const p=position.get(sq);if(!p||p.color===color)continue;
+      const df=Math.abs("abcdefgh".indexOf(sq[0])-kf),dr=Math.abs(Number(sq[1])-kr);
+      if((df===1&&dr===2)||(df===2&&dr===1))return true;
+    }
+    return false;
+  }
+  function isCurrentSideInCheck(){return !!game&&sideInCheck(game,game.turn(),hybridSquares);}
+  function isCurrentSideCheckmated(){
+    if(!game||!isCurrentSideInCheck())return false;
+    const color=game.turn();
+    for(const move of game.moves({verbose:true})){
+      const test=new ChessCtor();if(!test.load(game.fen())||!test.move(move))continue;
+      const hybrids=new Set(hybridSquares);if(hybrids.has(move.from)){hybrids.delete(move.from);hybrids.add(move.to);}
+      if(!sideInCheck(test,color,hybrids))return false;
+    }
+    for(const from of hybridSquares){
+      const p=game.get(from);if(!p||p.color!==color)continue;
+      for(const target of hybridKnightTargets(from)){
+        const board=game.board(),fr=8-Number(from[1]),fc="abcdefgh".indexOf(from[0]),tr=8-Number(target.to[1]),tc="abcdefgh".indexOf(target.to[0]);
+        board[tr][tc]=board[fr][fc];board[fr][fc]=null;
+        const placement=board.map(rank=>{let out="",empty=0;rank.forEach(cell=>{if(!cell)empty++;else{if(empty){out+=empty;empty=0;}out+=cell.color==="w"?cell.type.toUpperCase():cell.type;}});if(empty)out+=empty;return out;}).join("/");
+        const fields=game.fen().split(" ");fields[0]=placement;fields[1]=color==="w"?"b":"w";
+        const test=new ChessCtor();if(test.load(fields.join(" "))){const next=new Set(hybridSquares);next.delete(from);next.add(target.to);if(!sideInCheck(test,color,next))return false;}
+      }
+    }
+    return true;
+  }
   function hybridKnightTargets(square) {
     const file="abcdefgh".indexOf(square[0]),rank=Number(square[1]),targets=[];
     [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].forEach(([df,dr])=>{
@@ -410,8 +457,8 @@
         if (piece) {
           const span = document.createElement("span");
           span.className = "chess-piece " + (piece.color === "w" ? "white-piece" : "black-piece");
-          span.textContent = hybridSquares.has(square) ? (piece.color==="w"?"♕♘":"♛♞") : glyphs[piece.color + piece.type];
-          if(hybridSquares.has(square)) span.classList.add("hybrid-piece");
+          if(hybridSquares.has(square)) { span.classList.add("hybrid-piece");span.append(createHybridSprite(piece.color)); }
+          else span.textContent = glyphs[piece.color + piece.type];
           span.setAttribute("aria-hidden", "true");
           button.append(span);
         }
@@ -427,7 +474,11 @@
           file.textContent = "abcdefgh"[col];
           button.append(file);
         }
-        button.addEventListener("click", () => handleSquare(square));
+        button.addEventListener("click", () => {if(suppressNextBoardClick){suppressNextBoardClick=false;return;}handleSquare(square);});
+        button.addEventListener("pointerdown",event=>{
+          if(event.button===2){handleBoardContextDrag(event);return;}
+          if(event.button===0&&piece&&piece.color===game.turn()&&piece.color===myColor&&isMyTurn())pieceDrag={from:square};
+        });
         button.addEventListener("contextmenu",event=>event.preventDefault());
         button.addEventListener("pointerdown",event=>{if(event.button===2)handleBoardContextDrag(event);});
         boardEl.append(button);
@@ -464,7 +515,7 @@
     if (nextMode === "ai" && myColor === "b") { aiThinking = true; renderBoard(); window.setTimeout(makeComputerMove, 450); }
   }
   function handleSquare(square) {
-    if (!game || game.game_over() || !isMyTurn()) return;
+    if (!game || game.game_over() || isCurrentSideCheckmated() || !isMyTurn()) return;
     const piece = game.get(square);
     if (selectedSquare) {
       const candidates = legalMoves.filter(move => move.to === square);
@@ -509,18 +560,20 @@
     }
     const choices = overlay.querySelector(".chess-promotion-choices");
     choices.replaceChildren();
-    ["q","n","r","b"].forEach(type => {
+    const promotionTypes=["q","n","r","b"];
+    if(canUseOwnerTools()&&color===myColor)promotionTypes.push("h");
+    promotionTypes.forEach(type => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "chess-promotion-choice";
-      button.textContent = glyphs[color+type];
-      button.setAttribute("aria-label",({q:"Queen",n:"Knight",r:"Rook",b:"Bishop"})[type]);
-      button.title = ({q:"Queen",n:"Knight",r:"Rook",b:"Bishop"})[type];
+      button.textContent = type==="h"?(color==="w"?"♕♘":"♛♞"):glyphs[color+type];
+      button.setAttribute("aria-label",({q:"Queen",n:"Knight",r:"Rook",b:"Bishop",h:"Queen-Knight hybrid"})[type]);
+      button.title = ({q:"Queen",n:"Knight",r:"Rook",b:"Bishop",h:"Queen-Knight hybrid"})[type];
       button.addEventListener("click",() => {
         const pending = promotionPending;
         promotionPending = null;
         overlay.remove();
-        if (pending) makeMove(pending.from,pending.to,type);
+        if (pending) makeMove(pending.from,pending.to,type==="h"?"q":type,type==="h");
       });
       choices.append(button);
     });
@@ -533,7 +586,7 @@
     document.body.append(overlay);
     choices.querySelector("button")?.focus();
   }
-  function makeMove(from, to, promotion = "q") {
+  function makeMove(from, to, promotion = "q", promoteHybrid = false) {
     if (mode === "online" && clockEnabled) {
       const mover = game.turn();
       consumeClock(mover);
@@ -543,6 +596,7 @@
     const customKnight=wasHybrid && !game.moves({square:from,verbose:true}).some(candidate=>candidate.to===to);
     const move=customKnight ? makeHybridKnightMove(from,to) : game.move({from,to,promotion});
     if (!move) return;
+    if(promoteHybrid){hybridSquares.add(to);move.san="Q♘"+to;}
     if(wasHybrid && !customKnight){hybridSquares.delete(from);hybridSquares.add(to);}
     lastMove = {from, to};
     selectedSquare = null;
@@ -817,7 +871,7 @@
       const symbols={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
       cells.forEach((rank,r)=>rank.forEach((piece,c)=>{
         const cell=document.createElement("div"); cell.className="chess-replay-square "+((r+c)%2?"dark-square":"light-square");
-        if(piece) { const span=document.createElement("span"); span.className="chess-piece "+(piece.color==="w"?"white-piece":"black-piece"); const square=squareName(r,c); const isHybrid=(positions[index].hybrid_squares||[]).includes(square); span.textContent=isHybrid?(piece.color==="w"?"♕♘":"♛♞"):symbols[piece.color+piece.type]; if(isHybrid)span.classList.add("hybrid-piece"); cell.append(span); }
+        if(piece) { const span=document.createElement("span"); span.className="chess-piece "+(piece.color==="w"?"white-piece":"black-piece"); const square=squareName(r,c); const isHybrid=(positions[index].hybrid_squares||[]).includes(square); if(isHybrid){span.classList.add("hybrid-piece");span.append(createHybridSprite(piece.color));}else span.textContent=symbols[piece.color+piece.type]; cell.append(span); }
         board.append(cell);
       }));
       moveLabel.textContent=(index+1)+" / "+positions.length+" · "+positions[index].label;
@@ -877,7 +931,17 @@
       });
   }
   function init() {
-    document.addEventListener("pointerup",finishBoardContextDrag);
+    document.addEventListener("pointerup",event=>{
+      if(event.button===2){finishBoardContextDrag(event);return;}
+      if(event.button!==0||!pieceDrag)return;
+      const drag=pieceDrag;pieceDrag=null;
+      const target=document.elementFromPoint(event.clientX,event.clientY)?.closest?.("#chess-board [data-square]");
+      if(target&&target.dataset.square!==drag.from){
+        suppressNextBoardClick=true;
+        handleSquare(drag.from);
+        handleSquare(target.dataset.square);
+      }
+    });
     document.addEventListener("contextmenu",event=>{if(event.target?.closest?.("#chess-board"))event.preventDefault();});
     const difficultySelect=$("chess-ai-difficulty");
     difficultySelect?.addEventListener("change",()=>{aiDifficulty=difficultySelect.value;const labels={beginner:"~400 Elo · 1–3 sec per move",easy:"~800 Elo · 2–5 sec per move",medium:"~1200 Elo · 3–8 sec per move",hard:"~1600 Elo · 5–12 sec per move",expert:"~2000 Elo · 8–20 sec per move"};const note=$("chess-ai-estimate");if(note)note.textContent=labels[aiDifficulty]||labels.medium;});
