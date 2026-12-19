@@ -35,6 +35,8 @@
   let clockInterval = null;
   let clockEnabled = false;
   let promotionPending = null;
+  let opponentId = null;
+  let matchRecordPromise = Promise.resolve();
 
   const glyphs = {
     wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
@@ -154,6 +156,34 @@
     $("chess-result-message").textContent = message;
     overlay.classList.remove("hidden");
     overlay.setAttribute("aria-hidden", "false");
+    const actions = overlay.querySelector(".chess-control-buttons");
+    if (actions) {
+      actions.querySelector(".chess-report-opponent")?.remove();
+      if (mode === "online" && activeMatchId && opponentId && user) {
+        const report = document.createElement("button");
+        report.type = "button";
+        report.className = "secondary-button chess-report-opponent";
+        report.textContent = "REPORT OPPONENT";
+        report.addEventListener("click", submitChessReport);
+        actions.append(report);
+      }
+    }
+  }
+  async function submitChessReport() {
+    if (!client || !user || !activeMatchId || !opponentId) return;
+    const button = document.querySelector(".chess-report-opponent");
+    if (button) button.disabled = true;
+    const details = window.prompt("Briefly describe why you believe this game involved cheating (optional):") || "";
+    const {error} = await client.from("arcade_chess_reports").insert({
+      match_id:activeMatchId, reporter_id:user.id, reported_player_id:opponentId,
+      reason:"suspected_cheating", details:details.trim().slice(0,1500) || null
+    });
+    if (error) {
+      if (button) { button.disabled = false; button.textContent = "REPORT FAILED — TRY AGAIN"; }
+      console.warn("Chess report could not be submitted:",error.message);
+      return;
+    }
+    if (button) { button.textContent = "REPORT SUBMITTED"; button.disabled = true; }
   }
   function finishIfNeeded() {
     if (!game || !game.game_over()) return false;
@@ -163,6 +193,28 @@
     showEndScreen(title, getGameStatus());
     $("chess-resign-button").disabled = true;
     return true;
+  }
+  async function createMatchRecord(info) {
+    if (!client || !user || !profile) return;
+    const whiteIsMe = info.color === "w";
+    const row = {
+      id:info.matchId,
+      white_player_id:whiteIsMe ? user.id : info.opponentId,
+      black_player_id:whiteIsMe ? info.opponentId : user.id,
+      white_username:whiteIsMe ? profile.username : info.opponentName,
+      black_username:whiteIsMe ? info.opponentName : profile.username,
+      time_control_minutes:[1,3,5,10].includes(Number(info.timeMinutes)) ? Number(info.timeMinutes) : 5
+    };
+    const {error} = await client.from("arcade_chess_matches").upsert(row,{onConflict:"id",ignoreDuplicates:true});
+    if (error) throw error;
+  }
+  function queueMatchMove(move, from, to) {
+    if (mode !== "online" || !activeMatchId || !user || !client) return;
+    const row = {match_id:activeMatchId,ply:game.history().length,player_id:user.id,color:move.color,from_square:from,to_square:to,san:move.san,fen_after:game.fen()};
+    matchRecordPromise = matchRecordPromise.then(async () => {
+      const {error} = await client.from("arcade_chess_moves").insert(row);
+      if (error) throw error;
+    }).catch(error => console.warn("Chess move could not be saved for review:",error.message || error));
   }
   function updateMaterial() {
     if (!game) return;
@@ -249,6 +301,8 @@
   }
   function beginNewGame(nextMode) {
     if (matchChannel) { client.removeChannel(matchChannel); matchChannel = null; }
+    opponentId=null;
+    matchRecordPromise=Promise.resolve();
     stopClock();
     clockEnabled = false;
     clockRemaining = {w:0,b:0};
@@ -354,6 +408,7 @@
     renderBoard();
     updateMaterial();
     if (mode === "online" && matchChannel) {
+      queueMatchMove(move,from,to);
       if (clockEnabled) startClock(game.turn());
       matchChannel.send({type:"broadcast",event:"move",payload:{
         fen:game.fen(),by:user.id,from,to,san:move.san,
@@ -500,7 +555,9 @@
     activeMatchId=info.matchId;
     mode="online";
     myColor=info.color;
+    opponentId=info.opponentId;
     opponentName=info.opponentName;
+    matchRecordPromise=createMatchRecord(info).catch(error=>{console.warn("Chess match could not be saved:",error.message || error);});
     const timeMinutes=[1,3,5,10].includes(Number(info.timeMinutes))?Number(info.timeMinutes):5;
     clockEnabled=true;
     clockRemaining={w:timeMinutes*60000,b:timeMinutes*60000};
@@ -545,6 +602,79 @@
     $("chess-resign-button").disabled=false;
     renderBoard();
   }
+
+  async function buildChessReviewPanel() {
+    const sidebar=document.querySelector(".chess-sidebar");
+    if (!sidebar || $("chess-admin-review")) return;
+    const card=document.createElement("section");
+    card.id="chess-admin-review";
+    card.className="chess-side-card";
+    const title=document.createElement("p"); title.className="eyebrow"; title.textContent="ADMIN · CHESS REPORT REVIEW";
+    const refresh=document.createElement("button"); refresh.type="button"; refresh.className="secondary-button"; refresh.textContent="REFRESH REPORTS";
+    const list=document.createElement("div"); list.className="chess-player-list";
+    refresh.addEventListener("click",()=>loadChessReports(list));
+    card.append(title,refresh,list); sidebar.prepend(card);
+    await loadChessReports(list);
+  }
+  async function loadChessReports(list) {
+    list.replaceChildren();
+    const loading=document.createElement("p"); loading.className="chess-empty"; loading.textContent="Loading reports…"; list.append(loading);
+    const {data,error}=await client.from("arcade_chess_reports")
+      .select("id,match_id,reporter_id,reported_player_id,reason,details,created_at,status")
+      .in("status",["pending","reviewing"]).order("created_at",{ascending:false}).limit(50);
+    list.replaceChildren();
+    if(error) { const p=document.createElement("p"); p.className="chess-empty"; p.textContent="Could not load reports."; list.append(p); console.warn(error); return; }
+    if(!data?.length) { const p=document.createElement("p"); p.className="chess-empty"; p.textContent="No pending Chess reports."; list.append(p); return; }
+    data.forEach(report=>{
+      const row=document.createElement("div"); row.className="chess-player-row";
+      const info=document.createElement("span"); info.className="chess-player-name";
+      info.textContent="Reported game · "+new Date(report.created_at).toLocaleString();
+      const button=document.createElement("button"); button.type="button"; button.className="secondary-button"; button.textContent="REPLAY";
+      button.addEventListener("click",()=>openChessReplay(report));
+      row.append(info,button); list.append(row);
+    });
+  }
+  async function openChessReplay(report) {
+    const [{data:match,error:matchError},{data:moves,error:movesError}] = await Promise.all([
+      client.from("arcade_chess_matches").select("*").eq("id",report.match_id).maybeSingle(),
+      client.from("arcade_chess_moves").select("ply,color,from_square,to_square,san,fen_after,played_at").eq("match_id",report.match_id).order("ply",{ascending:true})
+    ]);
+    if(matchError || movesError || !match) { setStatus("Could not load this game's replay."); return; }
+    const overlay=document.createElement("div"); overlay.className="chess-replay-overlay";
+    const card=document.createElement("section"); card.className="chess-replay-card";
+    const heading=document.createElement("h2"); heading.textContent=match.white_username+" vs "+match.black_username;
+    const subtitle=document.createElement("p"); subtitle.textContent="Reported by a player · "+new Date(report.created_at).toLocaleString();
+    const details=document.createElement("p"); details.textContent=report.details || "No additional report details were provided.";
+    const board=document.createElement("div"); board.className="chess-replay-board";
+    const moveLabel=document.createElement("p"); moveLabel.className="chess-replay-move";
+    const controls=document.createElement("div"); controls.className="chess-control-buttons";
+    const previous=document.createElement("button"); previous.type="button"; previous.className="secondary-button"; previous.textContent="← PREVIOUS";
+    const next=document.createElement("button"); next.type="button"; next.className="secondary-button"; next.textContent="NEXT →";
+    const close=document.createElement("button"); close.type="button"; close.className="secondary-button"; close.textContent="CLOSE";
+    controls.append(previous,moveLabel,next,close); card.append(heading,subtitle,details,board,controls); overlay.append(card); document.body.append(overlay);
+    const positions=[{fen:new ChessCtor().fen(),label:"Starting position"},...moves.map(m=>({fen:m.fen_after,label:"Move "+m.ply+" · "+(m.color==="w"?"White":"Black")+" · "+m.san}))];
+    let index=0;
+    function draw() {
+      const replayGame=new ChessCtor();
+      if(!replayGame.load(positions[index].fen)) { moveLabel.textContent="Could not read this position."; return; }
+      board.replaceChildren();
+      const cells=replayGame.board();
+      const symbols={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
+      cells.forEach((rank,r)=>rank.forEach((piece,c)=>{
+        const cell=document.createElement("div"); cell.className="chess-replay-square "+((r+c)%2?"dark-square":"light-square");
+        if(piece) { const span=document.createElement("span"); span.className="chess-piece "+(piece.color==="w"?"white-piece":"black-piece"); span.textContent=symbols[piece.color+piece.type]; cell.append(span); }
+        board.append(cell);
+      }));
+      moveLabel.textContent=(index+1)+" / "+positions.length+" · "+positions[index].label;
+      previous.disabled=index===0; next.disabled=index===positions.length-1;
+    }
+    previous.addEventListener("click",()=>{index=Math.max(0,index-1);draw();});
+    next.addEventListener("click",()=>{index=Math.min(positions.length-1,index+1);draw();});
+    close.addEventListener("click",()=>overlay.remove());
+    overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.remove();});
+    draw();
+  }
+
   async function setupRealtime() {
     const {data:sessionData} = await client.auth.getSession();
     user = sessionData?.session?.user || null;
@@ -554,12 +684,13 @@
       setConnection("AI AVAILABLE");
       return;
     }
-    const {data:row,error} = await client.from("profiles").select("id,username,is_profile_public").eq("id",user.id).maybeSingle();
+    const {data:row,error} = await client.from("profiles").select("id,username,is_profile_public,role").eq("id",user.id).maybeSingle();
     if(error || !row) {
       onlineStatus.textContent="Your Arcade profile could not be loaded. Try refreshing.";
       return;
     }
     profile=row;
+    if (["admin","owner"].includes(String(profile.role || "").toLowerCase())) buildChessReviewPanel();
     onlineStatus.textContent="Connecting to the Chess room...";
     lobby=client.channel("arcade-chess-lobby");
     lobby.on("presence",{event:"sync"},renderPlayers)
