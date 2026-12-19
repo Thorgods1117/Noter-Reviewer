@@ -201,11 +201,17 @@
     if (!client || !user || ratingSubmissionMatch === matchId) return;
     ratingSubmissionMatch = matchId;
     try {
-      await new Promise(resolve => window.setTimeout(resolve, 1400));
-      await matchRecordPromise;
-      const {data,error} = await client.functions.invoke("chess-result",{body:{match_id:matchId}});
-      if (error || data?.error) {
-        console.warn("Chess rating was not changed:",error?.message || data?.error);
+      let data=null, invokeError=null;
+      for (let attempt=0; attempt<3; attempt++) {
+        await new Promise(resolve => window.setTimeout(resolve, attempt===0 ? 1400 : 1100));
+        await matchRecordPromise;
+        const response = await client.functions.invoke("chess-result",{body:{match_id:matchId}});
+        data=response.data; invokeError=response.error;
+        if (!invokeError && !data?.error) break;
+        if (!String(data?.error || invokeError?.message || "").toLowerCase().includes("incomplete")) break;
+      }
+      if (invokeError || data?.error) {
+        console.warn("Chess rating was not changed:",invokeError?.message || data?.error);
         if (data?.error) setStatus(data.error);
         return;
       }
