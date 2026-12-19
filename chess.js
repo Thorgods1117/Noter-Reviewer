@@ -40,6 +40,7 @@
   let aiDifficulty = "medium";
   let ratingSubmissionMatch = null;
   let arrowMarks = [];
+  let redSquares = new Set();
   let arrowDrag = null;
   let recordedPly = 0;
   let hybridSquares = new Set();
@@ -52,7 +53,7 @@
   };
   const pieceValues = {p:100,n:320,b:335,r:500,q:900,k:20000};
   const dragStyle=document.createElement("style");
-  dragStyle.textContent=".chess-drag-piece{position:fixed;z-index:2000;pointer-events:none;transform:translate(-50%,-55%);font-size:clamp(38px,7vw,68px);line-height:1;text-shadow:0 3px 8px #0009;filter:drop-shadow(0 2px 3px #0008)}.chess-square.is-selected{outline:3px solid #58c7ff;outline-offset:-4px}";
+  dragStyle.textContent=".chess-drag-piece{position:fixed;z-index:2000;pointer-events:none;transform:translate(-50%,-55%);font-size:clamp(38px,7vw,68px);line-height:1;text-shadow:0 3px 8px #0009;filter:drop-shadow(0 2px 3px #0008)}.chess-square.is-selected{outline:3px solid #58c7ff;outline-offset:-4px}.chess-square.is-red-marked{background:#e53935!important;box-shadow:inset 0 0 0 3px #ff7777}";
   document.head.append(dragStyle);
 
 
@@ -431,7 +432,7 @@
   }
   function finishBoardContextDrag(event) {
     if(!arrowDrag||event.button!==2)return;const end=displaySquareAtPoint(event.clientX,event.clientY),start=arrowDrag.from;arrowDrag=null;
-    if(start===end.square){if(!promotePawnAnywhere(start)){const i=arrowMarks.findIndex(a=>a.from===start);if(i>=0)arrowMarks.splice(i,1);}}
+    if(start===end.square){const piece=game?.get(start);if(!(piece?.type==="p"&&piece.color===myColor&&canUseOwnerTools()&&promotePawnAnywhere(start))){if(redSquares.has(start))redSquares.delete(start);else redSquares.add(start);}}
     else{const i=arrowMarks.findIndex(a=>a.from===start&&a.to===end.square);if(i>=0)arrowMarks.splice(i,1);else arrowMarks.push({from:start,to:end.square});}
     renderBoard();
   }
@@ -462,6 +463,7 @@
         button.dataset.square = square;
         button.setAttribute("aria-label", square + (piece ? " " + colorName(piece.color) + " " + piece.type : ""));
         if (selectedSquare === square) button.classList.add("is-selected");
+        if (redSquares.has(square)) button.classList.add("is-red-marked");
         if (movesBySquare.has(square)) button.classList.add(piece ? "legal-capture" : "legal-target");
         if (lastMove && (lastMove.from === square || lastMove.to === square)) button.classList.add("last-move");
         if (checkedKing === square) button.classList.add("king-in-check");
@@ -518,7 +520,7 @@
     clockRemaining = {w:0,b:0};
     activeMatchId = null;
     mode = nextMode;
-    arrowMarks=[]; arrowDrag=null; recordedPly=0; hybridSquares=new Set();
+    arrowMarks=[]; redSquares=new Set(); arrowDrag=null; recordedPly=0; hybridSquares=new Set();
     pieceDrag?.ghost?.remove();pieceDrag=null;
     myColor = nextMode === "ai" ? (Math.random() < 0.5 ? "w" : "b") : "w";
     opponentName = nextMode === "ai" ? "Computer" : "";
