@@ -965,6 +965,7 @@
       const target=document.elementFromPoint(event.clientX,event.clientY)?.closest?.("#chess-board [data-square]");
       drag.ghost?.remove();
       suppressNextBoardClick=true;
+      window.setTimeout(()=>{suppressNextBoardClick=false;},0);
       if(arrowMarks.length)arrowMarks=[];
       if(target&&target.dataset.square!==drag.from&&legalMoves.some(move=>move.to===target.dataset.square)){
         handleSquare(target.dataset.square);
