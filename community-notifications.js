@@ -113,8 +113,9 @@
     refreshUnread();
   }
   async function showFriendRequestToast(row){
+    if(!row)return;
     const key="friend-request-"+row.id;
-    if(!row||seen.has(key)||row.status!=="pending")return;
+    if(seen.has(key)||row.status!=="pending")return;
     seen.add(key);
     const {data:sender}=await client.from("profiles").select("username,avatar_url").eq("id",row.sender_id).maybeSingle();
     let toast=$("arcade-notification-toast");
