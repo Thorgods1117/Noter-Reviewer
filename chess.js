@@ -350,12 +350,14 @@
   function promotePawnAnywhere(square) { return showOwnerPromotionPicker(square); }
   function createHybridSprite(color) {
     const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-    svg.setAttribute("class","hybrid-piece-sprite");svg.setAttribute("viewBox","0 0 100 100");svg.setAttribute("role","img");svg.setAttribute("aria-label","Queen-knight hybrid");
+    svg.setAttribute("class","hybrid-piece-sprite "+(color==="w"?"hybrid-white":"hybrid-black"));svg.setAttribute("viewBox","0 0 100 100");svg.setAttribute("role","img");svg.setAttribute("aria-label",(color==="w"?"White":"Black")+" Queen-knight hybrid");
     const text=document.createElementNS(svg.namespaceURI,"text");
     text.setAttribute("x","50");text.setAttribute("y","72");text.setAttribute("text-anchor","middle");
     text.setAttribute("font-size","68");text.setAttribute("font-family","serif");
-    text.setAttribute("fill",color==="w"?"#fff":"#171b24");
-    text.setAttribute("stroke",color==="w"?"#252a35":"#f2f2f2");text.setAttribute("stroke-width","1.5");
+    const fill=color==="w"?"#ffffff":"#171b24";
+    const outline=color==="w"?"#252a35":"#f2f2f2";
+    text.setAttribute("fill",fill);text.style.fill=fill;
+    text.setAttribute("stroke",outline);text.style.stroke=outline;text.setAttribute("stroke-width","1.8");
     text.textContent=color==="w"?"♕♘":"♛♞";svg.append(text);return svg;
   }
   function sideInCheck(position,color,hybrids) {
@@ -474,7 +476,7 @@
           file.textContent = "abcdefgh"[col];
           button.append(file);
         }
-        button.addEventListener("click", () => {if(suppressNextBoardClick){suppressNextBoardClick=false;return;}handleSquare(square);});
+        button.addEventListener("click", () => {if(suppressNextBoardClick){suppressNextBoardClick=false;return;}if(arrowMarks.length){arrowMarks=[];renderArrowOverlay();}handleSquare(square);});
         button.addEventListener("pointerdown",event=>{
           if(event.button===2){handleBoardContextDrag(event);return;}
           if(event.button===0&&piece&&piece.color===game.turn()&&piece.color===myColor&&isMyTurn())pieceDrag={from:square};
@@ -938,6 +940,7 @@
       const target=document.elementFromPoint(event.clientX,event.clientY)?.closest?.("#chess-board [data-square]");
       if(target&&target.dataset.square!==drag.from){
         suppressNextBoardClick=true;
+        if(arrowMarks.length){arrowMarks=[];renderBoard();}
         handleSquare(drag.from);
         handleSquare(target.dataset.square);
       }
