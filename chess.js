@@ -39,6 +39,9 @@
   let matchRecordPromise = Promise.resolve();
   let aiDifficulty = "medium";
   let ratingSubmissionMatch = null;
+  let arrowMarks = [];
+  let arrowDrag = null;
+  let suppressNextClick = false;
 
   const glyphs = {
     wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
@@ -279,6 +282,51 @@
     }
   }
   function squareName(row, col) { return "abcdefgh"[col] + (8 - row); }
+
+  function canUseOwnerTools() { return ["admin","owner"].includes(String(profile?.role || "").toLowerCase()); }
+  function displaySquareAtPoint(clientX,clientY) {
+    const rect=boardEl.getBoundingClientRect();
+    const col=Math.max(0,Math.min(7,Math.floor((clientX-rect.left)/rect.width*8)));
+    const row=Math.max(0,Math.min(7,Math.floor((clientY-rect.top)/rect.height*8)));
+    const logicalRow=myColor==="b"?7-row:row, logicalCol=myColor==="b"?7-col:col;
+    return {square:squareName(logicalRow,logicalCol),x:col+0.5,y:row+0.5};
+  }
+  function displaySquareAtPointForSquare(square) {
+    const file="abcdefgh".indexOf(square[0]), rank=8-Number(square[1]);
+    if(file<0||!Number.isFinite(rank))return null;
+    return myColor==="b"?{x:7-file+0.5,y:7-rank+0.5}:{x:file+0.5,y:rank+0.5};
+  }
+  function renderArrowOverlay() {
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("class","chess-arrow-overlay");svg.setAttribute("viewBox","0 0 8 8");svg.setAttribute("preserveAspectRatio","none");
+    const defs=document.createElementNS(svg.namespaceURI,"defs"),marker=document.createElementNS(svg.namespaceURI,"marker");
+    marker.setAttribute("id","chess-arrow-head");marker.setAttribute("markerWidth","5");marker.setAttribute("markerHeight","5");marker.setAttribute("refX","4");marker.setAttribute("refY","2.5");marker.setAttribute("orient","auto");
+    const tip=document.createElementNS(svg.namespaceURI,"path");tip.setAttribute("d","M0,0 L5,2.5 L0,5 Z");tip.setAttribute("fill","#ffcf4a");marker.append(tip);defs.append(marker);svg.append(defs);
+    const marks=arrowMarks.slice();if(arrowDrag?.to)marks.push({from:arrowDrag.from,to:arrowDrag.to.square});
+    marks.forEach(mark=>{const p=displaySquareAtPointForSquare(mark.from),q=displaySquareAtPointForSquare(mark.to);if(!p||!q)return;const line=document.createElementNS(svg.namespaceURI,"line");line.setAttribute("x1",p.x);line.setAttribute("y1",p.y);line.setAttribute("x2",q.x);line.setAttribute("y2",q.y);line.setAttribute("stroke","#ffcf4a");line.setAttribute("stroke-width","0.12");line.setAttribute("stroke-linecap","round");line.setAttribute("marker-end","url(#chess-arrow-head)");svg.append(line);});
+    boardEl.append(svg);
+  }
+  function promotePawnAnywhere(square) {
+    if(!canUseOwnerTools()||!game||!user)return false;
+    const piece=game.get(square);if(!piece||piece.type!=="p"||piece.color!==myColor)return false;
+    const board=game.board(),row=8-Number(square[1]),col="abcdefgh".indexOf(square[0]);board[row][col]={type:"q",color:piece.color};
+    const placement=board.map(rank=>{let encoded="",empty=0;rank.forEach(cell=>{if(!cell)empty++;else{if(empty){encoded+=empty;empty=0;}encoded+=cell.color==="w"?cell.type.toUpperCase():cell.type;}});if(empty)encoded+=empty;return encoded;}).join("/");
+    const fields=game.fen().split(" ");fields[0]=placement;const updatedFen=fields.join(" ");
+    if(!game.load(updatedFen))return false;
+    selectedSquare=null;legalMoves=[];lastMove=null;renderBoard();updateMaterial();setStatus("Owner tool: your pawn was promoted to a queen.");
+    if(mode==="online"&&matchChannel)matchChannel.send({type:"broadcast",event:"admin-promotion",payload:{by:user.id,fen:updatedFen}});
+    return true;
+  }
+  function handleBoardContextDrag(event) {
+    if(event.button!==2)return;event.preventDefault();const point=displaySquareAtPoint(event.clientX,event.clientY);arrowDrag={from:point.square,to:point};suppressNextClick=true;renderArrowOverlay();
+  }
+  function finishBoardContextDrag(event) {
+    if(!arrowDrag||event.button!==2)return;const end=displaySquareAtPoint(event.clientX,event.clientY),start=arrowDrag.from;arrowDrag=null;
+    if(start===end.square){if(!promotePawnAnywhere(start)){const i=arrowMarks.findIndex(a=>a.from===start);if(i>=0)arrowMarks.splice(i,1);}}
+    else{const i=arrowMarks.findIndex(a=>a.from===start&&a.to===end.square);if(i>=0)arrowMarks.splice(i,1);else arrowMarks.push({from:start,to:end.square});}
+    renderBoard();
+  }
+
   function renderBoard() {
     if (!game) return;
     boardEl.replaceChildren();
@@ -327,10 +375,13 @@
           file.textContent = "abcdefgh"[col];
           button.append(file);
         }
-        button.addEventListener("click", () => handleSquare(square));
+        button.addEventListener("click", () => { if(suppressNextClick){suppressNextClick=false;return;} handleSquare(square); });
+        button.addEventListener("contextmenu",event=>event.preventDefault());
+        button.addEventListener("pointerdown",event=>{if(event.button===2)handleBoardContextDrag(event);});
         boardEl.append(button);
       }
     }
+    renderArrowOverlay();
     updateLabels();
   }
   function beginNewGame(nextMode) {
@@ -342,6 +393,7 @@
     clockRemaining = {w:0,b:0};
     activeMatchId = null;
     mode = nextMode;
+    arrowMarks=[]; arrowDrag=null;
     myColor = nextMode === "ai" ? (Math.random() < 0.5 ? "w" : "b") : "w";
     opponentName = nextMode === "ai" ? "Computer" : "";
     game = new ChessCtor();
@@ -607,12 +659,16 @@
     clockRunningColor=null; clockStartedAt=0;
     renderClocks();
     game=new ChessCtor();
+    arrowMarks=[]; arrowDrag=null;
     selectedSquare=null; legalMoves=[]; lastMove=null; aiThinking=false;
     opponentEl.textContent="VS " + opponentName.toUpperCase() + " · " + timeMinutes + " MIN · YOU ARE " + colorName(myColor).toUpperCase();
     setConnection("ONLINE MATCH");
     onlineStatus.textContent="Connected to your " + timeMinutes + "-minute match with " + opponentName + ".";
     matchChannel=client.channel("arcade-chess-match-"+info.matchId);
-    matchChannel.on("broadcast",{event:"move"},payload=>{
+    matchChannel.on("broadcast",{event:"admin-promotion"},payload=>{
+      const data=payload.payload;
+      if(data?.by===opponentId&&activeMatchId===info.matchId&&typeof data.fen==="string"){const adjusted=new ChessCtor();if(adjusted.load(data.fen)){game=adjusted;selectedSquare=null;legalMoves=[];lastMove=null;renderBoard();updateMaterial();setStatus("An owner/admin adjusted a pawn promotion in this match.");}}
+    }).on("broadcast",{event:"move"},payload=>{
       const data=payload.payload;
       if (!data || data.by===user.id || activeMatchId!==info.matchId) return;
       const next=new ChessCtor();
@@ -765,6 +821,8 @@
       });
   }
   function init() {
+    document.addEventListener("pointerup",finishBoardContextDrag);
+    document.addEventListener("contextmenu",event=>{if(event.target?.closest?.("#chess-board"))event.preventDefault();});
     const difficultySelect=$("chess-ai-difficulty");
     difficultySelect?.addEventListener("change",()=>{aiDifficulty=difficultySelect.value;const labels={beginner:"~400 Elo · 1–3 sec per move",easy:"~800 Elo · 2–5 sec per move",medium:"~1200 Elo · 3–8 sec per move",hard:"~1600 Elo · 5–12 sec per move",expert:"~2000 Elo · 8–20 sec per move"};const note=$("chess-ai-estimate");if(note)note.textContent=labels[aiDifficulty]||labels.medium;});
     if (!ChessCtor) { setStatus("Chess engine could not load. Refresh the page to try again."); setConnection("ENGINE ERROR",false); return; }
