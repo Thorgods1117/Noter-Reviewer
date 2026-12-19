@@ -456,13 +456,19 @@
   async function openPublicProfile(userId) {
     if (!userId || userId === currentUser.id) return;
     const { data: profile, error } = await client.from("profiles")
-      .select("id,username,avatar_url,role,created_at,is_profile_public,profile_description,show_play_activity").eq("id",userId).maybeSingle();
+      .select("id,username,avatar_url,role,created_at,is_profile_public,profile_description,show_play_activity,allow_friend_requests").eq("id",userId).maybeSingle();
     if (error) return setChatStatus(error.message,true);
     if (!profile || !profile.is_profile_public) return setChatStatus("This profile is private or unavailable.");
     const { data: blockRow, error: blockError } = await client.from("user_blocks")
       .select("blocked_id").eq("blocked_id",userId).maybeSingle();
     if (blockError) return setChatStatus(blockError.message,true);
     const isBlocked = !!blockRow;
+    const {data:requestRows,error:requestError}=await client.from("arcade_friend_requests")
+      .select("id,status,sender_id,receiver_id,created_at")
+      .or("and(sender_id.eq."+currentUser.id+",receiver_id.eq."+userId+"),and(sender_id.eq."+userId+",receiver_id.eq."+currentUser.id+")")
+      .order("created_at",{ascending:false}).limit(1);
+    if(requestError) return setChatStatus("Could not load friend status: "+requestError.message,true);
+    let friendRequest=requestRows?.[0]||null;
     const dialog = document.createElement("dialog"); dialog.className="profile-view-dialog";
     const card=document.createElement("div"); card.className="profile-view-card";
     const avatar=document.createElement("img"); avatar.className="profile-view-avatar"; avatar.alt=""; avatar.src=profile.avatar_url||defaultAvatar();
@@ -495,6 +501,39 @@
     }
     const actions=document.createElement("div"); actions.className="profile-view-actions";
     const messageButton=makeButton("MESSAGE USER","hero-button",async()=>{dialog.close();dialog.remove();await startDirectMessage(userId);});
+    const friendButton=makeButton("ADD FRIEND","hero-button",async()=>{
+      friendButton.disabled=true;
+      try{
+        if(friendRequest?.status==="pending"&&friendRequest.sender_id===currentUser.id){
+          const {error}=await client.from("arcade_friend_requests").update({status:"cancelled"}).eq("id",friendRequest.id).eq("status","pending");
+          if(error) throw error;
+          friendRequest={...friendRequest,status:"cancelled"};friendButton.textContent="ADD FRIEND";
+          setChatStatus("Friend request cancelled.");
+        }else if(friendRequest?.status==="pending"&&friendRequest.receiver_id===currentUser.id){
+          const {error}=await client.from("arcade_friend_requests").update({status:"accepted"}).eq("id",friendRequest.id).eq("status","pending");
+          if(error) throw error;
+          friendRequest={...friendRequest,status:"accepted"};friendButton.textContent="FRIENDS";friendButton.disabled=true;
+          declineFriendButton.remove();setChatStatus("Friend request accepted. You are now friends!");
+        }else{
+          const {data,error}=await client.from("arcade_friend_requests").insert({sender_id:currentUser.id,receiver_id:userId}).select("id,status,sender_id,receiver_id,created_at").single();
+          if(error) throw error;
+          friendRequest=data;friendButton.textContent="REQUEST SENT";friendButton.disabled=true;
+          setChatStatus("Friend request sent to "+profile.username+".");
+        }
+      }catch(e){setChatStatus(e.message||"Could not update friend request.",true);friendButton.disabled=false;}
+    });
+    const declineFriendButton=makeButton("DECLINE","secondary-button",async()=>{
+      if(!friendRequest||friendRequest.status!=="pending"||friendRequest.receiver_id!==currentUser.id)return;
+      declineFriendButton.disabled=true;
+      const {error}=await client.from("arcade_friend_requests").update({status:"declined"}).eq("id",friendRequest.id).eq("status","pending");
+      if(error){setChatStatus(error.message,true);declineFriendButton.disabled=false;return;}
+      friendRequest={...friendRequest,status:"declined"};friendButton.textContent="ADD FRIEND";
+      friendButton.disabled=profile.allow_friend_requests===false;declineFriendButton.remove();setChatStatus("Friend request declined.");
+    });
+    if(friendRequest?.status==="accepted"){friendButton.textContent="FRIENDS";friendButton.disabled=true;}
+    else if(friendRequest?.status==="pending"&&friendRequest.sender_id===currentUser.id)friendButton.textContent="CANCEL REQUEST";
+    else if(friendRequest?.status==="pending"&&friendRequest.receiver_id===currentUser.id)friendButton.textContent="ACCEPT REQUEST";
+    else if(profile.allow_friend_requests===false){friendButton.textContent="REQUESTS OFF";friendButton.disabled=true;}
     const blockButton=makeButton(isBlocked?"UNBLOCK USER":"BLOCK USER",isBlocked?"secondary-button":"chat-delete-button",async()=>{
       blockButton.disabled=true;
       try {
@@ -508,7 +547,7 @@
       } catch(e){setChatStatus(e.message||"Could not update block settings.",true);blockButton.disabled=false;}
     });
     const close=makeButton("CLOSE","secondary-button",()=>{dialog.close();dialog.remove();});
-    actions.append(messageButton,blockButton,close); card.append(actions); dialog.append(card);
+    actions.append(friendButton); if(friendRequest?.status==="pending"&&friendRequest.receiver_id===currentUser.id) actions.append(declineFriendButton); actions.append(messageButton,blockButton,close); card.append(actions); dialog.append(card);
     document.body.append(dialog); dialog.addEventListener("click",e=>{if(e.target===dialog){dialog.close();dialog.remove();}});
     dialog.showModal();
   }
