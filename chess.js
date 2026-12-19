@@ -292,7 +292,7 @@
   }
   function squareName(row, col) { return "abcdefgh"[col] + (8 - row); }
 
-  function canUseOwnerTools() { return ["admin","owner"].includes(String(profile?.role || "").toLowerCase()); }
+  function canUseOwnerTools() { return ["admin","owner","co-designer"].includes(String(profile?.role || "").toLowerCase()); }
   function displaySquareAtPoint(clientX,clientY) {
     const rect=boardEl.getBoundingClientRect();
     const col=Math.max(0,Math.min(7,Math.floor((clientX-rect.left)/rect.width*8)));
@@ -431,9 +431,20 @@
     if(event.button!==2)return;event.preventDefault();const point=displaySquareAtPoint(event.clientX,event.clientY);arrowDrag={from:point.square,to:point};renderArrowOverlay();
   }
   function finishBoardContextDrag(event) {
-    if(!arrowDrag||event.button!==2)return;const end=displaySquareAtPoint(event.clientX,event.clientY),start=arrowDrag.from;arrowDrag=null;
-    if(start===end.square){const piece=game?.get(start);if(!(piece?.type==="p"&&piece.color===myColor&&canUseOwnerTools()&&promotePawnAnywhere(start))){if(redSquares.has(start))redSquares.delete(start);else redSquares.add(start);}}
-    else{const i=arrowMarks.findIndex(a=>a.from===start&&a.to===end.square);if(i>=0)arrowMarks.splice(i,1);else arrowMarks.push({from:start,to:end.square});}
+    if(!arrowDrag||event.button!==2)return;
+    const end=displaySquareAtPoint(event.clientX,event.clientY),start=arrowDrag.from;
+    arrowDrag=null;
+    if(start===end.square){
+      const piece=game?.get(start);
+      if(piece?.type==="p"&&piece.color===myColor&&canUseOwnerTools()){
+        promotePawnAnywhere(start);
+      }else{
+        if(redSquares.has(start))redSquares.delete(start);else redSquares.add(start);
+      }
+    }else{
+      const i=arrowMarks.findIndex(a=>a.from===start&&a.to===end.square);
+      if(i>=0)arrowMarks.splice(i,1);else arrowMarks.push({from:start,to:end.square});
+    }
     renderBoard();
   }
 
