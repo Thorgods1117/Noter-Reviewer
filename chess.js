@@ -249,7 +249,7 @@
   function queueMatchMove(move, from, to) {
     if (mode !== "online" || !activeMatchId || !user || !client) return;
     const ply = ++recordedPly;
-    const row = {match_id:activeMatchId,ply,player_id:user.id,color:move.color,from_square:from,to_square:to,san:move.san,fen_after:game.fen()};
+    const row = {match_id:activeMatchId,ply,player_id:user.id,color:move.color,from_square:from,to_square:to,san:move.san,fen_after:game.fen(),hybrid_squares:[...hybridSquares]};
     matchRecordPromise = matchRecordPromise.then(async () => {
       const {error} = await client.from("arcade_chess_moves").insert(row);
       if (error) throw error;
@@ -792,7 +792,7 @@
   async function openChessReplay(report) {
     const [{data:match,error:matchError},{data:moves,error:movesError}] = await Promise.all([
       client.from("arcade_chess_matches").select("*").eq("id",report.match_id).maybeSingle(),
-      client.from("arcade_chess_moves").select("ply,color,from_square,to_square,san,fen_after,played_at").eq("match_id",report.match_id).order("ply",{ascending:true})
+      client.from("arcade_chess_moves").select("ply,color,from_square,to_square,san,fen_after,hybrid_squares,played_at").eq("match_id",report.match_id).order("ply",{ascending:true})
     ]);
     if(matchError || movesError || !match) { setStatus("Could not load this game's replay."); return; }
     const overlay=document.createElement("div"); overlay.className="chess-replay-overlay";
@@ -807,7 +807,7 @@
     const next=document.createElement("button"); next.type="button"; next.className="secondary-button"; next.textContent="NEXT →";
     const close=document.createElement("button"); close.type="button"; close.className="secondary-button"; close.textContent="CLOSE";
     controls.append(previous,moveLabel,next,close); card.append(heading,subtitle,details,board,controls); overlay.append(card); document.body.append(overlay);
-    const positions=[{fen:new ChessCtor().fen(),label:"Starting position"},...moves.map(m=>({fen:m.fen_after,label:"Move "+m.ply+" · "+(m.color==="w"?"White":"Black")+" · "+m.san}))];
+    const positions=[{fen:new ChessCtor().fen(),hybrid_squares:[],label:"Starting position"},...moves.map(m=>({fen:m.fen_after,hybrid_squares:m.hybrid_squares||[],label:"Move "+m.ply+" · "+(m.color==="w"?"White":"Black")+" · "+m.san}))];
     let index=0;
     function draw() {
       const replayGame=new ChessCtor();
@@ -817,7 +817,7 @@
       const symbols={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
       cells.forEach((rank,r)=>rank.forEach((piece,c)=>{
         const cell=document.createElement("div"); cell.className="chess-replay-square "+((r+c)%2?"dark-square":"light-square");
-        if(piece) { const span=document.createElement("span"); span.className="chess-piece "+(piece.color==="w"?"white-piece":"black-piece"); span.textContent=symbols[piece.color+piece.type]; cell.append(span); }
+        if(piece) { const span=document.createElement("span"); span.className="chess-piece "+(piece.color==="w"?"white-piece":"black-piece"); const square=squareName(r,c); const isHybrid=(positions[index].hybrid_squares||[]).includes(square); span.textContent=isHybrid?(piece.color==="w"?"♕♘":"♛♞"):symbols[piece.color+piece.type]; if(isHybrid)span.classList.add("hybrid-piece"); cell.append(span); }
         board.append(cell);
       }));
       moveLabel.textContent=(index+1)+" / "+positions.length+" · "+positions[index].label;
