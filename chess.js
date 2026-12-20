@@ -515,13 +515,10 @@
           // If a piece is already selected and this square is one of its legal
           // destinations, let the normal click handler complete the move.
           if(selectedSquare && legalMoves.some(move=>move.to===square))return;
-          // During the opponent turn, click-select only; dragging can consume the premove destination click.
-          if(mode==="online" && game.turn()!==myColor){
-            if(piece&&piece.color===myColor){selectedSquare=square;legalMoves=getPremoveMoves(square);}
-            else{selectedSquare=null;legalMoves=[];}
-            renderBoard();
-            return;
-          }
+          // During the opponent turn, do not re-render on pointerdown.
+          // The click handler must receive the click so it can select a piece
+          // and then queue the chosen premove destination.
+          if(mode==="online" && game.turn()!==myColor)return;
           if(!piece||piece.color!==myColor||!isMyTurn()){renderBoard();return;}
           pieceDrag={from:square,ghost:null};
           selectedSquare=square;
