@@ -280,7 +280,8 @@
   }
   function updateLabels() {
     turnEl.textContent = getGameStatus();
-    countEl.textContent = "Move " + (Math.floor((game.history().length + 1) / 2) + 1);
+    const fenFields=game.fen().split(" ");
+    countEl.textContent = "Move " + (Number(fenFields[5]) || 1);
     if (game.game_over() || isCurrentSideCheckmated()) {
       setStatus(getGameStatus());
       $("chess-resign-button").disabled = true;
@@ -508,7 +509,14 @@
           // If a piece is already selected and this square is one of its legal
           // destinations, let the normal click handler complete the move.
           if(selectedSquare && legalMoves.some(move=>move.to===square))return;
-          if(!piece||piece.color!==myColor||!isMyTurn()&&!(mode==="online"&&game.turn()!==myColor)){renderBoard();return;}
+          // During the opponent turn, click-select only; dragging can consume the premove destination click.
+          if(mode==="online" && game.turn()!==myColor){
+            if(piece&&piece.color===myColor){selectedSquare=square;legalMoves=getPremoveMoves(square);}
+            else{selectedSquare=null;legalMoves=[];}
+            renderBoard();
+            return;
+          }
+          if(!piece||piece.color!==myColor||!isMyTurn()){renderBoard();return;}
           pieceDrag={from:square,ghost:null};
           selectedSquare=square;
           legalMoves=(mode==="online"&&game.turn()!==myColor)?getPremoveMoves(square):game.moves({square,verbose:true});
