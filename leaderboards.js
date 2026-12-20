@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id);
   const formatTime = value => {
     const seconds=Math.max(0,Number(value)||0);
+    if(seconds<60)return Math.floor(seconds)+"s";
     if(seconds<3600)return Math.floor(seconds/60)+"m";
     return Math.floor(seconds/3600)+"h "+Math.floor((seconds%3600)/60)+"m";
   };
