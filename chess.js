@@ -48,6 +48,7 @@
   let pieceDrag = null;
   let suppressNextBoardClick = false;
   let queuedPremove = [];
+  let capturedPieces = {w:[],b:[]};
 
   const glyphs = {
     wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
@@ -266,18 +267,28 @@
   }
   function updateMaterial() {
     if (!game) return;
-    const captured = {w: [], b: []};
-    game.history({verbose:true}).forEach(move => { if (move.captured) captured[move.color].push({type:move.captured,color:move.color==="w"?"b":"w"}); });
     const order = {q:0,r:1,b:2,n:3,p:4};
-    const symbols = {p:"♟",n:"♞",b:"♝",r:"♜",q:"♛"};
     ["w","b"].forEach(color => {
-      captured[color].sort((a,b)=>order[a.type]-order[b.type]);
+      capturedPieces[color].sort((a,b)=>order[a.type]-order[b.type]);
       const target = $("captured-" + color);
-      if (target) target.textContent = captured[color].map(piece=>glyphs[piece.color+piece.type]).join(" ") || "—";
-      const points = captured[color].reduce((sum,piece)=>sum+({p:1,n:3,b:3,r:5,q:9}[piece.type]||0),0);
+      if (target) target.textContent = capturedPieces[color].map(piece=>glyphs[piece.color+piece.type]).join(" ") || "—";
+      const points = capturedPieces[color].reduce((sum,piece)=>sum+({p:1,n:3,b:3,r:5,q:9}[piece.type]||0),0);
       const scoreTarget = $("captured-" + color + "-score");
       if (scoreTarget) scoreTarget.textContent = "+" + points;
     });
+  }
+  function updatePremoveButton() {
+    const button=$("chess-clear-premove-button");
+    if(button) button.disabled=queuedPremove.length===0;
+  }
+  function clearQueuedPremove(message="Premove cleared.") {
+    queuedPremove=[];
+    premoveSquares.clear();
+    selectedSquare=null;
+    legalMoves=[];
+    updatePremoveButton();
+    renderBoard();
+    if(message)setStatus(message);
   }
   function updateLabels() {
     turnEl.textContent = getGameStatus();
@@ -429,7 +440,7 @@
     const finalFen=fenWithBoard(board,mover==="w"?"b":"w",nextHalf,nextFull);
     if(!game.load(finalFen))return null;
     hybridSquares.delete(from);hybridSquares.add(to);
-    return {color:mover,san:"QN"+to,from,to};
+    return {color:mover,san:"QN"+to,from,to,captured:captured?.type||null};
   }
   function handleBoardContextDrag(event) {
     if(event.button!==2 || !game || !["ai","online"].includes(mode))return;
@@ -550,6 +561,7 @@
     activeMatchId = null;
     mode = nextMode;
     arrowMarks=[]; redSquares=new Set(); arrowDrag=null; recordedPly=0; hybridSquares=new Set();
+    capturedPieces={w:[],b:[]}; queuedPremove=[]; premoveSquares.clear(); updatePremoveButton();
     pieceDrag?.ghost?.remove();pieceDrag=null;
     myColor = nextMode === "ai" ? (Math.random() < 0.5 ? "w" : "b") : "w";
     opponentName = nextMode === "ai" ? "Computer" : "";
@@ -579,6 +591,7 @@
   function refreshPremoveHighlights() {
     premoveSquares = new Set();
     queuedPremove.forEach(item => { premoveSquares.add(item.from); premoveSquares.add(item.to); });
+    updatePremoveButton();
   }
   function runQueuedPremove() {
     if(!queuedPremove.length || mode!=="online" || game.game_over() || isCurrentSideCheckmated() || game.turn()!==myColor) return;
@@ -604,14 +617,14 @@
     const piece = game.get(square);
     if(mode==="online" && game.turn()!==myColor) {
       if(selectedSquare && legalMoves.some(move=>move.to===square)) {
-        if(queuedPremove.length>=8) {
-          setStatus("You can queue up to 8 premoves.");
+        if(queuedPremove.length) {
+          setStatus("You can only queue one premove at a time. Clear the current premove first.");
           return;
         }
         queuedPremove.push({from:selectedSquare,to:square});
         selectedSquare=null;legalMoves=[];
         refreshPremoveHighlights();renderBoard();
-        setStatus("Premove queued ("+queuedPremove.length+"). Select another piece to queue another move.");
+        setStatus("Premove queued. Use CLEAR PREMOVE to remove it.");
         return;
       }
       if(piece && piece.color===myColor) {
@@ -705,6 +718,8 @@
     if (!move) return;
     if(promoteHybrid){hybridSquares.add(to);move.san="Q♘"+to;}
     if(wasHybrid && !customKnight){hybridSquares.delete(from);hybridSquares.add(to);}
+    if(move.captured)capturedPieces[move.color].push({type:move.captured,color:move.color==="w"?"b":"w"});
+    updateMaterial();
     lastMove = {from, to};
     selectedSquare = null;
     legalMoves = [];
@@ -715,7 +730,7 @@
       if (clockEnabled) startClock(game.turn());
       matchChannel.send({type:"broadcast",event:"move",payload:{
         fen:game.fen(),by:user.id,from,to,san:move.san,hybrids:[...hybridSquares],
-        clocks:{w:clockRemaining.w,b:clockRemaining.b},clockStartedAt
+        clocks:{w:clockRemaining.w,b:clockRemaining.b},clockStartedAt,capturedPieces
       }});
     }
     if (game.game_over()) {
@@ -876,7 +891,7 @@
     clockRunningColor=null; clockStartedAt=0;
     renderClocks();
     game=new ChessCtor();
-    arrowMarks=[]; arrowDrag=null; recordedPly=0; hybridSquares=new Set();
+    arrowMarks=[]; arrowDrag=null; recordedPly=0; hybridSquares=new Set(); capturedPieces={w:[],b:[]}; updateMaterial();
     selectedSquare=null; legalMoves=[]; lastMove=null; aiThinking=false; queuedPremove=[]; premoveSquares.clear();
     opponentEl.textContent="VS " + opponentName.toUpperCase() + " · " + timeMinutes + " MIN · YOU ARE " + colorName(myColor).toUpperCase();
     setConnection("ONLINE MATCH");
@@ -890,7 +905,9 @@
       if (!data || data.by===user.id || activeMatchId!==info.matchId) return;
       const next=new ChessCtor();
       if (next.load(data.fen)) {
-        game=next; recordedPly++; hybridSquares=new Set(Array.isArray(data.hybrids)?data.hybrids:[]); lastMove={from:data.from,to:data.to}; selectedSquare=null; legalMoves=[];
+        game=next; recordedPly++; hybridSquares=new Set(Array.isArray(data.hybrids)?data.hybrids:[]);
+        if(data.capturedPieces&&typeof data.capturedPieces==="object")capturedPieces={w:Array.isArray(data.capturedPieces.w)?data.capturedPieces.w:[],b:Array.isArray(data.capturedPieces.b)?data.capturedPieces.b:[]};
+        lastMove={from:data.from,to:data.to}; selectedSquare=null; legalMoves=[];
         if (data.clocks && clockEnabled) {
           clockRemaining={w:Number(data.clocks.w)||0,b:Number(data.clocks.b)||0};
           startClock(game.turn(),Number(data.clockStartedAt)||Date.now());
@@ -1080,6 +1097,7 @@
     $("chess-result-close-button").addEventListener("click",()=>{ $("chess-result-overlay").classList.add("hidden"); });
     $("chess-accept-button").addEventListener("click",()=>respondToChallenge(true));
     $("chess-decline-button").addEventListener("click",()=>respondToChallenge(false));
+    $("chess-clear-premove-button")?.addEventListener("click",()=>clearQueuedPremove("Premove removed."));
     $("chess-resign-button").addEventListener("click",async()=>{
       if(mode==="online" && matchChannel && user) {
         await matchChannel.send({type:"broadcast",event:"resigned",payload:{by:user.id}});
