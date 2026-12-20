@@ -41,12 +41,13 @@
   let ratingSubmissionMatch = null;
   let arrowMarks = [];
   let redSquares = new Set();
+  let premoveSquares = new Set();
   let arrowDrag = null;
   let recordedPly = 0;
   let hybridSquares = new Set();
   let pieceDrag = null;
   let suppressNextBoardClick = false;
-  let queuedPremove = null;
+  let queuedPremove = [];
 
   const glyphs = {
     wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
@@ -54,7 +55,7 @@
   };
   const pieceValues = {p:100,n:320,b:335,r:500,q:900,k:20000};
   const dragStyle=document.createElement("style");
-  dragStyle.textContent=".chess-drag-piece{position:fixed;z-index:2000;pointer-events:none;transform:translate(-50%,-55%);font-size:clamp(38px,7vw,68px);line-height:1;text-shadow:0 3px 8px #0009;filter:drop-shadow(0 2px 3px #0008)}.chess-square.is-selected{outline:3px solid #58c7ff;outline-offset:-4px}.chess-square.is-red-marked{background:#e53935!important;box-shadow:inset 0 0 0 3px #ff7777}";
+  dragStyle.textContent=".chess-drag-piece{position:fixed;z-index:2000;pointer-events:none;transform:translate(-50%,-55%);font-size:clamp(38px,7vw,68px);line-height:1;text-shadow:0 3px 8px #0009;filter:drop-shadow(0 2px 3px #0008)}.chess-square.is-selected{outline:3px solid #58c7ff;outline-offset:-4px}.chess-square.is-red-marked,.chess-square.is-premove-marked{background:#e53935!important;box-shadow:inset 0 0 0 3px #ff7777}";
   document.head.append(dragStyle);
 
 
@@ -355,7 +356,7 @@
     const fields=game.fen().split(" "),updatedFen=fenWithBoard(board,fields[1],Number(fields[4])||0,Number(fields[5])||1);
     if(!game.load(updatedFen))return false;
     hybridSquares.delete(square);if(type==="h")hybridSquares.add(square);
-    selectedSquare=null;legalMoves=[];lastMove=null;renderBoard();updateMaterial();
+    selectedSquare=null;legalMoves=[];lastMove=null;queuedPremove=[];premoveSquares.clear();renderBoard();updateMaterial();
     setStatus("Owner tool: pawn promoted to "+(type==="h"?"Queen-Knight hybrid":({q:"queen",r:"rook",b:"bishop",n:"knight"}[type]))+".");
     if(mode==="online"&&matchChannel)matchChannel.send({type:"broadcast",event:"admin-promotion",payload:{by:user.id,fen:updatedFen,hybrids:[...hybridSquares]}});
     return true;
@@ -478,6 +479,7 @@
         button.setAttribute("aria-label", square + (piece ? " " + colorName(piece.color) + " " + piece.type : ""));
         if (selectedSquare === square) button.classList.add("is-selected");
         if (redSquares.has(square)) button.classList.add("is-red-marked");
+        if (premoveSquares.has(square)) button.classList.add("is-premove-marked");
         if (movesBySquare.has(square)) button.classList.add(piece ? "legal-capture" : "legal-target");
         if (lastMove && (lastMove.from === square || lastMove.to === square)) button.classList.add("last-move");
         if (checkedKing === square) button.classList.add("king-in-check");
@@ -573,18 +575,27 @@
     if(!position.load(fields.join(" "))) return [];
     return position.moves({square,verbose:true});
   }
+  function refreshPremoveHighlights() {
+    premoveSquares = new Set();
+    queuedPremove.forEach(item => { premoveSquares.add(item.from); premoveSquares.add(item.to); });
+  }
   function runQueuedPremove() {
-    if(!queuedPremove || mode!=="online" || game.game_over() || isCurrentSideCheckmated() || game.turn()!==myColor) return;
-    const queued=queuedPremove;
-    queuedPremove=null;
+    if(!queuedPremove.length || mode!=="online" || game.game_over() || isCurrentSideCheckmated() || game.turn()!==myColor) return;
+    const queued=queuedPremove[0];
     const legal=game.moves({square:queued.from,verbose:true});
     const move=legal.find(candidate=>candidate.to===queued.to);
     if(move) {
+      queuedPremove.shift();
+      refreshPremoveHighlights();
       if(move.promotion) makeMove(queued.from,queued.to,"q");
       else makeMove(queued.from,queued.to);
+      renderBoard();
+      if(queuedPremove.length) setStatus("Premove played. "+queuedPremove.length+" premove(s) remain queued.");
     } else {
+      queuedPremove.shift();
+      refreshPremoveHighlights();
       selectedSquare=null;legalMoves=[];renderBoard();
-      setStatus("Premove cancelled because that move is no longer legal.");
+      setStatus("A premove was cancelled because it is no longer legal. "+queuedPremove.length+" remain queued.");
     }
   }
   function handleSquare(square) {
@@ -592,9 +603,14 @@
     const piece = game.get(square);
     if(mode==="online" && game.turn()!==myColor) {
       if(selectedSquare && legalMoves.some(move=>move.to===square)) {
-        queuedPremove={from:selectedSquare,to:square};
-        selectedSquare=null;legalMoves=[];renderBoard();
-        setStatus("Premove queued. It will play automatically if it is legal on your turn.");
+        if(queuedPremove.length>=8) {
+          setStatus("You can queue up to 8 premoves.");
+          return;
+        }
+        queuedPremove.push({from:selectedSquare,to:square});
+        selectedSquare=null;legalMoves=[];
+        refreshPremoveHighlights();renderBoard();
+        setStatus("Premove queued ("+queuedPremove.length+"). Select another piece to queue another move.");
         return;
       }
       if(piece && piece.color===myColor) {
@@ -860,7 +876,7 @@
     renderClocks();
     game=new ChessCtor();
     arrowMarks=[]; arrowDrag=null; recordedPly=0; hybridSquares=new Set();
-    selectedSquare=null; legalMoves=[]; lastMove=null; aiThinking=false; queuedPremove=null;
+    selectedSquare=null; legalMoves=[]; lastMove=null; aiThinking=false; queuedPremove=[]; premoveSquares.clear();
     opponentEl.textContent="VS " + opponentName.toUpperCase() + " · " + timeMinutes + " MIN · YOU ARE " + colorName(myColor).toUpperCase();
     setConnection("ONLINE MATCH");
     onlineStatus.textContent="Connected to your " + timeMinutes + "-minute match with " + opponentName + ".";
