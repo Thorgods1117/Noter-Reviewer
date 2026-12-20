@@ -505,6 +505,9 @@
           if(event.button===2){handleBoardContextDrag(event);return;}
           if(event.button!==0)return;
           redSquares.clear();arrowMarks=[];
+          // If a piece is already selected and this square is one of its legal
+          // destinations, let the normal click handler complete the move.
+          if(selectedSquare && legalMoves.some(move=>move.to===square))return;
           if(!piece||piece.color!==myColor||!isMyTurn()&&!(mode==="online"&&game.turn()!==myColor)){renderBoard();return;}
           pieceDrag={from:square,ghost:null};
           selectedSquare=square;
