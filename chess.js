@@ -367,7 +367,7 @@
     const fields=game.fen().split(" "),updatedFen=fenWithBoard(board,fields[1],Number(fields[4])||0,Number(fields[5])||1);
     if(!game.load(updatedFen))return false;
     hybridSquares.delete(square);if(type==="h")hybridSquares.add(square);
-    selectedSquare=null;legalMoves=[];lastMove=null;queuedPremove=[];premoveSquares.clear();renderBoard();updateMaterial();
+    selectedSquare=null;legalMoves=[];lastMove=null;queuedPremove=[];premoveSquares.clear();updatePremoveButton();renderBoard();updateMaterial();
     setStatus("Owner tool: pawn promoted to "+(type==="h"?"Queen-Knight hybrid":({q:"queen",r:"rook",b:"bishop",n:"knight"}[type]))+".");
     if(mode==="online"&&matchChannel)matchChannel.send({type:"broadcast",event:"admin-promotion",payload:{by:user.id,fen:updatedFen,hybrids:[...hybridSquares]}});
     return true;
@@ -892,7 +892,7 @@
     renderClocks();
     game=new ChessCtor();
     arrowMarks=[]; arrowDrag=null; recordedPly=0; hybridSquares=new Set(); capturedPieces={w:[],b:[]}; updateMaterial();
-    selectedSquare=null; legalMoves=[]; lastMove=null; aiThinking=false; queuedPremove=[]; premoveSquares.clear();
+    selectedSquare=null; legalMoves=[]; lastMove=null; aiThinking=false; queuedPremove=[]; premoveSquares.clear(); updatePremoveButton();
     opponentEl.textContent="VS " + opponentName.toUpperCase() + " · " + timeMinutes + " MIN · YOU ARE " + colorName(myColor).toUpperCase();
     setConnection("ONLINE MATCH");
     onlineStatus.textContent="Connected to your " + timeMinutes + "-minute match with " + opponentName + ".";
