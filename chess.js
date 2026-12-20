@@ -432,10 +432,14 @@
     return {color:mover,san:"QN"+to,from,to};
   }
   function handleBoardContextDrag(event) {
-    if(event.button!==2)return;event.preventDefault();const point=displaySquareAtPoint(event.clientX,event.clientY);arrowDrag={from:point.square,to:point};renderArrowOverlay();
+    if(event.button!==2 || !game || !["ai","online"].includes(mode))return;
+    event.preventDefault();
+    const point=displaySquareAtPoint(event.clientX,event.clientY);
+    arrowDrag={from:point.square,to:point};
+    renderArrowOverlay();
   }
   function finishBoardContextDrag(event) {
-    if(!arrowDrag||event.button!==2)return;
+    if(!arrowDrag || !game || !["ai","online"].includes(mode))return;
     const end=displaySquareAtPoint(event.clientX,event.clientY),start=arrowDrag.from;
     arrowDrag=null;
     if(start===end.square){
@@ -1042,7 +1046,7 @@
       if(pieceDrag.ghost){pieceDrag.ghost.style.left=event.clientX+"px";pieceDrag.ghost.style.top=event.clientY+"px";}
     });
     document.addEventListener("pointerup",event=>{
-      if(event.button===2){finishBoardContextDrag(event);return;}
+      if(arrowDrag && event.button===2){finishBoardContextDrag(event);return;}
       if(event.button!==0||!pieceDrag)return;
       const drag=pieceDrag;pieceDrag=null;
       const target=document.elementFromPoint(event.clientX,event.clientY)?.closest?.("#chess-board [data-square]");
