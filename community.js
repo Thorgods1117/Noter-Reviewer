@@ -526,11 +526,34 @@
     const dialog = document.createElement("dialog"); dialog.className="profile-view-dialog";
     const card=document.createElement("div"); card.className="profile-view-card";
     const avatar=document.createElement("img"); avatar.className="profile-view-avatar"; avatar.alt=""; avatar.src=profile.avatar_url||defaultAvatar();
+    const usernameRow=document.createElement("div"); usernameRow.className="profile-view-username-row";
     const heading=document.createElement("h3"); heading.textContent=profile.username;
+    const copyUsernameButton=document.createElement("button");
+    copyUsernameButton.type="button"; copyUsernameButton.className="profile-copy-username";
+    copyUsernameButton.setAttribute("aria-label","Copy username");
+    copyUsernameButton.title="Copy username";
+    copyUsernameButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>';
+    copyUsernameButton.addEventListener("click",async()=>{
+      try{
+        if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(profile.username);
+        else {
+          const temporary=document.createElement("textarea"); temporary.value=profile.username;
+          temporary.setAttribute("readonly",""); temporary.style.position="fixed"; temporary.style.opacity="0";
+          document.body.append(temporary); temporary.select();
+          const copied=document.execCommand("copy"); temporary.remove();
+          if(!copied) throw new Error("Copy is unavailable in this browser.");
+        }
+        copyUsernameButton.title="Username copied";
+        copyUsernameButton.setAttribute("aria-label","Username copied");
+        copyUsernameButton.classList.add("is-copied");
+        setTimeout(()=>{copyUsernameButton.title="Copy username";copyUsernameButton.setAttribute("aria-label","Copy username");copyUsernameButton.classList.remove("is-copied");},1600);
+      }catch(error){setChatStatus(error.message||"Could not copy username.",true);}
+    });
+    usernameRow.append(heading,copyUsernameButton);
     const role=document.createElement("p"); role.className="profile-view-role"; role.textContent=(profile.role||"member").replace("-"," ").toUpperCase();
     const joined=document.createElement("p"); joined.className="profile-view-joined"; joined.textContent="ARCADE member since "+new Date(profile.created_at).toLocaleDateString();
     const description=document.createElement("p"); description.className="profile-view-description"; description.textContent=profile.profile_description?.trim()||"This player hasn't added a description yet.";
-    card.append(avatar,heading,role,joined,description);
+    card.append(avatar,usernameRow,role,joined,description);
     if(profile.show_play_activity){
       const playSection=document.createElement("section"); playSection.className="profile-play-section";
       const playHeading=document.createElement("h4"); playHeading.textContent="GAMES THEY PLAY";
