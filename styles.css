@@ -1055,6 +1055,12 @@ body.alfred-scroll-locked { overflow: hidden; height: 100vh; }
 .profile-view-card { padding:26px; text-align:center; }
 .profile-view-avatar { width:88px; height:88px; border-radius:50%; object-fit:cover; border:2px solid var(--accent,#8b5cf6); }
 .profile-view-card h3 { margin:14px 0 6px; font-size:1.35rem; }
+.profile-view-username-row { display:flex; align-items:center; justify-content:center; gap:9px; margin:14px 0 6px; }
+.profile-view-username-row h3 { margin:0; overflow-wrap:anywhere; }
+.profile-copy-username { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex:0 0 34px; padding:7px; border:1px solid var(--line,rgba(255,255,255,.18)); border-radius:9px; background:var(--surface,rgba(255,255,255,.05)); color:var(--muted,#aab3c5); cursor:pointer; transition:color .15s,border-color .15s,background .15s; }
+.profile-copy-username:hover,.profile-copy-username:focus-visible { color:var(--text,#fff); border-color:var(--accent,#8b5cf6); outline:none; }
+.profile-copy-username.is-copied { color:#48d9b0; border-color:#48d9b0; }
+.profile-copy-username svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .profile-view-role,.profile-view-joined { color:var(--muted,#aab3c5); margin:6px 0; }
 .profile-view-actions { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:20px; }
 .profile-visibility-setting { margin:18px 0; }
