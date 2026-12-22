@@ -384,6 +384,60 @@
   }
 
 
+  async function setupTesterStreakTools(client, session) {
+    const button=document.getElementById("tester-streak-manager-button");
+    if(!button)return;
+    button.classList.add("hidden");
+    if(!session?.user)return;
+    const {data:profile}=await client.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+    if(profile?.role!=="tester")return;
+    button.classList.remove("hidden");
+    button.onclick=async()=>{
+      if(document.getElementById("tester-streak-manager"))return;
+      button.disabled=true;
+      const {data:rows,error}=await client.rpc("get_tester_streaks");
+      button.disabled=false;
+      if(error){alert(error.message||"Could not load tester streaks.");return;}
+      const dialog=document.createElement("dialog");
+      dialog.id="tester-streak-manager";
+      dialog.className="tester-streak-dialog";
+      const heading=document.createElement("h2");heading.textContent="Tester streak manager";
+      const intro=document.createElement("p");intro.textContent="Set the exact daily streak for yourself or another tester. Only tester accounts are listed.";
+      const list=document.createElement("div");list.className="tester-streak-list";
+      (rows||[]).forEach(row=>{
+        const item=document.createElement("div");item.className="tester-streak-row";
+        const info=document.createElement("div");info.className="tester-streak-user";
+        const name=document.createElement("strong");name.textContent=row.username||"Tester";
+        const current=document.createElement("small");current.textContent="Current: "+(Number(row.streak_count)||0)+" days";
+        info.append(name,current);
+        const input=document.createElement("input");input.type="number";input.min="0";input.max="100000";input.step="1";input.value=String(Number(row.streak_count)||0);input.setAttribute("aria-label","New streak for "+(row.username||"tester"));
+        const save=document.createElement("button");save.type="button";save.className="secondary-button";save.textContent="SAVE";
+        const status=document.createElement("small");status.className="tester-streak-status";status.setAttribute("role","status");
+        save.addEventListener("click",async()=>{
+          const value=Number(input.value);
+          if(!Number.isInteger(value)||value<0||value>100000){status.textContent="Enter a whole number from 0 to 100000.";return;}
+          save.disabled=true;status.textContent="Saving…";
+          const {error:saveError}=await client.rpc("set_tester_streak",{p_target_user_id:row.user_id,p_streak_count:value});
+          save.disabled=false;
+          if(saveError){status.textContent=saveError.message||"Could not save.";return;}
+          current.textContent="Current: "+value+" days";
+          status.textContent="Saved";
+          if(row.user_id===session.user.id){
+            const valueNode=document.getElementById("my-streak-value");
+            if(valueNode)valueNode.textContent=value+" "+(value===1?"DAY":"DAYS");
+            const caption=document.getElementById("my-streak-caption");
+            if(caption)caption.textContent=value>0?"Your tester-adjusted streak is active.":"Your streak is set to zero.";
+          }
+        });
+        item.append(info,input,save,status);list.append(item);
+      });
+      const close=document.createElement("button");close.type="button";close.className="secondary-button";close.textContent="CLOSE";close.addEventListener("click",()=>dialog.close());
+      dialog.append(heading,intro,list,close);document.body.append(dialog);
+      dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+      dialog.showModal();
+    };
+  }
+
   function formatActivityTime(seconds) {
     const total = Math.max(0, Number(seconds) || 0);
     if (total < 3600) return Math.floor(total / 60) + "m";
@@ -421,8 +475,16 @@
     if (streakCard) streakCard.classList.toggle("hidden", !session?.user);
     if (recapButton) recapButton.classList.add("hidden");
     if (!session?.user) return;
-    const {data:latest,error}=await client.from("user_activity_daily").select("activity_date,streak_count").eq("user_id",session.user.id).order("activity_date",{ascending:false}).limit(1).maybeSingle();
+    let {data:latest,error}=await client.from("user_activity_daily").select("activity_date,streak_count").eq("user_id",session.user.id).order("activity_date",{ascending:false}).limit(1).maybeSingle();
     if(error)console.warn("Could not load your daily streak:",error.message);
+    const {data:ownProfile}=await client.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+    if(ownProfile?.role==="tester"){
+      const {data:testerStreaks, error:streakError}=await client.rpc("get_tester_streaks");
+      if(!streakError){
+        const ownStreak=(testerStreaks||[]).find(row=>row.user_id===session.user.id);
+        if(ownStreak) latest={activity_date:ownStreak.activity_date,streak_count:ownStreak.streak_count};
+      } else console.warn("Could not load tester streak override:",streakError.message);
+    }
     await refreshDailyCheck(client,session.user);
     if(streakCard){
       const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
@@ -543,6 +605,7 @@
         updateCommunityNav(currentSession);
         renderFavorites();
         loadArcadeActivity(client, currentSession);
+        setupTesterStreakTools(client, currentSession);
       };
       client.auth.getSession().then(({ data }) => applySession(data?.session || null));
       client.auth.onAuthStateChange((_event, session) => applySession(session));
