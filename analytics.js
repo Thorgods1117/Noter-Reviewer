@@ -40,9 +40,10 @@
     const dailyPlays = data.daily_plays || [];
     const dailyMessages = data.daily_messages || [];
     const topGames = data.top_games || [];
+    const originalGames = data.original_games || [];
     const hours = data.message_hours || [];
     document.getElementById("online-count").textContent = number(data.online_now);
-    document.getElementById("play-count").textContent = number(sum(dailyPlays, "plays"));
+    document.getElementById("play-count").textContent = number(sum(dailyPlays, "plays") + sum(originalGames, "plays"));
     document.getElementById("message-count").textContent = number(sum(dailyMessages, "messages"));
     draw("plays-chart", "line", dailyPlays.map(x => x.day), [
       { label: "Game plays", data: dailyPlays.map(x => x.plays), borderColor: "#9b7cff", backgroundColor: "rgba(155,124,255,.16)", fill: true, tension: .28 },
@@ -53,6 +54,9 @@
     ]);
     draw("top-games-chart", "bar", topGames.map(x => x.game), [
       { label: "Plays", data: topGames.map(x => x.plays), backgroundColor: "#9b7cff", borderRadius: 4 }
+    ], { indexAxis: "y" });
+    draw("original-games-chart", "bar", originalGames.map(x => x.game), [
+      { label: "Plays", data: originalGames.map(x => x.plays), backgroundColor: "#54d9e8", borderRadius: 4 }
     ], { indexAxis: "y" });
     const hourMap = new Map(hours.map(x => [Number(x.hour), Number(x.messages)]));
     const hourLabels = Array.from({length:24}, (_,i) => String(i).padStart(2,"0") + ":00");
