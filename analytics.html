@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>Staff Analytics — ARCADE</title>
+  <link rel="stylesheet" href="styles.css?v=20.1.0">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="config.js"></script>
+  <script defer src="presence.js?v=20.1.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script defer src="analytics.js?v=20.1.0"></script>
+  <style>
+    .analytics-shell{width:min(1240px,calc(100% - 44px));margin:0 auto;padding:58px 0 80px}
+    .analytics-intro{margin-bottom:28px}.analytics-intro h1{font-size:clamp(38px,6vw,64px);letter-spacing:-2.5px;margin:0}.analytics-intro h1 span{color:var(--accent)}
+    .analytics-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:22px 0}
+    .analytics-toolbar select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:10px 14px;font:12px var(--mono)}
+    .analytics-status{color:var(--muted);font-size:12px;min-height:20px}
+    .analytics-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+    .analytics-stat,.analytics-panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}
+    .analytics-stat small{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:1px}.analytics-stat strong{display:block;margin-top:10px;font-size:34px}
+    .analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .analytics-panel h2{font-size:16px;margin:0 0 16px}.analytics-chart{height:270px;position:relative}
+    .analytics-denied{max-width:620px;margin:90px auto;text-align:center;padding:30px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+    .analytics-denied h1{font-size:28px}.analytics-denied p{color:var(--muted);line-height:1.6}
+    @media(max-width:700px){.analytics-shell{width:calc(100% - 30px);padding:35px 0}.analytics-stat-grid{grid-template-columns:1fr}.analytics-grid{grid-template-columns:1fr}.analytics-chart{height:230px}.analytics-toolbar{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a>
+    <a class="back-link" href="./">← BACK TO GAMES</a>
+    <div class="topbar-right"><a class="settings-nav" href="community.html">COMMUNITY ↗</a><a class="settings-nav" href="news.html">NEWS ↗</a><a class="settings-nav" href="settings.html">SETTINGS ⚙</a><span class="live-dot"></span><span class="topbar-label">STAFF ANALYTICS</span></div>
+  </header>
+  <main class="analytics-shell" id="analytics-main" hidden>
+    <section class="analytics-intro"><p class="eyebrow"><span class="eyebrow-line"></span> STAFF ONLY · LIVE SITE INSIGHTS</p><h1>Activity <span>Analytics.</span></h1><p class="hero-description">Aggregated ARCADE activity. Message content and individual player histories are not displayed.</p></section>
+    <div class="analytics-toolbar"><p id="analytics-status" class="analytics-status" role="status">Loading activity…</p><label for="analytics-days">TIME RANGE <select id="analytics-days"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></label></div>
+    <section class="analytics-stat-grid">
+      <article class="analytics-stat"><small>PLAYERS ONLINE · LAST 2 MIN</small><strong id="online-count">—</strong></article>
+      <article class="analytics-stat"><small>GAME PLAYS IN RANGE</small><strong id="play-count">—</strong></article>
+      <article class="analytics-stat"><small>MESSAGES IN RANGE</small><strong id="message-count">—</strong></article>
+    </section>
+    <section class="analytics-grid">
+      <article class="analytics-panel"><h2>Game plays over time</h2><div class="analytics-chart"><canvas id="plays-chart"></canvas></div></article>
+      <article class="analytics-panel"><h2>Message activity by day</h2><div class="analytics-chart"><canvas id="messages-chart"></canvas></div></article>
+      <article class="analytics-panel"><h2>Most played games</h2><div class="analytics-chart"><canvas id="top-games-chart"></canvas></div></article>
+      <article class="analytics-panel"><h2>Messages by hour of day</h2><div class="analytics-chart"><canvas id="message-hours-chart"></canvas></div></article>
+    </section>
+  </main>
+  <section id="analytics-denied" class="analytics-denied"><p class="eyebrow">ARCADE STAFF AREA</p><h1>Checking access…</h1><p>Only owners, admins, and moderators can open this page.</p></section>
+  <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">STAFF ANALYTICS · 20.1.0</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
+  <div class="site-version" aria-label="Website version 20.1.0">ARCADE <span>v20.1.0</span></div>
+</body>
+</html>
