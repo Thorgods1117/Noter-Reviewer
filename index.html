@@ -18,6 +18,10 @@
     .my-streak-card{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 26px;margin:18px 0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(115deg,var(--panel2),var(--panel))}
     .my-streak-card strong{display:block;margin:7px 0;font:800 clamp(28px,5vw,44px) var(--mono,monospace);color:var(--cyan)}
     .my-streak-card p,.activity-signin-note{color:var(--muted);font-size:13px}
+    .daily-check-status{display:inline-flex;align-items:center;margin:0 0 5px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;font:700 11px var(--mono,monospace);letter-spacing:.4px}
+    .daily-check-done{color:#55dca5;border-color:#55dca577;background:#55dca511}
+    .daily-check-pending{color:#f2bd63;border-color:#f2bd6377;background:#f2bd6311}
+    .daily-check-error{color:var(--muted);}
     .streak-flame{display:grid;place-items:center;flex:0 0 auto;width:clamp(54px,12vw,118px);height:clamp(54px,12vw,118px);font-size:var(--flame-size,40px);line-height:1;transition:font-size .45s ease,filter .45s ease,transform .45s ease;filter:drop-shadow(0 0 5px #54d9ff55)}
     .streak-flame.streak-warm{filter:drop-shadow(0 0 9px #ff9b3d99)}
     .streak-flame.streak-hot{filter:drop-shadow(0 0 15px #ff7620cc);animation:streak-flame-pulse 1.5s ease-in-out infinite}
@@ -76,7 +80,7 @@
 
     <section id="activity-section" class="feature-section arcade-activity-section" aria-labelledby="activity-title">
       <div class="section-heading"><div><p class="eyebrow">YOUR ARCADE STATS</p><h2 id="activity-title">Your activity <span class="count">✦</span></h2></div><p class="academic-description">Your personal daily streak and monthly recap.</p></div>
-      <div id="my-streak-card" class="my-streak-card hidden"><div><span class="eyebrow">YOUR DAILY STREAK</span><strong id="my-streak-value">0 DAYS</strong><p id="my-streak-caption">Play a game while signed in to start your streak.</p></div><span class="streak-flame" aria-hidden="true">✦</span></div>
+      <div id="my-streak-card" class="my-streak-card hidden"><div><span class="eyebrow">YOUR DAILY STREAK</span><strong id="my-streak-value">0 DAYS</strong><span id="daily-check-status" class="daily-check-status" role="status" aria-live="polite">CHECKING TODAY’S ACTIVITY…</span><p id="my-streak-caption">Play a game while signed in to start your streak.</p></div><span class="streak-flame" aria-hidden="true">✦</span></div>
       <div id="activity-signin-note" class="activity-signin-note">Sign in and play games to track your personal stats and streak.</div>
       <a class="secondary-button monthly-recap-open" href="leaderboards.html">VIEW ALL LEADERBOARDS ↗</a>
       <button id="monthly-recap-open" class="secondary-button monthly-recap-open hidden" type="button">VIEW MY MONTHLY RECAP ↗</button>
