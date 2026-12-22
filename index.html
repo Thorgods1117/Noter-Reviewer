@@ -10,7 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="app.js?v=19.3.0"></script>
+  <script defer src="app.js?v=19.4.0"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 
   <style>
@@ -22,12 +22,17 @@
     .daily-check-done{color:#55dca5;border-color:#55dca577;background:#55dca511}
     .daily-check-pending{color:#f2bd63;border-color:#f2bd6377;background:#f2bd6311}
     .daily-check-error{color:var(--muted);}
-    .streak-flame{display:grid;place-items:center;flex:0 0 auto;width:clamp(54px,12vw,118px);height:clamp(54px,12vw,118px);font-size:var(--flame-size,40px);line-height:1;transition:font-size .45s ease,filter .45s ease,transform .45s ease;filter:drop-shadow(0 0 5px #54d9ff55)}
-    .streak-flame.streak-warm{filter:drop-shadow(0 0 9px #ff9b3d99)}
-    .streak-flame.streak-hot{filter:drop-shadow(0 0 15px #ff7620cc);animation:streak-flame-pulse 1.5s ease-in-out infinite}
-    .streak-flame.streak-tier-30{filter:drop-shadow(0 0 22px #ff4c16);animation:streak-flame-pulse .9s ease-in-out infinite}
-    .streak-flame.streak-tier-60{filter:drop-shadow(0 0 25px #ff6a00) drop-shadow(0 0 12px #ffd34d);animation:streak-flame-burst 1.25s ease-in-out infinite}
-    .streak-details-button{border:0;background:transparent;color:inherit;cursor:pointer;padding:0;border-radius:50%}.streak-details-button:focus-visible{outline:2px solid var(--cyan);outline-offset:5px}.streak-flame.streak-tier-100{filter:drop-shadow(0 0 30px #ff3d00) drop-shadow(0 0 18px #ffcf33);animation:streak-flame-legendary 1.6s ease-in-out infinite}
+    .streak-flame{display:grid;place-items:center;flex:0 0 auto;width:clamp(54px,12vw,118px);height:clamp(54px,12vw,118px);font-size:var(--flame-size,40px);line-height:1;transition:font-size .45s ease,filter .45s ease,transform .45s ease}
+    .streak-star{font-family:Georgia,serif;font-weight:900;text-shadow:0 0 8px currentColor;filter:drop-shadow(0 0 5px currentColor)}
+    .streak-star.streak-tier-0{color:#8c9aaa;text-shadow:0 0 5px #8c9aaa}
+    .streak-star.streak-tier-1{color:#8fe8ff;text-shadow:0 0 9px #54d9ff,0 0 18px #54d9ff77}
+    .streak-star.streak-tier-3{color:#83e8bd;text-shadow:0 0 10px #42d99a,0 0 20px #42d99a88}
+    .streak-star.streak-tier-7{color:#ffd166;text-shadow:0 0 10px #ffb52e,0 0 22px #ffb52e99;animation:streak-flame-pulse 1.8s ease-in-out infinite}
+    .streak-star.streak-tier-14{color:#ff9b58;text-shadow:0 0 12px #ff7620,0 0 26px #ff7620aa;animation:streak-flame-pulse 1.5s ease-in-out infinite}
+    .streak-star.streak-tier-30{color:#ff6b75;text-shadow:0 0 14px #ff334f,0 0 30px #ff334fbb;animation:streak-flame-pulse 1.25s ease-in-out infinite}
+    .streak-star.streak-tier-60{color:#d8a5ff;text-shadow:0 0 15px #a34dff,0 0 32px #a34dffcc;animation:streak-flame-burst 1.25s ease-in-out infinite}
+    .streak-star.streak-tier-100{color:#fff1a6;text-shadow:0 0 16px #ffe45e,0 0 32px #ffad33,0 0 48px #ff6b35;animation:streak-flame-legendary 1.6s ease-in-out infinite}
+    .streak-details-button{border:0;background:transparent;color:inherit;cursor:pointer;padding:0;border-radius:50%}.streak-details-button:focus-visible{outline:2px solid var(--cyan);outline-offset:5px}
     @keyframes streak-flame-pulse{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.12) rotate(3deg)}}
     @keyframes streak-flame-burst{0%,100%{transform:scale(1) rotate(-5deg)}35%{transform:scale(1.2) rotate(5deg)}65%{transform:scale(1.08) rotate(-2deg)}}
     @keyframes streak-flame-legendary{0%,100%{transform:scale(1) rotate(-7deg)}25%{transform:scale(1.24) rotate(7deg)}50%{transform:scale(1.1) rotate(-5deg)}75%{transform:scale(1.3) rotate(5deg)}}
@@ -84,7 +89,7 @@
 
     <section id="activity-section" class="feature-section arcade-activity-section" aria-labelledby="activity-title">
       <div class="section-heading"><div><p class="eyebrow">YOUR ARCADE STATS</p><h2 id="activity-title">Your activity <span class="count">✦</span></h2></div><p class="academic-description">Your personal daily streak and monthly recap.</p></div>
-      <div id="my-streak-card" class="my-streak-card hidden"><div><span class="eyebrow">YOUR DAILY STREAK</span><strong id="my-streak-value">0 DAYS</strong><span id="daily-check-status" class="daily-check-status" role="status" aria-live="polite">CHECKING TODAY’S ACTIVITY…</span><p id="my-streak-caption">Play a game while signed in to start your streak.</p></div><button id="streak-details-button" class="streak-flame streak-details-button" type="button" aria-label="View streak start date and star tiers" title="View streak details">✦</button></div>
+      <div id="my-streak-card" class="my-streak-card hidden"><div><span class="eyebrow">YOUR DAILY STREAK</span><strong id="my-streak-value">0 DAYS</strong><span id="daily-check-status" class="daily-check-status" role="status" aria-live="polite">CHECKING TODAY’S ACTIVITY…</span><p id="my-streak-caption">Play a game while signed in to start your streak.</p></div><button id="streak-details-button" class="streak-flame streak-star streak-details-button streak-tier-0" type="button" aria-label="View streak start date and star tiers" title="View streak details">✦</button></div>
       <div id="activity-signin-note" class="activity-signin-note">Sign in and play games to track your personal stats and streak.</div>
       <a class="secondary-button monthly-recap-open" href="leaderboards.html">VIEW ALL LEADERBOARDS ↗</a>
       <button id="monthly-recap-open" class="secondary-button monthly-recap-open hidden" type="button">VIEW MY MONTHLY RECAP ↗</button>
@@ -141,7 +146,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 19.3.0">ARCADE <span>v19.3.0</span></div>
+  <div class="site-version" aria-label="Website version 19.4.0">ARCADE <span>v19.4.0</span></div>
 
 <script id="arcade-theme-script">
 (() => {
