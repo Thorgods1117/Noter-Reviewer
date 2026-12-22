@@ -11,6 +11,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
+  <style>
+    .news-latest-tag{display:inline-flex;align-items:center;gap:6px;margin-left:9px;padding:5px 9px;border:1px solid #48d9b0;border-radius:999px;background:#48d9b01a;color:#65e6c2;font:800 10px/1.2 var(--mono,monospace);letter-spacing:.7px;vertical-align:middle}
+    .news-card.is-latest-update{border-color:#48d9b088;box-shadow:0 0 0 1px #48d9b022,0 12px 38px #0002}
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -237,7 +241,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 19.0.5">ARCADE <span>v19.0.5</span></div>
+  <div class="site-version" aria-label="Website version 19.6.0">ARCADE <span>v19.6.0</span></div>
   <script>
   (() => {
     const key = "arcade-theme", button = document.getElementById("theme-toggle");
