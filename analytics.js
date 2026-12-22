@@ -21,10 +21,11 @@
       options: {
         responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: datasets.length > 1, labels: { color: "#aab6c9" } } },
+        ...options,
         scales: type === "doughnut" ? {} : {
-          x: { ticks: { color: "#91a0b7" }, grid: { color: "rgba(150,165,190,.09)" } },
-          y: { beginAtZero: true, ticks: { color: "#91a0b7", precision: 0 }, grid: { color: "rgba(150,165,190,.09)" } }
-        }, ...options
+          x: { ticks: { color: "#91a0b7" }, grid: { color: "rgba(150,165,190,.09)" }, ...(options.scales?.x || {}) },
+          y: { beginAtZero: true, ticks: { color: "#91a0b7", precision: 0 }, grid: { color: "rgba(150,165,190,.09)" }, ...(options.scales?.y || {}) }
+        }
       }
     });
   }
@@ -52,9 +53,14 @@
     draw("messages-chart", "bar", dailyMessages.map(x => x.day), [
       { label: "Messages", data: dailyMessages.map(x => x.messages), backgroundColor: "#54d9e8", borderRadius: 4 }
     ]);
+    const topGamesCanvas = document.getElementById("top-games-chart");
+    topGamesCanvas.parentElement.style.height = Math.max(300, topGames.length * 38) + "px";
     draw("top-games-chart", "bar", topGames.map(x => x.game), [
       { label: "Plays", data: topGames.map(x => x.plays), backgroundColor: "#9b7cff", borderRadius: 4 }
-    ], { indexAxis: "y" });
+    ], {
+      indexAxis: "y",
+      scales: { y: { ticks: { autoSkip: false, color: "#91a0b7", font: { size: 11 } } } }
+    });
     draw("original-games-chart", "bar", originalGames.map(x => x.game), [
       { label: "Plays", data: originalGames.map(x => x.plays), backgroundColor: "#54d9e8", borderRadius: 4 }
     ], { indexAxis: "y" });
