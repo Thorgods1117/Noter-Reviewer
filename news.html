@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#090d16">
   <title>ARCADE News — Updates &amp; Patch Notes</title>
   <meta name="description" content="See what's new in ARCADE, including features and improvements from each update.">
-  <link rel="stylesheet" href="styles.css?v=20.1.0">
+  <link rel="stylesheet" href="styles.css?v=20.1.3">
   <script defer src="preferences.js?v=20261217a"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
-  <script defer src="presence.js?v=20.1.0"></script>
+  <script defer src="presence.js?v=20.1.3"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
   <style>
     .news-latest-tag{display:inline-flex;align-items:center;gap:6px;margin-left:9px;padding:5px 9px;border:1px solid #48d9b0;border-radius:999px;background:#48d9b01a;color:#65e6c2;font:800 10px/1.2 var(--mono,monospace);letter-spacing:.7px;vertical-align:middle}
@@ -36,9 +36,15 @@
       <h1>UPDATE <span>NEWS.</span></h1>
       <p>New features, improvements, and fixes—all in one place. Check back here to see what each ARCADE update brings.</p>
     </section>
-    <section class="news-list" aria-label="ARCADE release notes">
+    <section class="news-list" aria-label="ARCADE release notes">\n      <article class="news-card">
+        <div class="news-card-top"><span class="news-version">WEBSITE VERSION 20.1.3</span><time class="news-date" datetime="2026-12-22">DECEMBER 22, 2026</time></div>
+        <h2>Eastern Time in Staff Analytics</h2>
+        <p>Staff analytics now uses the Eastern time zone instead of UTC.</p>
+        <ul><li>Message activity by hour is grouped and labeled in Eastern Time.</li><li>Daily game and message activity follows Eastern calendar days.</li><li>Dashboard refresh timestamps display Eastern local time, including EST or EDT as appropriate.</li></ul>
+      </article>
+
       <article class="news-card">
-        <div class="news-card-top"><span class="news-version">WEBSITE VERSION 20.1.0</span><time class="news-date" datetime="2026-12-22">DECEMBER 22, 2026</time></div>
+        <div class="news-card-top"><span class="news-version">WEBSITE VERSION 20.1.3</span><time class="news-date" datetime="2026-12-22">DECEMBER 22, 2026</time></div>
         <h2>Staff Activity Analytics</h2>
         <p>Owners, admins, and moderators now have a private dashboard for aggregated ARCADE activity.</p>
         <ul><li>View game plays and player activity over time, plus the most-played games.</li><li>See online player counts based on recent signed-in presence.</li><li>Explore message activity by day and hour without exposing message contents.</li><li>Database permissions restrict the analytics data to authorized staff roles.</li></ul>
@@ -267,7 +273,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.1.0">ARCADE <span>v20.1.0</span></div>
+  <div class="site-version" aria-label="Website version 20.1.3">ARCADE <span>v20.1.3</span></div>
   <script>
   (() => {
     const key = "arcade-theme", button = document.getElementById("theme-toggle");
