@@ -104,6 +104,7 @@
     if(!membership)return;
     const {data:caller}=await db.from("profiles").select("username").eq("id",row.caller_id).maybeSingle();
     window.__arcadeIncomingCall=row;
+    window.dispatchEvent(new CustomEvent("arcade:call-updated",{detail:row}));
     $("arcade-incoming-title").textContent=(caller?.username||"An ARCADE player")+" is calling";
     $("arcade-incoming-description").textContent=row.call_type==="video"?"Incoming video call. Accept to enable your camera and microphone.":"Incoming voice call. Accept to enable your microphone.";
     incoming.hidden=false;
