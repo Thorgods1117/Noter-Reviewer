@@ -427,6 +427,7 @@
             if(valueNode)valueNode.textContent=value+" "+(value===1?"DAY":"DAYS");
             const caption=document.getElementById("my-streak-caption");
             if(caption)caption.textContent=value>0?"Your tester-adjusted streak is active.":"Your streak is set to zero.";
+            await loadArcadeActivity(client,session);
           }
         });
         item.append(info,input,save,status);list.append(item);
