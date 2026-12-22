@@ -194,6 +194,17 @@
       .select("id,name,is_group,created_by,created_at,avatar_url").in("id", ids).order("created_at", { ascending: false });
     if (error) throw error;
     if (loadSequence !== conversationsLoadSequence) return;
+    // Sort chats by the timestamp of their newest message, not by when the
+    // conversation itself was originally created.
+    const { data: recentMessages, error: recentMessagesError } = await client.from("conversation_messages")
+      .select("conversation_id,created_at").in("conversation_id", ids)
+      .order("created_at", { ascending: false }).limit(Math.min(2000, Math.max(200, ids.length * 30)));
+    if (recentMessagesError) throw recentMessagesError;
+    if (loadSequence !== conversationsLoadSequence) return;
+    const latestMessageAt = new Map();
+    (recentMessages || []).forEach(message => {
+      if (!latestMessageAt.has(message.conversation_id)) latestMessageAt.set(message.conversation_id, message.created_at);
+    });
     const { data: allMembers, error: allMembersError } = await client.from("conversation_members")
       .select("conversation_id,user_id").in("conversation_id", ids);
     if (allMembersError) throw allMembersError;
@@ -216,7 +227,7 @@
     // Keep the newest record for each identical direct pair or identical
     // group (same normalized name and same member set).
     const uniqueConversationRows=[...(new Map((conversations||[]).map(row=>[row.id,row])).values())]
-      .sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+      .sort((a,b)=>new Date(latestMessageAt.get(b.id)||b.created_at||0)-new Date(latestMessageAt.get(a.id)||a.created_at||0));
     const seenConversationKeys=new Set();
     const displayConversations=uniqueConversationRows.filter(conversation=>{
       const memberIds=[...(membersByConversation.get(conversation.id)||new Set())].sort();
