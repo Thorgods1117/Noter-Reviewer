@@ -1557,3 +1557,9 @@ body.alfred-page{overflow-y:auto!important;height:auto!important}
   .game-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .pregame-robot { max-width: 250px; }
 }
+
+
+/* v20.1.4: keep the website version badge above Alfred's tour and overlays. */
+.site-version {
+  z-index: 100400 !important;
+}
