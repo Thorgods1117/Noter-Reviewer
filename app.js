@@ -429,6 +429,10 @@
       const isCurrent=latest && latest.activity_date>=localDateString(yesterday);
       $("my-streak-value").textContent=(isCurrent?latest.streak_count:0)+" "+((isCurrent?latest.streak_count:0)===1?"DAY":"DAYS");
       $("my-streak-caption").textContent=isCurrent?"Keep playing on consecutive days to grow your streak.":"Play a game while signed in today to start a new streak.";
+      const streak=isCurrent?(Number(latest.streak_count)||0):0;
+      const startDate=streak>0?(()=>{const d=new Date(latest.activity_date+"T00:00:00");d.setDate(d.getDate()-(streak-1));return localDateString(d);})():null;
+      const detailsButton=$("streak-details-button");
+      if(detailsButton){detailsButton.onclick=()=>openStreakDetails(startDate,streak);}
       const flame=$(".streak-flame");
       if(flame){
         const streak=isCurrent?(Number(latest.streak_count)||0):0;
@@ -445,6 +449,30 @@
       document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshDailyCheck(client,session.user);});
     }
     await maybeShowMonthlyRecap(client,session);
+  }
+
+  function openStreakDetails(startDate, streak) {
+    document.getElementById("streak-info-backdrop")?.remove();
+    const tiers=[
+      {days:1,name:"First Spark",symbol:"✨",detail:"Your streak has begun."},
+      {days:3,name:"Kindled",symbol:"🔥",detail:"Three consecutive active days."},
+      {days:7,name:"Blazing",symbol:"🔥",detail:"One full week of consistency."},
+      {days:14,name:"Inferno",symbol:"🔥",detail:"Two weeks of activity."},
+      {days:30,name:"Flamekeeper",symbol:"🌟",detail:"A full month of consistency."},
+      {days:60,name:"Solar",symbol:"☀️",detail:"Two months of dedication."},
+      {days:100,name:"Legendary",symbol:"🌠",detail:"The 100-day milestone."}
+    ];
+    const currentTier=[...tiers].reverse().find(t=>streak>=t.days);
+    const dateLabel=startDate?new Date(startDate+"T00:00:00").toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"Not started yet";
+    const backdrop=document.createElement("div");
+    backdrop.id="streak-info-backdrop";backdrop.className="streak-info-backdrop";
+    backdrop.innerHTML='<section class="streak-info-card" role="dialog" aria-modal="true" aria-labelledby="streak-info-title"><div class="streak-info-head"><h2 id="streak-info-title">Your streak &amp; star tiers</h2><button class="streak-info-close" type="button" aria-label="Close">CLOSE ✕</button></div><div class="streak-start-date"><strong>Streak started:</strong> '+dateLabel+'<br><strong>Current streak:</strong> '+streak+' '+(streak===1?"day":"days")+(currentTier?' · '+currentTier.name+' tier':'')+'</div><p>Keep playing on consecutive days while signed in to reach the next tier. Missing a day resets the active streak.</p><h3>Star tiers</h3><div class="streak-tier-list">'+tiers.map(t=>'<div class="streak-tier-row '+(currentTier?.days===t.days?'streak-tier-current':'')+'"><span class="streak-tier-symbol" aria-hidden="true">'+t.symbol+'</span><span><strong>'+t.name+' · '+t.days+' '+(t.days===1?'day':'days')+'</strong><small>'+t.detail+(streak>=t.days?' · Unlocked':'')+'</small></span></div>').join("")+'</div></section>';
+    document.body.append(backdrop);
+    const close=()=>backdrop.remove();
+    backdrop.querySelector(".streak-info-close").addEventListener("click",close);
+    backdrop.addEventListener("click",e=>{if(e.target===backdrop)close();});
+    document.addEventListener("keydown",function onKey(e){if(e.key==="Escape"){close();document.removeEventListener("keydown",onKey);}});
+    backdrop.querySelector(".streak-info-close").focus();
   }
 
   async function maybeShowMonthlyRecap(client,session) {
