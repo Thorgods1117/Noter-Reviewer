@@ -6,16 +6,17 @@
   <meta name="theme-color" content="#090d16">
   <title>Arcade — Unblocked Games</title>
   <meta name="description" content="Browse and play games.">
-  <link rel="stylesheet" href="styles.css?v=20.1.1">
+  <link rel="stylesheet" href="styles.css?v=20.1.2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
-  <script defer src="staff-nav.js?v=20.1.1"></script>
-  <script defer src="presence.js?v=20.1.1"></script>
+  <script defer src="staff-nav.js?v=20.1.2"></script>
+  <script defer src="presence.js?v=20.1.2"></script>
   <script defer src="preferences.js?v=20261217a"></script>
   <script defer src="app.js?v=19.5.0"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 
   <style>
+    #staff-analytics-link[hidden]{display:none!important}
     .arcade-activity-section{margin:34px 0 48px}
     .my-streak-card{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 26px;margin:18px 0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(115deg,var(--panel2),var(--panel))}
     .my-streak-card strong{display:block;margin:7px 0;font:800 clamp(28px,5vw,44px) var(--mono,monospace);color:var(--cyan)}
@@ -69,7 +70,7 @@
       <div id="search-suggestions" class="search-suggestions hidden" role="listbox" aria-label="Matching games"></div>
     </div>
     <a class="community-link" id="community-nav" href="community.html">SIGN UP / SIGN IN ↗</a>
-    <div class="topbar-right"><a class="settings-nav" href="alfred.html">ALFRED AI ✦</a><a class="settings-nav" href="news.html">NEWS ↗</a><a class="settings-nav" href="submit-game.html">SUBMIT GAME +</a><a class="settings-nav" href="settings.html">SETTINGS ⚙</a><span class="live-dot"></span><span class="topbar-label">GAME LIBRARY</span><a class="settings-nav" id="staff-analytics-link" href="analytics.html" hidden>STAFF ANALYTICS ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">☀ LIGHT</button></div>
+    <div class="topbar-right"><a class="settings-nav" href="alfred.html">ALFRED AI ✦</a><a class="settings-nav" href="news.html">NEWS ↗</a><a class="settings-nav" href="submit-game.html">SUBMIT GAME +</a><a class="settings-nav" href="settings.html">SETTINGS ⚙</a><span class="live-dot"></span><span class="topbar-label">GAME LIBRARY</span><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">☀ LIGHT</button></div>
   </header>
 
   <main class="page-shell">
@@ -111,7 +112,7 @@
 
     <section class="library-section" id="library">
       <div class="section-heading">
-        <div><p class="eyebrow">THE COLLECTION</p><h2>Game library <span class="count" id="game-count">—</span></h2></div>
+        <div class="library-title-group"><p class="eyebrow">THE COLLECTION</p><div class="library-title-row"><h2>Game library <span class="count" id="game-count">—</span></h2><a class="settings-nav" id="staff-analytics-link" href="analytics.html" hidden>STAFF ANALYTICS ↗</a></div></div>
         <div class="library-status" id="library-status"><span class="status-dot"></span> CONNECTING</div>
       </div>
 
@@ -148,7 +149,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.1.1">ARCADE <span>v20.1.1</span></div>
+  <div class="site-version" aria-label="Website version 20.1.2">ARCADE <span>v20.1.2</span></div>
 
 <script id="arcade-theme-script">
 (() => {
