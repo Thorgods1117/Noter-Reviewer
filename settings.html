@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
   <title>Settings — Arcade</title>
-  <link rel="stylesheet" href="styles.css?v=20.0.0-landscape">
+  <link rel="stylesheet" href="styles.css?v=20.1.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
+  <script defer src="staff-nav.js?v=20.1.0"></script>
+  <script defer src="presence.js?v=20.1.0"></script>
   <script defer src="preferences.js?v=20261217a"></script>
   <script defer src="settings.js?v=20261219-friends"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
@@ -18,7 +20,7 @@
     <a class="back-link" href="./">← BACK TO GAMES</a>
     <div class="topbar-right">
       <span class="live-dot"></span><span class="topbar-label">SETTINGS</span>
-      <a class="settings-nav" href="submit-game.html">SUBMIT GAME +</a><a class="settings-nav" href="alfred.html">ALFRED AI ✦</a><a class="settings-nav" href="news.html">NEWS ↗</a><a class="settings-nav" href="community.html">COMMUNITY ↗</a>
+      <a class="settings-nav" href="submit-game.html">SUBMIT GAME +</a><a class="settings-nav" href="alfred.html">ALFRED AI ✦</a><a class="settings-nav" href="news.html">NEWS ↗</a><a class="settings-nav" href="community.html">COMMUNITY ↗</a><a class="settings-nav" id="staff-analytics-link" href="analytics.html" hidden>STAFF ANALYTICS ↗</a>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">☀ LIGHT</button>
     </div>
   </header>
@@ -150,7 +152,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.0.0">ARCADE <span>v20.0.0</span></div>
+  <div class="site-version" aria-label="Website version 20.1.0">ARCADE <span>v20.1.0</span></div>
   <script>
   (() => {
     const key = "arcade-theme", button = document.getElementById("theme-toggle"), themeSelect = document.getElementById("website-theme"), previewButton = document.getElementById("preview-website-theme"), saveButton = document.getElementById("save-website-theme"), status = document.getElementById("website-theme-status");
