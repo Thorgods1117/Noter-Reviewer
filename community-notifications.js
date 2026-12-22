@@ -36,11 +36,11 @@
     const senderName=document.createElement("strong");senderName.className="arcade-toast-username";senderName.textContent="ARCADE Player";
     sender.append(avatar,senderName);
     client.from("profiles").select("username,avatar_url").eq("id",message.sender_id).maybeSingle().then(({data})=>{
-      if(data){senderName.textContent=data.username||"ARCADE Player";avatar.src=data.avatar_url||"";avatar.classList.toggle("has-avatar",!!data.avatar_url);}
+      if(data){senderName.textContent=data.username||"ARCADE Player";avatar.src=data.avatar_url||"";avatar.classList.toggle("has-avatar",!!data.avatar_url);if(data.avatar_url&&"Notification"in window&&Notification.permission==="granted"){try{const notice=new Notification("New message from "+(data.username||"ARCADE Player"),{body:message.content||"Sent an attachment",icon:data.avatar_url,tag:"arcade-message-"+message.id,data:{url:"community.html?conversation="+encodeURIComponent(message.conversation_id)}});notice.onclick=()=>{window.focus();location.href=notice.data.url;notice.close();};}catch(_){}}}
     }).catch(()=>{});
     const preview=document.createElement("p");preview.className="arcade-toast-preview";preview.textContent=message.content||"Sent an attachment";
     const actions=document.createElement("div");actions.className="arcade-toast-actions";
-    const open=document.createElement("a");open.href="community.html";open.textContent="OPEN CHAT";
+    const open=document.createElement("a");open.href="community.html?conversation="+encodeURIComponent(message.conversation_id);open.textContent="OPEN CHAT";
     const reply=document.createElement("button");reply.type="button";reply.textContent="REPLY";
     actions.append(open,reply);toast.append(heading,sender,preview,actions);
     reply.addEventListener("click",()=>{
