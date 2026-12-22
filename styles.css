@@ -1503,3 +1503,57 @@ body.alfred-page{overflow-y:auto!important;height:auto!important}
 :root[data-theme="forest"] body{background-image:radial-gradient(ellipse at 78% 8%,rgba(134,201,107,.15),transparent 34%),radial-gradient(ellipse at 5% 45%,rgba(94,224,176,.08),transparent 32%)}
 :root[data-theme="sunset"]{--bg:#1c1015;--panel:#2a1920;--panel2:#39212a;--line:#5a3440;--text:#fff1e9;--muted:#c9a8a0;--accent:#fb923c;--cyan:#f9c46b}
 :root[data-theme="sunset"] body{background-image:radial-gradient(ellipse at 78% 8%,rgba(251,146,60,.17),transparent 34%),radial-gradient(ellipse at 5% 45%,rgba(249,196,107,.08),transparent 32%)}
+
+
+/* 20.0.0 — responsive phone landscape layout */
+@media screen and (orientation: landscape) and (max-height: 560px) and (max-width: 950px) {
+  html, body { min-height: 100%; }
+  body { overflow-x: hidden; }
+  .topbar { height: 52px; min-height: 52px; padding: 0 16px; gap: 14px; }
+  .brand { font-size: 14px; }
+  .brand-mark { font-size: 18px; }
+  .topbar-right { gap: 7px; font-size: 8px; letter-spacing: .7px; }
+  .theme-toggle { padding: 6px 9px; font-size: 8px; }
+  .page-shell { max-width: none; padding-left: clamp(16px,3vw,34px); padding-right: clamp(16px,3vw,34px); }
+  .hero { min-height: min(310px, calc(100svh - 52px)); }
+  .hero-copy { padding: 28px 0; max-width: 58%; }
+  .hero h1 { font-size: clamp(34px,6vw,58px); letter-spacing: -2px; }
+  .hero-description { margin: 12px 0 17px; font-size: 13px; }
+  .hero-art { right: 2%; width: 240px; height: 220px; transform: translateY(-50%) scale(.78); transform-origin: center; }
+  .library-section { padding: 28px 0 48px; }
+  .section-heading { margin-bottom: 15px; }
+  .section-heading h2 { font-size: 23px; }
+  .toolbar { gap: 9px; margin-bottom: 16px; }
+  .game-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+  .game-art { height: clamp(90px,20vh,145px); }
+  .game-art-icon { font-size: 42px; }
+  .game-card-details { padding: 10px 12px; }
+  .game-card-details h3 { font-size: 13px; margin-bottom: 8px; }
+  .footer { min-height: 54px; padding: 12px 18px; }
+  .player-shell { width: calc(100% - 32px); margin: 16px auto 24px; }
+  .player-heading { align-items: center; margin-bottom: 10px; }
+  .player-heading h1 { font-size: clamp(22px,3vw,32px); }
+  .player-frame-wrap { height: calc(100svh - 165px); min-height: 220px; }
+  .game-frame { min-height: 220px; }
+  .player-bottom { padding: 10px 2px; }
+  .credits-shell { width: calc(100% - 40px); min-height: auto; padding: 34px 0; }
+  .credits-shell h1 { font-size: clamp(34px,5vw,54px); }
+  .credits-intro { margin: 12px 0 22px; }
+  .credits-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .credit-card { min-height: 0; padding: 18px; }
+  .credit-card h2 { font-size: 19px; }
+  .pregame-robot { right: 12px; bottom: 10px; width: min(270px,38vw); gap: 6px; }
+  .robot-bubble { padding: 10px 12px; }
+  .robot-message { font-size: 12px; line-height: 1.4; }
+  .robot-character { width: 60px; height: 60px; min-width: 60px; min-height: 60px; border-radius: 17px; }
+  .site-version { left: 8px; bottom: 7px; }
+}
+@media screen and (orientation: landscape) and (max-height: 560px) and (max-width: 950px) and (pointer: coarse) {
+  .topbar .topbar-right { display: flex; }
+  .topbar .topbar-label { display: inline; }
+  .toolbar { flex-direction: row; }
+  .toolbar .search-box { min-width: 0; }
+  .toolbar .select-wrap { flex: 0 0 auto; }
+  .game-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .pregame-robot { max-width: 250px; }
+}
