@@ -435,13 +435,14 @@
       if(detailsButton){detailsButton.onclick=()=>openStreakDetails(startDate,streak);}
       const flame=$(".streak-flame");
       if(flame){
-        const streak=isCurrent?(Number(latest.streak_count)||0):0;
-        const size=streak>=100?112:streak>=60?96:streak>=30?84:streak>=14?72:streak>=7?62:streak>=3?54:streak>=1?48:40;
-        const level=streak>=100?"tier-100":streak>=60?"tier-60":streak>=30?"tier-30":streak>=7?"hot":streak>=1?"warm":"cold";
-        flame.textContent=streak>=1?"🔥":"✦";
-        flame.style.setProperty("--flame-size",size+"px");
-        flame.className="streak-flame streak-"+level;
-        flame.setAttribute("aria-label",streak+" day streak");
+        const tier=streak>=100?100:streak>=60?60:streak>=30?30:streak>=14?14:streak>=7?7:streak>=3?3:streak>=1?1:0;
+        const symbols={0:"✧",1:"✦",3:"★",7:"✷",14:"✹",30:"✴",60:"✺",100:"✵"};
+        const sizes={0:40,1:48,3:54,7:62,14:72,30:84,60:96,100:112};
+        flame.textContent=symbols[tier];
+        flame.style.setProperty("--flame-size",sizes[tier]+"px");
+        flame.className="streak-flame streak-star streak-tier-"+tier;
+        const tierNames={1:"First Spark",3:"Kindled",7:"Blazing",14:"Inferno",30:"Flamekeeper",60:"Solar",100:"Legendary"};
+        flame.setAttribute("aria-label",streak+" day streak"+(tier?", "+tierNames[tier]+" tier":""));
       }
     }
     if(!window.__arcadeDailyCheckTimer){
@@ -454,13 +455,13 @@
   function openStreakDetails(startDate, streak) {
     document.getElementById("streak-info-backdrop")?.remove();
     const tiers=[
-      {days:1,name:"First Spark",symbol:"✨",detail:"Your streak has begun."},
-      {days:3,name:"Kindled",symbol:"🔥",detail:"Three consecutive active days."},
-      {days:7,name:"Blazing",symbol:"🔥",detail:"One full week of consistency."},
-      {days:14,name:"Inferno",symbol:"🔥",detail:"Two weeks of activity."},
-      {days:30,name:"Flamekeeper",symbol:"🌟",detail:"A full month of consistency."},
-      {days:60,name:"Solar",symbol:"☀️",detail:"Two months of dedication."},
-      {days:100,name:"Legendary",symbol:"🌠",detail:"The 100-day milestone."}
+      {days:1,name:"First Spark",symbol:"✦",detail:"Your streak has begun."},
+      {days:3,name:"Kindled",symbol:"★",detail:"Three consecutive active days."},
+      {days:7,name:"Blazing",symbol:"✷",detail:"One full week of consistency."},
+      {days:14,name:"Inferno",symbol:"✹",detail:"Two weeks of activity."},
+      {days:30,name:"Flamekeeper",symbol:"✴",detail:"A full month of consistency."},
+      {days:60,name:"Solar",symbol:"✺",detail:"Two months of dedication."},
+      {days:100,name:"Legendary",symbol:"✵",detail:"The 100-day milestone."}
     ];
     const currentTier=[...tiers].reverse().find(t=>streak>=t.days);
     const dateLabel=startDate?new Date(startDate+"T00:00:00").toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"Not started yet";
