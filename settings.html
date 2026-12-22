@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
   <title>Settings — Arcade</title>
-  <link rel="stylesheet" href="styles.css?v=20261217f">
+  <link rel="stylesheet" href="styles.css?v=20261222-theme">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="preferences.js?v=20261217a"></script>
@@ -61,6 +61,18 @@
 
     <section class="settings-card" aria-labelledby="appearance-title">
       <div class="settings-card-heading"><div><p class="eyebrow">DISPLAY</p><h2 id="appearance-title">Appearance</h2></div></div>
+      <div class="settings-control">
+        <label for="website-theme">Website theme</label>
+        <select id="website-theme">
+          <option value="dark">Midnight (default)</option>
+          <option value="light">Light</option>
+          <option value="purple">Galaxy Purple</option>
+          <option value="ocean">Deep Ocean</option>
+          <option value="forest">Forest</option>
+          <option value="sunset">Sunset</option>
+        </select>
+        <small>Choose a color theme for every ARCADE page. Your choice is saved on this browser.</small>
+      </div>
       <div class="settings-control">
         <label for="font-family">Website font</label>
         <select id="font-family">
@@ -136,13 +148,15 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 19.0.6">ARCADE <span>v19.0.6</span></div>
+  <div class="site-version" aria-label="Website version 19.1.0">ARCADE <span>v19.1.0</span></div>
   <script>
   (() => {
-    const key = "arcade-theme", button = document.getElementById("theme-toggle");
-    const apply = theme => { document.documentElement.dataset.theme = theme; if (button) { button.textContent = theme === "dark" ? "☀ LIGHT" : "☾ DARK"; button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode"); } };
+    const key = "arcade-theme", button = document.getElementById("theme-toggle"), themeSelect = document.getElementById("website-theme");
+    const apply = theme => { document.documentElement.dataset.theme = theme; if (themeSelect) themeSelect.value = theme; if (button) { button.textContent = theme === "dark" ? "☀ LIGHT" : "☾ DARK"; button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode"); } };
     let saved = "dark"; try { saved = localStorage.getItem(key) || "dark"; } catch (_) {}
-    apply(saved); button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
+    if (!["dark","light","purple","ocean","forest","sunset"].includes(saved)) saved = "dark";
+    apply(saved); themeSelect?.addEventListener("change", () => { const next = themeSelect.value; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
+    button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
   })();
   </script>
 </body>
