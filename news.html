@@ -37,6 +37,18 @@
     </section>
     <section class="news-list" aria-label="ARCADE release notes">
       <article class="news-card">
+        <div class="news-card-top"><span class="news-version">WEBSITE VERSION 19.6.0</span><time class="news-date" datetime="2026-12-22">DECEMBER 22, 2026</time></div>
+        <h2>Automatic Latest Update Tag</h2>
+        <p>The News page now identifies the newest website release automatically.</p>
+        <ul><li>The highest semantic website version in the release notes receives a Latest Update tag automatically.</li><li>When a newer version entry is added, the tag moves to it without editing the tag logic or hardcoding a version number.</li><li>Release cards are automatically sorted from newest to oldest by their version numbers.</li></ul>
+      </article>
+      <article class="news-card">
+        <div class="news-card-top"><span class="news-version">WEBSITE VERSION 19.5.0</span><time class="news-date" datetime="2026-12-22">DECEMBER 22, 2026</time></div>
+        <h2>Streak Star Tiers &amp; Progress</h2>
+        <p>Your daily streak now has clearer milestones and visual rewards.</p>
+        <ul><li>Click the streak star on the homepage to see when your current streak began.</li><li>Every tier displays its matching star style, name, and required number of days.</li><li>Unlocked tiers are highlighted, while tiers you have not reached show a lock indicator.</li><li>The homepage star changes appearance as your streak reaches higher tiers.</li></ul>
+      </article>
+      <article class="news-card">
         <div class="news-card-top"><span class="news-version">WEBSITE VERSION 19.0.5</span><time class="news-date" datetime="2026-12-18">DECEMBER 18, 2026</time></div>
         <h2>Chess Improvements &amp; Pool Tester Fixes</h2>
         <p>ARCADE 19.0.5 improves Arcade Chess controls and fixes the Pool tester preview.</p>
@@ -254,6 +266,37 @@
       const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       try { localStorage.setItem(key,next); } catch (_) {} apply(next);
     });
+  })();
+  </script>
+  <script id="news-latest-update-script">
+  (() => {
+    const list = document.querySelector(".news-list");
+    if (!list) return;
+    const cards = [...list.querySelectorAll(".news-card")];
+    const versionOf = card => {
+      const label = card.querySelector(".news-version")?.textContent || "";
+      const match = label.match(/\b(\d+)\.(\d+)\.(\d+)\b/);
+      return match ? match.slice(1).map(Number) : null;
+    };
+    const compare = (a,b) => {
+      for (let i=0;i<3;i++) if (a[i] !== b[i]) return b[i]-a[i];
+      return 0;
+    };
+    const versioned = cards.map(card => ({card,version:versionOf(card)})).filter(item => item.version);
+    versioned.sort((a,b) => compare(a.version,b.version));
+    versioned.forEach(item => list.appendChild(item.card));
+    const latest = versioned[0]?.card;
+    if (latest) {
+      latest.classList.add("is-latest-update");
+      const header = latest.querySelector(".news-card-top");
+      if (header && !header.querySelector(".news-latest-tag")) {
+        const tag = document.createElement("span");
+        tag.className = "news-latest-tag";
+        tag.textContent = "★ LATEST UPDATE";
+        tag.setAttribute("aria-label","Latest website update");
+        header.querySelector(".news-version")?.insertAdjacentElement("afterend",tag);
+      }
+    }
   })();
   </script>
 </body>
