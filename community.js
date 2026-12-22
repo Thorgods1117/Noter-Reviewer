@@ -12,6 +12,9 @@
   const client = window.supabase.createClient(cfg.url, cfg.anonKey);
   let currentUser = null, currentProfile = null, realtimeChannel = null, globalRealtime = null;
   const avatarCache = new Map();
+  const callEventStyle=document.createElement("style");
+  callEventStyle.textContent=".chat-call-event{display:flex;align-items:center;gap:10px;align-self:center;max-width:90%;padding:9px 14px;border:1px solid var(--line,#29364b);border-radius:8px;background:var(--panel2,#151f30);color:var(--muted,#9aa8bb);font-size:12px}.chat-call-event-icon{font-size:16px;color:var(--accent,#9b7cff)}.chat-call-event-label{color:var(--text,#fff);font-weight:600}.chat-call-event-time{font-size:10px;margin-left:4px}";
+  document.head.append(callEventStyle);
   let activeConversationId = null, lastSentAt = 0;
   const seenMessages = new Set(), conversationCache = new Map();
   let publicUserListLoaded=false, selectedReply=null;
@@ -395,12 +398,45 @@
     setChatStatus("Message deleted.");
   }
 
+  function addCallEvent(call) {
+    if (!call || !call.id || call.conversation_id !== activeConversationId) return;
+    const key = "call:" + call.id;
+    let row = messagesBox.querySelector('[data-call-id="' + call.id + '"]');
+    if (!row) {
+      row = document.createElement("article");
+      row.className = "chat-call-event";
+      row.dataset.callId = call.id;
+      const icon = document.createElement("span"); icon.className = "chat-call-event-icon"; icon.textContent = call.call_type === "video" ? "▣" : "☎";
+      const label = document.createElement("strong"); label.className = "chat-call-event-label";
+      const time = document.createElement("time"); time.className = "chat-call-event-time";
+      row.append(icon,label,time); messagesBox.append(row);
+    }
+    const label = row.querySelector(".chat-call-event-label");
+    const time = row.querySelector(".chat-call-event-time");
+    const isCaller = call.caller_id === currentUser?.id;
+    const type = call.call_type === "video" ? "video" : "voice";
+    const status = call.status;
+    let text = isCaller ? "Outgoing " + type + " call" : "Incoming " + type + " call";
+    if (status === "ringing") text += " · Calling";
+    else if (status === "accepted") text += " · Connected";
+    else if (status === "ended") text = "Call ended";
+    else if (status === "declined") text = "Call declined";
+    else if (status === "missed") text = "Missed call";
+    label.textContent = text;
+    const stamp = call.ended_at || call.updated_at || call.created_at;
+    if (stamp) { time.dateTime = stamp; time.textContent = new Date(stamp).toLocaleString([], {dateStyle:"short",timeStyle:"short"}); }
+    row.dataset.callStatus = status || "";
+  }
+
   async function renderMessages(conversationId) {
     messagesBox.replaceChildren(); seenMessages.clear();
     const { data, error } = await client.from("conversation_messages")
       .select("id,sender_id,content,created_at,attachment_path,attachment_type,attachment_name,reply_to_id").eq("conversation_id",conversationId)
       .order("created_at",{ascending:true}).limit(150);
     if (error) throw error;
+    const { data: calls } = await client.from("arcade_calls")
+      .select("id,conversation_id,caller_id,callee_id,call_type,status,created_at,updated_at,ended_at")
+      .eq("conversation_id",conversationId).order("created_at",{ascending:true}).limit(100);
     const senderIds = [...new Set((data || []).map(m => m.sender_id))];
     let byId = new Map();
     if (senderIds.length) {
@@ -410,16 +446,22 @@
       byId = new Map((profiles || []).map(p => [p.id,p]));
       (profiles || []).forEach(p => avatarCache.set(p.id,p.avatar_url || ""));
     }
-    (data || []).forEach(message => {
-      const profile=byId.get(message.sender_id)||{};
+    const entries = [...(data || []).map(item=>({kind:"message",item,stamp:new Date(item.created_at).getTime()})),
+      ...(calls || []).map(item=>({kind:"call",item,stamp:new Date(item.created_at).getTime()}))]
+      .sort((a,b)=>a.stamp-b.stamp);
+    for (const entry of entries) {
+      if (entry.kind === "call") { addCallEvent(entry.item); continue; }
+      const message=entry.item, profile=byId.get(message.sender_id)||{};
       const parent=(data||[]).find(item=>item.id===message.reply_to_id);
-      addMessage({...message,reply_preview:parent?(parent.content||"Attachment"):""},profile.username,profile.role,profile);
-    });
-    if (!data?.length) {
+      await addMessage({...message,reply_preview:parent?(parent.content||"Attachment"):""},profile.username,profile.role,profile);
+    }
+    if (!entries.length) {
       const empty = document.createElement("p"); empty.className = "chat-empty";
       empty.textContent = "No messages here yet. Say hello!"; messagesBox.append(empty);
     }
   }
+
+  window.addEventListener("arcade:call-updated", event => addCallEvent(event.detail));
 
 
   function defaultAvatar() {
