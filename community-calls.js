@@ -91,7 +91,7 @@
       const {error}=await db.from("arcade_calls").update({status:"accepted",answer:pc.localDescription.toJSON(),updated_at:new Date().toISOString()}).eq("id",call.id).eq("status","ringing");
       if(error)throw error;
       await listenToCall(call);setStatus("Connected. You are on the call.");
-    }catch(e){await cleanup(false);alert(e.message||"Could not accept the call. Check your device permissions.");}
+    }catch(e){await cleanup(true);alert(e.message||"Could not accept the call. Check your device permissions.");}
   }
   async function declineIncoming(){
     const call=window.__arcadeIncomingCall;incoming.hidden=true;window.__arcadeIncomingCall=null;
@@ -113,7 +113,7 @@
     const wrap=document.createElement("div");wrap.id="arcade-call-actions";wrap.className="arcade-call-actions";
     const voice=document.createElement("button");voice.type="button";voice.className="arcade-call-button";voice.textContent="☎ VOICE CALL";voice.addEventListener("click",()=>startCall("voice"));
     const video=document.createElement("button");video.type="button";video.className="arcade-call-button";video.textContent="▣ VIDEO CALL";video.addEventListener("click",()=>startCall("video"));
-    const notify=document.createElement("button");notify.type="button";notify.className="arcade-call-button";notify.textContent="ENABLE NOTIFICATIONS";notify.addEventListener("click",async()=>{if(!("Notification"in window))return alert("This browser does not support notifications.");const result=await Notification.requestPermission();notify.textContent=result==="granted"?"NOTIFICATIONS ENABLED":result==="denied"?"NOTIFICATIONS BLOCKED":"NOTIFICATIONS NOT ENABLED";});
+    const notify=document.createElement("button");notify.type="button";notify.className="arcade-call-button";notify.textContent="ALLOW CALL ALERTS (TAB OPEN)";notify.addEventListener("click",async()=>{if(!("Notification"in window))return alert("This browser does not support notifications.");const result=await Notification.requestPermission();notify.textContent=result==="granted"?"NOTIFICATIONS ENABLED":result==="denied"?"NOTIFICATIONS BLOCKED":"NOTIFICATIONS NOT ENABLED";});
     wrap.append(voice,video,notify);actions.prepend(wrap);
   }
   $("arcade-call-end").addEventListener("click",()=>cleanup(true));
