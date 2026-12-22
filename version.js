@@ -4,7 +4,7 @@
   if (!badge) return;
 
   const applyVersion = (version) => {
-    if (!/^\\d+\\.\\d+\\.\\d+$/.test(version || "")) return;
+    if (!/^\d+\.\d+\.\d+$/.test(version || "")) return;
     const label = badge.querySelector("span");
     if (label) label.textContent = "v" + version;
     badge.setAttribute("aria-label", "Website version " + version);
@@ -17,7 +17,7 @@
 
   // On the homepage, its own badge is the single source of truth.
   const current = badge.querySelector("span")?.textContent.trim().replace(/^v/, "");
-  const isHome = /(?:^|\\/)index\\.html?$/.test(location.pathname) || location.pathname.endsWith("/");
+  const isHome = /(?:^|\/)index\.html?$/.test(location.pathname) || location.pathname.endsWith("/");
   if (isHome) {
     applyVersion(current);
     return;
