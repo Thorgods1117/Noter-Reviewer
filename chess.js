@@ -617,14 +617,14 @@
     const piece = game.get(square);
     if(mode==="online" && game.turn()!==myColor) {
       if(selectedSquare && legalMoves.some(move=>move.to===square)) {
-        if(queuedPremove.length) {
-          setStatus("You can only queue one premove at a time. Clear the current premove first.");
+        if(queuedPremove.length>=8) {
+          setStatus("You can only queue up to 8 premoves at a time. Clear a premove before adding another.");
           return;
         }
         queuedPremove.push({from:selectedSquare,to:square});
         selectedSquare=null;legalMoves=[];
         refreshPremoveHighlights();renderBoard();
-        setStatus("Premove queued. Use CLEAR PREMOVE to remove it.");
+        setStatus("Premove queued ("+queuedPremove.length+"/8). Use CLEAR PREMOVE to remove all queued premoves.");
         return;
       }
       if(piece && piece.color===myColor) {
