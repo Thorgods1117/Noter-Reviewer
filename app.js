@@ -396,6 +396,23 @@
     return date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,"0") + "-" + String(date.getDate()).padStart(2,"0");
   }
 
+  async function refreshDailyCheck(client,user) {
+    const status=$("daily-check-status");
+    if(!status||!user?.id)return;
+    const {data:latest,error}=await client.from("user_activity_daily").select("activity_date").eq("user_id",user.id).order("activity_date",{ascending:false}).limit(1).maybeSingle();
+    status.classList.remove("daily-check-done","daily-check-pending","daily-check-error");
+    if(error){
+      console.warn("Could not check today's activity:",error.message);
+      status.textContent="DAILY STATUS UNAVAILABLE";
+      status.classList.add("daily-check-error");
+      return;
+    }
+    const completed=latest?.activity_date===localDateString();
+    status.textContent=completed?"✓ DAILY DONE TODAY":"○ DAILY NOT DONE TODAY";
+    status.classList.add(completed?"daily-check-done":"daily-check-pending");
+    status.setAttribute("aria-label",completed?"You have completed your daily activity today.":"You have not completed your daily activity today.");
+  }
+
   async function loadArcadeActivity(client, session) {
     const signInNote = $("activity-signin-note");
     const streakCard = $("my-streak-card");
@@ -406,6 +423,7 @@
     if (!session?.user) return;
     const {data:latest,error}=await client.from("user_activity_daily").select("activity_date,streak_count").eq("user_id",session.user.id).order("activity_date",{ascending:false}).limit(1).maybeSingle();
     if(error)console.warn("Could not load your daily streak:",error.message);
+    await refreshDailyCheck(client,session.user);
     if(streakCard){
       const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
       const isCurrent=latest && latest.activity_date>=localDateString(yesterday);
@@ -421,6 +439,10 @@
         flame.className="streak-flame streak-"+level;
         flame.setAttribute("aria-label",streak+" day streak");
       }
+    }
+    if(!window.__arcadeDailyCheckTimer){
+      window.__arcadeDailyCheckTimer=window.setInterval(()=>{if(document.visibilityState==="visible")refreshDailyCheck(client,session.user);},30000);
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshDailyCheck(client,session.user);});
     }
     await maybeShowMonthlyRecap(client,session);
   }
