@@ -94,7 +94,8 @@
     await loadReportQueue();
     subscribeGlobalChat();
 
-    await loadConversations();
+    const requestedConversation = new URLSearchParams(window.location.search).get("conversation");
+    await loadConversations(requestedConversation || null);
   }
 
   function makeButton(label, className, onClick) {
