@@ -59,11 +59,11 @@
       { label: "Plays", data: originalGames.map(x => x.plays), backgroundColor: "#54d9e8", borderRadius: 4 }
     ], { indexAxis: "y" });
     const hourMap = new Map(hours.map(x => [Number(x.hour), Number(x.messages)]));
-    const hourLabels = Array.from({length:24}, (_,i) => String(i).padStart(2,"0") + ":00");
+    const hourLabels = Array.from({length:24}, (_,i) => { const hour = i % 12 || 12; return hour + (i < 12 ? " AM" : " PM"); });
     draw("message-hours-chart", "bar", hourLabels, [
       { label: "Messages", data: Array.from({length:24}, (_,i) => hourMap.get(i) || 0), backgroundColor: "#54d9e8", borderRadius: 3 }
     ]);
-    status.textContent = "Updated " + new Date().toLocaleTimeString() + " · " + days + " day window";
+    status.textContent = "Updated " + new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", timeZoneName: "short" }) + " · Eastern Time · " + days + " day window";
   }
   async function init() {
     const { data: sessionData } = await client.auth.getSession();
