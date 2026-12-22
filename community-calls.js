@@ -51,13 +51,13 @@
     localStream?.getTracks().forEach(t=>t.stop());localStream=null;remoteStream=null;
     $("arcade-call-local").srcObject=null;$("arcade-call-remote").srcObject=null;
     modal.classList.remove("open");incoming.hidden=true;
-    if(updateServer&&call){await db.from("arcade_calls").update({status:"ended",ended_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",call.id).in("status",["ringing","accepted"]);}
+    if(updateServer&&call){const endedAt=new Date().toISOString();const {data}=await db.from("arcade_calls").update({status:"ended",ended_at:endedAt,updated_at:endedAt}).eq("id",call.id).in("status",["ringing","accepted"]).select().maybeSingle();if(data)window.dispatchEvent(new CustomEvent("arcade:call-updated",{detail:data}));}
   }
   async function listenToCall(call){
     if(callChannel)await db.removeChannel(callChannel);
     callChannel=db.channel("arcade-call-"+call.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"arcade_calls",filter:"id=eq."+call.id},async payload=>{
       const row=payload.new;
-      if(row.status==="declined"||row.status==="ended"||row.status==="missed"){setStatus(row.status==="declined"?"The call was declined.":"The call has ended.");setTimeout(()=>cleanup(false),900);return;}
+      if(row.status==="declined"||row.status==="ended"||row.status==="missed"){window.dispatchEvent(new CustomEvent("arcade:call-updated",{detail:row}));setStatus(row.status==="declined"?"The call was declined.":"The call has ended.");setTimeout(()=>cleanup(false),900);return;}
       if(row.status==="accepted"&&row.answer&&pc&&pc.signalingState==="have-local-offer"){await pc.setRemoteDescription(row.answer);setStatus("Connected. You are on the call.");}
     }).subscribe();
   }
@@ -77,7 +77,7 @@
       const offer=await pc.createOffer();await pc.setLocalDescription(offer);await waitForIce(pc);
       const {data:row,error:createError}=await db.from("arcade_calls").insert({conversation_id:conversationId,caller_id:user.id,callee_id:other.user_id,call_type:type,status:"ringing",offer:pc.localDescription.toJSON()}).select().single();
       if(createError)throw createError;
-      activeCall=row;await listenToCall(row);setStatus("Calling… waiting for the other player to answer.");
+      activeCall=row;window.dispatchEvent(new CustomEvent("arcade:call-updated",{detail:row}));await listenToCall(row);setStatus("Calling… waiting for the other player to answer.");
     }catch(e){await cleanup(false);alert(e.message||"Could not start the call. Check microphone/camera permissions.");}
   }
   async function acceptIncoming(){
@@ -90,12 +90,13 @@
       const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await waitForIce(pc);
       const {error}=await db.from("arcade_calls").update({status:"accepted",answer:pc.localDescription.toJSON(),updated_at:new Date().toISOString()}).eq("id",call.id).eq("status","ringing");
       if(error)throw error;
+      const {data:acceptedCall}=await db.from("arcade_calls").select("*").eq("id",call.id).maybeSingle();if(acceptedCall)window.dispatchEvent(new CustomEvent("arcade:call-updated",{detail:acceptedCall}));
       await listenToCall(call);setStatus("Connected. You are on the call.");
     }catch(e){await cleanup(true);alert(e.message||"Could not accept the call. Check your device permissions.");}
   }
   async function declineIncoming(){
     const call=window.__arcadeIncomingCall;incoming.hidden=true;window.__arcadeIncomingCall=null;
-    if(call)await db.from("arcade_calls").update({status:"declined",updated_at:new Date().toISOString()}).eq("id",call.id).eq("status","ringing");
+    if(call){const {data}=await db.from("arcade_calls").update({status:"declined",updated_at:new Date().toISOString()}).eq("id",call.id).eq("status","ringing").select().maybeSingle();if(data)window.dispatchEvent(new CustomEvent("arcade:call-updated",{detail:data}));}
   }
   async function receiveCall(row){
     if(!user||row.callee_id!==user.id||row.status!=="ringing"||activeCall||incoming.hidden===false)return;
