@@ -71,7 +71,9 @@
           <option value="forest">Forest</option>
           <option value="sunset">Sunset</option>
         </select>
-        <small>Choose a color theme for every ARCADE page. Your choice is saved on this browser.</small>
+        <small>Choose a theme and preview it across this page before saving it.</small>
+        <div class="settings-inline theme-preview-actions"><button id="preview-website-theme" class="secondary-button" type="button">PREVIEW THEME</button><button id="save-website-theme" class="secondary-button" type="button">SAVE THEME</button></div>
+        <p id="website-theme-status" class="settings-status" role="status" aria-live="polite">Preview a theme, then save it to use across ARCADE.</p>
       </div>
       <div class="settings-control">
         <label for="font-family">Website font</label>
@@ -148,15 +150,18 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 19.1.0">ARCADE <span>v19.1.0</span></div>
+  <div class="site-version" aria-label="Website version 19.1.1">ARCADE <span>v19.1.0</span></div>
   <script>
   (() => {
-    const key = "arcade-theme", button = document.getElementById("theme-toggle"), themeSelect = document.getElementById("website-theme");
+    const key = "arcade-theme", button = document.getElementById("theme-toggle"), themeSelect = document.getElementById("website-theme"), previewButton = document.getElementById("preview-website-theme"), saveButton = document.getElementById("save-website-theme"), status = document.getElementById("website-theme-status");
     const apply = theme => { document.documentElement.dataset.theme = theme; if (themeSelect) themeSelect.value = theme; if (button) { button.textContent = theme === "dark" ? "☀ LIGHT" : "☾ DARK"; button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode"); } };
     let saved = "dark"; try { saved = localStorage.getItem(key) || "dark"; } catch (_) {}
     if (!["dark","light","purple","ocean","forest","sunset"].includes(saved)) saved = "dark";
-    apply(saved); themeSelect?.addEventListener("change", () => { const next = themeSelect.value; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
-    button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
+    apply(saved);
+    themeSelect?.addEventListener("change", () => { apply(themeSelect.value); if (status) status.textContent = "Previewing " + themeSelect.options[themeSelect.selectedIndex].text + ". Select Save Theme to keep it."; });
+    previewButton?.addEventListener("click", () => { apply(themeSelect.value); if (status) status.textContent = "Previewing " + themeSelect.options[themeSelect.selectedIndex].text + ". Your saved theme has not changed."; });
+    saveButton?.addEventListener("click", () => { const next = themeSelect.value; try { localStorage.setItem(key, next); } catch (_) {} apply(next); if (status) status.textContent = themeSelect.options[themeSelect.selectedIndex].text + " saved for this browser."; });
+    button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); if (status) status.textContent = "Theme saved for this browser."; });
   })();
   </script>
 </body>
