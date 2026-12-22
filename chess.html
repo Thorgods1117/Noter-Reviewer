@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
   <title>Chess — Arcade</title>
-  <link rel="stylesheet" href="styles.css?v=20.0.0-landscape">
+  <link rel="stylesheet" href="styles.css?v=20.1.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <script defer src="config.js"></script>
+  <script defer src="presence.js?v=20.1.0"></script>
   <script defer src="preferences.js?v=20261217a"></script>
   <script defer src="chess.js?v=20261222-1.5.3"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
@@ -83,7 +84,7 @@
     <div class="chess-result-card"><p class="eyebrow">ARCADE CHESS</p><h2 id="chess-result-title">CHECKMATE</h2><p id="chess-result-message"></p><div class="chess-control-buttons"><button id="chess-result-new-button" class="hero-button" type="button">NEW GAME</button><button id="chess-result-close-button" class="secondary-button" type="button">CLOSE</button></div></div>
   </div>
   <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Vibe Coder: Thorgods · AI Used: ChatGPT</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
-  <div class="site-version" aria-label="Website version 20.0.0">ARCADE <span>v20.0.0</span></div>
+  <div class="site-version" aria-label="Website version 20.1.0">ARCADE <span>v20.1.0</span></div>
   <script>
   (()=>{const key="arcade-theme",button=document.getElementById("theme-toggle");const apply=theme=>{document.documentElement.dataset.theme=theme;if(button){button.textContent=theme==="dark"?"☀ LIGHT":"☾ DARK";button.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");}};let saved="dark";try{saved=localStorage.getItem(key)||"dark";}catch(_){}apply(saved);button?.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(key,next);}catch(_){}apply(next);});})();
   </script>
