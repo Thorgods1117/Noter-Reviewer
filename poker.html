@@ -30,4 +30,5 @@
 (()=>{const key="arcade-theme",button=document.getElementById("theme-toggle");const apply=theme=>{document.documentElement.dataset.theme=theme;if(button)button.textContent=theme==="dark"?"☀ LIGHT":"☾ DARK";};let saved="dark";try{saved=localStorage.getItem(key)||"dark";}catch(_){}apply(saved);button?.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(key,next);}catch(_){}apply(next);});})();
 document.addEventListener("DOMContentLoaded",()=>{const script=document.createElement("script");script.src="poker.js?v=1.2.1-scoring-history";script.onerror=()=>{const status=document.getElementById("pool-status");if(status)status.textContent="Pool could not load. Refresh the page and try again.";};document.body.append(script);});
 </script>
+  <script defer src="version.js?v=20.2.1"></script>
 </body></html>
