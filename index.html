@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#090d16">
   <title>Arcade — Unblocked Games</title>
   <meta name="description" content="Browse and play games.">
-  <link rel="stylesheet" href="styles.css?v=20.4.1">
+  <link rel="stylesheet" href="styles.css?v=20.4.2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="staff-nav.js?v=20.1.4"></script>
   <script defer src="presence.js?v=20.1.4"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="app.js?v=20.4.1-streak-star-fix"></script>
+  <script defer src="app.js?v=20.4.2-streak-star-design"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 
   <style>
@@ -26,15 +26,15 @@
     .daily-check-pending{color:#f2bd63;border-color:#f2bd6377;background:#f2bd6311}
     .daily-check-error{color:var(--muted);}
     .streak-flame{display:grid;place-items:center;flex:0 0 auto;width:clamp(54px,12vw,118px);height:clamp(54px,12vw,118px);font-size:var(--flame-size,40px);line-height:1;transition:font-size .45s ease,filter .45s ease,transform .45s ease}
-    .streak-star{font-family:Georgia,serif;font-weight:900;text-shadow:0 0 8px currentColor;filter:drop-shadow(0 0 5px currentColor)}
-    .streak-star.streak-tier-0{color:#8c9aaa;text-shadow:0 0 5px #8c9aaa}
-    .streak-star.streak-tier-1{color:#8fe8ff;text-shadow:0 0 9px #54d9ff,0 0 18px #54d9ff77}
-    .streak-star.streak-tier-3{color:#83e8bd;text-shadow:0 0 10px #42d99a,0 0 20px #42d99a88}
-    .streak-star.streak-tier-7{color:#ffd166;text-shadow:0 0 10px #ffb52e,0 0 22px #ffb52e99;animation:streak-flame-pulse 1.8s ease-in-out infinite}
-    .streak-star.streak-tier-14{color:#ff9b58;text-shadow:0 0 12px #ff7620,0 0 26px #ff7620aa;animation:streak-flame-pulse 1.5s ease-in-out infinite}
-    .streak-star.streak-tier-30{color:#ff6b75;text-shadow:0 0 14px #ff334f,0 0 30px #ff334fbb;animation:streak-flame-pulse 1.25s ease-in-out infinite}
-    .streak-star.streak-tier-60{color:#d8a5ff;text-shadow:0 0 15px #a34dff,0 0 32px #a34dffcc;animation:streak-flame-burst 1.25s ease-in-out infinite}
-    .streak-star.streak-tier-100{color:#fff1a6;text-shadow:0 0 16px #ffe45e,0 0 32px #ffad33,0 0 48px #ff6b35;animation:streak-flame-legendary 1.6s ease-in-out infinite}
+    .streak-star{font-family:Georgia,serif;font-weight:700;text-shadow:none;filter:none}
+    .streak-star.streak-tier-0{color:#87919d}
+    .streak-star.streak-tier-1{color:#8ba8b8}
+    .streak-star.streak-tier-3{color:#8eaa9e}
+    .streak-star.streak-tier-7{color:#b7a477}
+    .streak-star.streak-tier-14{color:#bd927c}
+    .streak-star.streak-tier-30{color:#aa8797}
+    .streak-star.streak-tier-60{color:#a493bd}
+    .streak-star.streak-tier-100{color:#c1ad72}
     .streak-details-button{border:0;background:transparent;color:inherit;cursor:pointer;padding:0;border-radius:50%}.streak-details-button:focus-visible{outline:2px solid var(--cyan);outline-offset:5px}
     @keyframes streak-flame-pulse{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.12) rotate(3deg)}}
     @keyframes streak-flame-burst{0%,100%{transform:scale(1) rotate(-5deg)}35%{transform:scale(1.2) rotate(5deg)}65%{transform:scale(1.08) rotate(-2deg)}}
@@ -53,7 +53,7 @@
     .streak-info-backdrop{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:18px;background:#050811df;backdrop-filter:blur(5px)}
     .streak-info-card{width:min(560px,100%);max-height:min(82vh,760px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);box-shadow:0 24px 80px #0009}
     .streak-info-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.streak-info-head h2{margin:0;font-size:22px}.streak-info-close{border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--text);padding:7px 11px;cursor:pointer}
-    .streak-start-date{margin:14px 0 20px;padding:13px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);line-height:1.6}.streak-tier-list{display:grid;gap:8px;margin-top:12px}.streak-tier-row{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}.streak-tier-symbol{width:38px;text-align:center;font-size:25px}.streak-tier-row strong,.streak-tier-row small{display:block}.streak-tier-row small{margin-top:3px;color:var(--muted)}.streak-tier-info{flex:1;min-width:0}.streak-tier-lock{flex:0 0 28px;text-align:center;font-size:19px}.streak-tier-locked{opacity:.68}.streak-tier-locked .streak-tier-symbol{filter:grayscale(1);opacity:.65}.streak-tier-locked .streak-tier-lock{color:var(--muted)}.streak-tier-current .streak-tier-lock{color:#55dca5;font-weight:900}.streak-tier-current{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+    .streak-start-date{margin:14px 0 20px;padding:13px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);line-height:1.6}.streak-tier-list{display:grid;gap:8px;margin-top:12px}.streak-tier-row{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}.streak-tier-symbol{width:38px;text-align:center;font-size:23px;color:var(--muted)}.streak-tier-row strong,.streak-tier-row small{display:block}.streak-tier-row small{margin-top:3px;color:var(--muted)}.streak-tier-info{flex:1;min-width:0}.streak-tier-lock{flex:0 0 28px;text-align:center;font-size:19px}.streak-tier-locked{opacity:.68}.streak-tier-locked .streak-tier-symbol{filter:grayscale(1);opacity:.65}.streak-tier-locked .streak-tier-lock{color:var(--muted)}.streak-tier-current .streak-tier-lock{color:#55dca5;font-weight:900}.streak-tier-current{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
     @media(max-width:520px){.arcade-wrapped-card{padding:25px;min-height:400px}}
 
     .tester-streak-manager-button{margin:0 0 16px}
@@ -157,7 +157,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.4.1">ARCADE <span>v20.4.1</span></div>
+  <div class="site-version" aria-label="Website version 20.4.2">ARCADE <span>v20.4.2</span></div>
 
 <script id="arcade-theme-script">
 (() => {
@@ -169,6 +169,6 @@
   button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
 })();
 </script>
-  <script defer src="version.js?v=20.4.1"></script>
+  <script defer src="version.js?v=20.4.2"></script>
 </body>
 </html>
