@@ -371,14 +371,20 @@
         card.style.setProperty("--card-index", index);
         academicGrid.append(card);
       });
-      // The Desmos calculator tool is always available in Academic, even
-      // when there are no academic game rows or a game search is active.
+      // The GPA Calculator and external math tools are always available in Academic.
+      const gpaCard = document.createElement("a");
+      gpaCard.className = "game-card calculator-tool-card game-card-enter";
+      gpaCard.href = "calculator.html#gpa-calculator";
+      gpaCard.style.setProperty("--card-index", academicGames.length);
+      gpaCard.setAttribute("aria-label", "Open GPA Calculator");
+      gpaCard.innerHTML = `<div class="game-art tile-blue"><span class="calculator-tool-symbol" aria-hidden="true">GPA</span><span class="play-overlay">OPEN GPA CALCULATOR ↗</span></div><div class="game-card-details"><h3>GPA CALCULATOR</h3><span class="genre-tag">ACADEMIC TOOL · v1.1.0</span></div>`;
+      academicGrid.append(gpaCard);
       const calculatorCard = document.createElement("a");
       calculatorCard.className = "game-card calculator-tool-card game-card-enter";
-      calculatorCard.href = "calculator.html";
-      calculatorCard.style.setProperty("--card-index", academicGames.length);
-      calculatorCard.setAttribute("aria-label", "Open Desmos calculators");
-      calculatorCard.innerHTML = `<div class="game-art tile-blue"><span class="calculator-tool-symbol" aria-hidden="true">∑</span><span class="play-overlay">CHOOSE A CALCULATOR ↗</span></div><div class="game-card-details"><h3>DESMOS CALCULATORS</h3><span class="genre-tag">MATH TOOLS</span></div>`;
+      calculatorCard.href = "calculator.html#other-math-calculators";
+      calculatorCard.style.setProperty("--card-index", academicGames.length + 1);
+      calculatorCard.setAttribute("aria-label", "Open other math calculators");
+      calculatorCard.innerHTML = `<div class="game-art tile-blue"><span class="calculator-tool-symbol" aria-hidden="true">∑</span><span class="play-overlay">CHOOSE A CALCULATOR ↗</span></div><div class="game-card-details"><h3>OTHER MATH TOOLS</h3><span class="genre-tag">MATH TOOLS</span></div>`;
       academicGrid.append(calculatorCard);
 
       academicSection?.classList.remove("hidden");
@@ -387,7 +393,7 @@
 
     count.textContent = String(regularGames.length).padStart(2, "0");
     const academicCount = $("academic-count");
-    if (academicCount) academicCount.textContent = String(academicGames.length + 1).padStart(2, "0");
+    if (academicCount) academicCount.textContent = String(academicGames.length + 2).padStart(2, "0");
     empty.classList.toggle("hidden", filtered.length !== 0);
 
     if (filtered.length === 0) {
