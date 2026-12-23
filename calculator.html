@@ -42,7 +42,7 @@
         <div class="gpa-field"><label for="gpa-school">Public school</label><select id="gpa-school"><option value="">Choose a South Carolina public school</option><option value="__manual__">My school isn't listed — enter it manually</option></select><input id="gpa-school-manual" type="text" placeholder="Enter school name" hidden></div>
         <div class="gpa-field"><label for="gpa-grade">Grade level</label><select id="gpa-grade"><option value="">Choose grade</option><option value="8">8th grade</option><option value="9">9th grade</option><option value="10">10th grade</option><option value="11">11th grade</option><option value="12">12th grade</option></select></div>
       </div>
-      <div class="gpa-school-note"><strong>School list notice:</strong> This dropdown contains a starter selection of South Carolina public schools and public charter schools from the SC Department of Education's 2026–27 school identification list. It does <strong>not</strong> include every public school yet. If yours is missing, choose “My school isn't listed” and type its name. Private schools are not included. <br><br><strong>School policy matters:</strong> South Carolina public high schools use the state Uniform Grading Policy for courses earning high-school credit. Select South Carolina to use its 10-point GPA quality-point scale. School course offerings and local eligibility details can still vary; confirm them with your school handbook.</div>
+      <div class="gpa-school-note"><strong>School list notice:</strong> This dropdown contains a starter selection of South Carolina public schools and public charter schools from the SC Department of Education's 2026–27 school identification list. It does <strong>not</strong> include every public school yet. If yours is missing, choose “My school isn't listed” and type its name. Private schools are not included.<br><br><strong>GPA rules for this school:</strong> <span id="gpa-school-rules">South Carolina public high schools use the state Uniform Grading Policy for courses earning high-school credit. Honors courses may receive +0.5 quality points; eligible AP, IB, and Dual Enrollment courses may receive +1.0. Confirm which courses count for credit with your school.</span></div>
     </section>
     <section class="gpa-panel">
       <h2>2. GPA rules</h2>
@@ -124,7 +124,7 @@
       const typeField=document.createElement("div");typeField.className="gpa-field";
       const typeLabel=document.createElement("label");typeLabel.textContent="Course level";
       const type=document.createElement("select");type.className="course-type";
-      [["regular","Regular"],["honors","Honors"],["advanced","AP / IB / Dual Enrollment"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;type.append(o);});typeField.append(typeLabel,type);
+      [["regular","Regular / College Prep"],["honors","Honors"],["advanced","AP / IB / Dual Enrollment"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;type.append(o);});typeField.append(typeLabel,type);
       const includeField=document.createElement("div");includeField.className="gpa-field";
       const includeLabel=document.createElement("label");includeLabel.textContent="GPA eligibility";
       const include=document.createElement("label");include.className="gpa-check";
@@ -154,11 +154,27 @@
       });
       recalculate();
     }
+    function applySchoolRules(){
+      const school=$("gpa-school").value;
+      const psa=school==="Palmetto Scholars Academy";
+      const rules=$("gpa-school-rules");
+      if(psa){
+        rules.textContent="Palmetto Scholars Academy states that it offers Honors-level courses or above and does not offer College Preparatory courses. New classes default to Honors (+0.5 quality points); choose AP / IB / Dual Enrollment (+1.0) only when that is the actual course designation. PSA seniors may take approved dual-enrollment courses. Only include courses that earn high-school credit, and confirm the course designation and credit with PSA.";
+      } else {
+        rules.textContent="South Carolina public high schools use the state Uniform Grading Policy for courses earning high-school credit. Honors courses that meet the state Honors Framework receive +0.5 quality points; eligible AP and IB courses and approved Dual Enrollment courses may receive +1.0. Only courses carrying high-school credit count. Confirm course designations and local eligibility with your school.";
+      }
+      [...list.children].forEach(row=>{
+        const type=row._fields&&row._fields.type;if(!type)return;
+        const regular=type.querySelector('option[value="regular"]');
+        if(regular)regular.disabled=psa;
+        if(psa&&type.value==="regular")type.value="honors";
+      });
+    }
     function buildRows(){
       const count=Math.max(1,Math.min(20,Number($("gpa-class-count").value)||1));
       $("gpa-class-count").value=count;list.replaceChildren();
-      for(let i=0;i<count;i++)list.append(createCourse(i));
-      refreshGradeEightRows();
+      for(let i=0;i<count;i++){const row=createCourse(i);if($("gpa-school").value==="Palmetto Scholars Academy")row._fields.type.value="honors";list.append(row);}
+      applySchoolRules();refreshGradeEightRows();
     }
     function gradePoints(percent,scale){
       // SC Uniform Grading Policy (2016-forward): 60 = 1.000,
@@ -203,7 +219,7 @@
     $("gpa-build-classes").addEventListener("click",buildRows);
     $("gpa-grade").addEventListener("change",refreshGradeEightRows);
     ["gpa-scale","gpa-honors","gpa-advanced","gpa-state","gpa-school","gpa-school-manual"].forEach(id=>$(id).addEventListener("input",recalculate));
-    $("gpa-school").addEventListener("change",()=>{$("gpa-school-manual").hidden=$("gpa-school").value!=="__manual__";recalculate();});
+    $("gpa-school").addEventListener("change",()=>{$("gpa-school-manual").hidden=$("gpa-school").value!=="__manual__";applySchoolRules();recalculate();});
     $("gpa-state").addEventListener("change",()=>{if($("gpa-state").value==="South Carolina"){$("gpa-scale").value="sc-ugp";$("gpa-honors").value="0.5";$("gpa-advanced").value="1";}recalculate();});
     $("gpa-scale").addEventListener("change",()=>{if($("gpa-scale").value==="sc-ugp"){$("gpa-honors").value="0.5";$("gpa-advanced").value="1";}recalculate();});
     $("gpa-class-count").addEventListener("keydown",e=>{if(e.key==="Enter")buildRows();});
