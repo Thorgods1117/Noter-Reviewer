@@ -4,12 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
-  <title>Math Calculators — Arcade</title>
-  <link rel="stylesheet" href="styles.css?v=20.1.0">
+  <title>GPA &amp; Math Calculators — ARCADE</title>
+  <link rel="stylesheet" href="styles.css?v=20.4.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
-  <script defer src="presence.js?v=20.1.0"></script>
+  <script defer src="presence.js?v=20.4.0"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
+  <style>
+    .gpa-shell{max-width:1180px;margin:40px auto 70px;padding:0 24px}.gpa-heading{margin-bottom:25px}.gpa-heading h1{font-size:clamp(34px,5vw,54px);letter-spacing:-2px;margin:0}.gpa-heading h1 span{color:var(--accent)}.gpa-heading>p:last-child{color:var(--muted);max-width:760px;line-height:1.6}
+    .gpa-panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;margin:18px 0}.gpa-panel h2{font-size:18px;margin:0 0 7px}.gpa-muted{color:var(--muted);font-size:12px;line-height:1.55;margin:0 0 17px}
+    .gpa-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.gpa-field{display:flex;flex-direction:column;gap:7px;min-width:0}.gpa-field label,.gpa-course label{font:10px var(--mono);letter-spacing:.8px;color:var(--muted);text-transform:uppercase}.gpa-field input,.gpa-field select,.gpa-course input,.gpa-course select{width:100%;min-width:0;min-height:42px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:9px 11px;color:var(--text);font:13px var(--font);color-scheme:dark}.gpa-field input:focus,.gpa-field select:focus,.gpa-course input:focus,.gpa-course select:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+    .gpa-school-note{margin-top:14px;padding:12px 14px;border:1px solid #d5a84a55;background:#d5a84a10;border-radius:6px;color:var(--muted);font-size:12px;line-height:1.6}.gpa-school-note strong{color:var(--text)}
+    .gpa-class-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:18px 0}.gpa-class-controls .gpa-field{width:180px}.gpa-button{border:1px solid var(--accent);background:var(--accent);color:white;border-radius:5px;padding:12px 16px;font:11px var(--mono);letter-spacing:.6px;cursor:pointer}.gpa-button.secondary{background:transparent;color:var(--text);border-color:var(--line)}.gpa-button:hover{filter:brightness(1.12)}
+    .gpa-course-list{display:grid;gap:10px}.gpa-course{display:grid;grid-template-columns:minmax(130px,1.5fr) minmax(95px,.7fr) minmax(125px,.8fr) minmax(125px,.8fr) minmax(135px,.9fr) auto;gap:10px;align-items:end;padding:13px;background:var(--panel2);border:1px solid var(--line);border-radius:7px}.gpa-course .gpa-field{display:flex;flex-direction:column;gap:7px;min-width:0}.gpa-check{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;min-height:42px}.gpa-check input{width:16px;height:16px;accent-color:var(--accent)}.gpa-remove{background:transparent;border:1px solid #ef777755;color:#ff9b9b;border-radius:5px;padding:10px;cursor:pointer}.gpa-eighth-credit{grid-column:1/-1;padding-top:9px;border-top:1px solid var(--line)}.gpa-eighth-credit[hidden]{display:none}
+    .gpa-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.gpa-result{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:17px}.gpa-result span{display:block;color:var(--muted);font:10px var(--mono);letter-spacing:.8px}.gpa-result strong{display:block;font:700 30px var(--mono);color:var(--cyan);margin-top:8px}.gpa-result small{color:var(--muted);font-size:11px}.gpa-breakdown{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.7}.gpa-error{color:#ffaaa5;font-size:12px;margin-top:12px}.gpa-math-tools{margin-top:55px}.gpa-math-tools h2{font-size:23px}.gpa-math-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.gpa-math-grid .calculator-choice-card{min-width:0}
+    @media(max-width:900px){.gpa-course{grid-template-columns:repeat(3,minmax(0,1fr))}.gpa-math-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:620px){.gpa-shell{padding:0 15px;margin-top:25px}.gpa-panel{padding:15px}.gpa-fields,.gpa-results{grid-template-columns:1fr 1fr}.gpa-course{grid-template-columns:1fr 1fr}.gpa-course .course-name{grid-column:1/-1}.gpa-course .gpa-eighth-credit{grid-column:1/-1}.gpa-math-grid{grid-template-columns:1fr}.gpa-class-controls .gpa-field{width:calc(50% - 8px)}}
+  </style>
 </head>
 <body class="game-page">
   <header class="topbar">
@@ -17,72 +28,157 @@
     <a class="back-link" href="./#academic-section">← BACK TO GAMES</a>
     <div class="topbar-right"><a class="settings-nav" href="alfred.html">ALFRED AI ✦</a><a class="settings-nav" href="news.html">NEWS ↗</a><a class="settings-nav" href="community.html">COMMUNITY ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">☀ LIGHT</button></div>
   </header>
-
-  <main class="calculator-page-shell">
-    <div class="calculator-page-heading">
-      <p class="eyebrow"><span class="eyebrow-line"></span> LEARN &amp; EXPLORE</p>
-      <h1>MATH <span>CALCULATORS.</span></h1>
-      <p>Choose a calculator below. Desmos tools and the TI-84 option open in a new tab.</p>
-    </div>
-
-    <section class="calculator-choice-grid" aria-label="Choose a calculator">
-      <a class="calculator-choice-card" href="https://www.desmos.com/calculator" target="_blank" rel="noopener noreferrer">
-        <span class="calculator-choice-icon" aria-hidden="true">⌁</span>
-        <span class="calculator-choice-label">GRAPHING</span>
-        <h2>Graphing Calculator</h2>
-        <p>Plot equations, explore functions, create tables, and visualize graphs.</p>
-        <span class="calculator-choice-action">OPEN GRAPHING ↗</span>
-      </a>
-      <a class="calculator-choice-card" href="https://www.desmos.com/scientific" target="_blank" rel="noopener noreferrer">
-        <span class="calculator-choice-icon" aria-hidden="true">√x</span>
-        <span class="calculator-choice-label">SCIENTIFIC</span>
-        <h2>Scientific Calculator</h2>
-        <p>Work with trigonometry, exponents, logarithms, roots, and more.</p>
-        <span class="calculator-choice-action">OPEN SCIENTIFIC ↗</span>
-      </a>
-      <a class="calculator-choice-card calculator-ti84-card" href="https://mycalculatorpal.com/ti84-calculator/Index.html" target="_blank" rel="noopener noreferrer">
-        <span class="calculator-choice-icon" aria-hidden="true">84</span>
-        <span class="calculator-choice-label">GRAPHING · TEXAS INSTRUMENTS</span>
-        <h2>TI-84 Plus CE</h2>
-        <p>Open the TI-84-style calculator in your browser.</p>
-        <span class="calculator-choice-action">OPEN TI-84 ↗</span>
-      </a>
-      <a class="calculator-choice-card" href="https://www.desmos.com/fourfunction" target="_blank" rel="noopener noreferrer">
-        <span class="calculator-choice-icon" aria-hidden="true">＋</span>
-        <span class="calculator-choice-label">BASIC</span>
-        <h2>Four-Function Calculator</h2>
-        <p>Use a simple calculator for addition, subtraction, multiplication, and division.</p>
-        <span class="calculator-choice-action">OPEN FOUR-FUNCTION ↗</span>
-      </a>
+  <main class="gpa-shell">
+    <section class="gpa-heading">
+      <p class="eyebrow"><span class="eyebrow-line"></span> ACADEMIC TOOLS</p>
+      <h1>GPA <span>CALCULATOR.</span></h1>
+      <p>Choose your location and grade level, add your classes, and enter your grades. Classes only count when your school includes them in GPA calculations.</p>
     </section>
-    <p class="calculator-page-note">Desmos calculators are free to use. The TI-84-style calculator opens on MyCalculatorPal in a new tab.</p>
+    <section class="gpa-panel">
+      <h2>1. School information</h2>
+      <p class="gpa-muted">Choose your state and enter your school. If your school has a special grading policy, use the options below to match it.</p>
+      <div class="gpa-fields">
+        <div class="gpa-field"><label for="gpa-state">State</label><select id="gpa-state"><option value="">Choose a state</option></select></div>
+        <div class="gpa-field"><label for="gpa-school">School name</label><input id="gpa-school" type="text" placeholder="Enter your school or district"></div>
+        <div class="gpa-field"><label for="gpa-grade">Grade level</label><select id="gpa-grade"><option value="">Choose grade</option><option value="8">8th grade</option><option value="9">9th grade</option><option value="10">10th grade</option><option value="11">11th grade</option><option value="12">12th grade</option></select></div>
+      </div>
+      <div class="gpa-school-note"><strong>School policy matters:</strong> A state does not have one GPA scale used by every school. This calculator starts with a common 4.0 scale and lets you adjust weighting and GPA eligibility. Confirm the settings with your school's grading handbook for an exact match.</div>
+    </section>
+    <section class="gpa-panel">
+      <h2>2. GPA rules</h2>
+      <p class="gpa-muted">These are editable starting settings, not verified rules for every school.</p>
+      <div class="gpa-fields">
+        <div class="gpa-field"><label for="gpa-scale">Grade-to-GPA scale</label><select id="gpa-scale"><option value="standard">Common 4.0 scale (A=4, B=3, C=2, D=1)</option><option value="plusminus">Plus/minus 4.0 scale</option></select></div>
+        <div class="gpa-field"><label for="gpa-honors">Honors GPA bonus</label><select id="gpa-honors"><option value="0.5">+0.5 points</option><option value="0">No bonus</option><option value="1">+1.0 point</option></select></div>
+        <div class="gpa-field"><label for="gpa-advanced">AP / IB / Dual Enrollment bonus</label><select id="gpa-advanced"><option value="1">+1.0 point</option><option value="0.5">+0.5 points</option><option value="0">No bonus</option></select></div>
+      </div>
+    </section>
+    <section class="gpa-panel">
+      <h2>3. Your classes and grades</h2>
+      <p class="gpa-muted">Set how many classes you take, then enter each class and its current or final percentage grade. Turn off “Counts toward GPA” for classes your school excludes. In 8th grade, a class can count only when it earns high-school credit.</p>
+      <div class="gpa-class-controls">
+        <div class="gpa-field"><label for="gpa-class-count">Number of classes</label><input id="gpa-class-count" type="number" min="1" max="20" value="6"></div>
+        <button class="gpa-button" id="gpa-build-classes" type="button">SET UP CLASSES</button>
+      </div>
+      <div id="gpa-course-list" class="gpa-course-list"></div>
+      <p id="gpa-error" class="gpa-error" role="status" aria-live="polite"></p>
+    </section>
+    <section class="gpa-panel">
+      <h2>4. Your GPA</h2>
+      <div class="gpa-results">
+        <div class="gpa-result"><span>UNWEIGHTED GPA</span><strong id="gpa-unweighted">—</strong><small>On a 4.0 scale</small></div>
+        <div class="gpa-result"><span>WEIGHTED GPA</span><strong id="gpa-weighted">—</strong><small>Includes selected course bonuses</small></div>
+        <div class="gpa-result"><span>CLASSES COUNTED</span><strong id="gpa-counted">0</strong><small id="gpa-excluded">0 excluded</small></div>
+      </div>
+      <p id="gpa-breakdown" class="gpa-breakdown">Enter your school information and grades to calculate your GPA.</p>
+    </section>
+    <section class="gpa-math-tools">
+      <h2>Other Math Calculators</h2>
+      <div class="gpa-math-grid">
+        <a class="calculator-choice-card" href="https://www.desmos.com/calculator" target="_blank" rel="noopener noreferrer"><span class="calculator-choice-icon">⌁</span><span class="calculator-choice-label">GRAPHING</span><h2>Graphing Calculator</h2><p>Plot equations and visualize functions.</p><span class="calculator-choice-action">OPEN ↗</span></a>
+        <a class="calculator-choice-card" href="https://www.desmos.com/scientific" target="_blank" rel="noopener noreferrer"><span class="calculator-choice-icon">√x</span><span class="calculator-choice-label">SCIENTIFIC</span><h2>Scientific Calculator</h2><p>Trigonometry, exponents, logarithms, and roots.</p><span class="calculator-choice-action">OPEN ↗</span></a>
+        <a class="calculator-choice-card" href="https://mycalculatorpal.com/ti84-calculator/Index.html" target="_blank" rel="noopener noreferrer"><span class="calculator-choice-icon">84</span><span class="calculator-choice-label">GRAPHING</span><h2>TI-84 Plus CE</h2><p>Open a TI-84-style calculator.</p><span class="calculator-choice-action">OPEN ↗</span></a>
+        <a class="calculator-choice-card" href="https://www.desmos.com/fourfunction" target="_blank" rel="noopener noreferrer"><span class="calculator-choice-icon">＋</span><span class="calculator-choice-label">BASIC</span><h2>Four-Function</h2><p>Basic arithmetic calculator.</p><span class="calculator-choice-action">OPEN ↗</span></a>
+      </div>
+    </section>
   </main>
-
-  <footer class="footer">
-    <a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a>
-    <span class="footer-credit">Math tools by Desmos and Texas Instruments</span>
-    <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
-  </footer>
-  <div class="site-version" aria-label="Website version 20.1.0">ARCADE <span>v20.1.0</span></div>
+  <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Academic tools · GPA calculator</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
+  <div class="site-version" aria-label="Website version 20.4.0">ARCADE <span>v20.4.0</span></div>
   <script>
-    (() => {
-      const key = "arcade-theme";
-      const button = document.getElementById("theme-toggle");
-      const apply = theme => {
-        document.documentElement.dataset.theme = theme;
-        button.textContent = theme === "dark" ? "☀ LIGHT" : "☾ DARK";
-        button.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
-      };
-      let saved = "dark";
-      try { saved = localStorage.getItem(key) || "dark"; } catch (_) {}
-      apply(saved);
-      button.addEventListener("click", () => {
-        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-        try { localStorage.setItem(key, next); } catch (_) {}
-        apply(next);
+  (() => {
+    const $ = id => document.getElementById(id);
+    const states = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming","District of Columbia"];
+    states.forEach(state => { const option=document.createElement("option"); option.value=state; option.textContent=state; $("gpa-state").append(option); });
+    const themeButton=$("theme-toggle"), themeKey="arcade-theme";
+    const applyTheme=theme=>{document.documentElement.dataset.theme=theme;themeButton.textContent=theme==="dark"?"☀ LIGHT":"☾ DARK";themeButton.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");};
+    let saved="dark";try{saved=localStorage.getItem(themeKey)||"dark";}catch(_){}applyTheme(saved);
+    themeButton.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(themeKey,next);}catch(_){}applyTheme(next);});
+    const list=$("gpa-course-list");
+    function createCourse(index) {
+      const row=document.createElement("div");row.className="gpa-course";
+      const nameField=document.createElement("div");nameField.className="gpa-field course-name";
+      const nameLabel=document.createElement("label");nameLabel.textContent="Class name";
+      const name=document.createElement("input");name.placeholder="e.g. English";name.setAttribute("aria-label","Class "+(index+1)+" name");nameField.append(nameLabel,name);
+      const gradeField=document.createElement("div");gradeField.className="gpa-field";
+      const gradeLabel=document.createElement("label");gradeLabel.textContent="Grade (%)";
+      const grade=document.createElement("input");grade.type="number";grade.min="0";grade.max="100";grade.step="0.01";grade.placeholder="e.g. 92";grade.className="course-grade";gradeField.append(gradeLabel,grade);
+      const typeField=document.createElement("div");typeField.className="gpa-field";
+      const typeLabel=document.createElement("label");typeLabel.textContent="Course level";
+      const type=document.createElement("select");type.className="course-type";
+      [["regular","Regular"],["honors","Honors"],["advanced","AP / IB / Dual Enrollment"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;type.append(o);});typeField.append(typeLabel,type);
+      const includeField=document.createElement("div");includeField.className="gpa-field";
+      const includeLabel=document.createElement("label");includeLabel.textContent="GPA eligibility";
+      const include=document.createElement("label");include.className="gpa-check";
+      const check=document.createElement("input");check.type="checkbox";check.className="course-include";check.checked=true;
+      const checkText=document.createElement("span");checkText.textContent="Counts toward GPA";include.append(check,checkText);includeField.append(includeLabel,include);
+      const remove=document.createElement("button");remove.type="button";remove.className="gpa-remove";remove.textContent="REMOVE";remove.setAttribute("aria-label","Remove class "+(index+1));remove.addEventListener("click",()=>{row.remove();recalculate();});
+      const credit=document.createElement("div");credit.className="gpa-eighth-credit";credit.hidden=true;
+      const creditLabel=document.createElement("label");creditLabel.className="gpa-check";
+      const creditCheck=document.createElement("input");creditCheck.type="checkbox";creditCheck.className="course-hs-credit";
+      const creditText=document.createElement("span");creditText.textContent="This 8th-grade class earns high-school credit (only then can it count toward GPA).";
+      creditLabel.append(creditCheck,creditText);credit.append(creditLabel);
+      check.addEventListener("change",()=>{if($("gpa-grade").value==="8"&&!creditCheck.checked)check.checked=false;recalculate();});
+      creditCheck.addEventListener("change",()=>{check.checked=creditCheck.checked;recalculate();});
+      [grade,type,check].forEach(el=>el.addEventListener("input",recalculate));
+      row.append(nameField,gradeField,typeField,includeField,remove,credit);
+      row._fields={grade,type,check,credit,creditCheck,name};
+      return row;
+    }
+    function refreshGradeEightRows(){
+      const isEight=$("gpa-grade").value==="8";
+      [...list.children].forEach(row=>{
+        const f=row._fields;if(!f)return;
+        row.querySelector(".gpa-eighth-credit").hidden=!isEight;
+        if(isEight&&!f.creditCheck.checked)f.check.checked=false;
+        if(!isEight){f.creditCheck.checked=false;f.check.disabled=false;}
+        else {f.check.disabled=!f.creditCheck.checked; if(!f.creditCheck.checked)f.check.checked=false;}
       });
-    })();
+      recalculate();
+    }
+    function buildRows(){
+      const count=Math.max(1,Math.min(20,Number($("gpa-class-count").value)||1));
+      $("gpa-class-count").value=count;list.replaceChildren();
+      for(let i=0;i<count;i++)list.append(createCourse(i));
+      refreshGradeEightRows();
+    }
+    function gradePoints(percent,scale){
+      if(scale==="plusminus"){
+        if(percent>=97)return 4; if(percent>=93)return 4; if(percent>=90)return 3.7;
+        if(percent>=87)return 3.3; if(percent>=83)return 3; if(percent>=80)return 2.7;
+        if(percent>=77)return 2.3; if(percent>=73)return 2; if(percent>=70)return 1.7;
+        if(percent>=67)return 1.3; if(percent>=63)return 1; if(percent>=60)return .7;return 0;
+      }
+      if(percent>=90)return 4;if(percent>=80)return 3;if(percent>=70)return 2;if(percent>=60)return 1;return 0;
+    }
+    function recalculate(){
+      const rows=[...list.children],scale=$("gpa-scale").value;
+      let total=0,weighted=0,counted=0,excluded=0,missing=0;
+      rows.forEach(row=>{
+        const f=row._fields,gradeText=f.grade.value.trim(),include=f.check.checked;
+        if(!include){excluded++;return;}
+        if(gradeText===""){missing++;return;}
+        const percent=Number(gradeText);
+        if(!Number.isFinite(percent)||percent<0||percent>100){missing++;return;}
+        const points=gradePoints(percent,scale);
+        const bonus=f.type.value==="honors"?Number($("gpa-honors").value):f.type.value==="advanced"?Number($("gpa-advanced").value):0;
+        total+=points;weighted+=points+bonus;counted++;
+      });
+      $("gpa-unweighted").textContent=counted?(total/counted).toFixed(2):"—";
+      $("gpa-weighted").textContent=counted?(weighted/counted).toFixed(2):"—";
+      $("gpa-counted").textContent=String(counted);
+      $("gpa-excluded").textContent=excluded+" excluded";
+      const state=$("gpa-state").value,school=$("gpa-school").value.trim(),grade=$("gpa-grade").value;
+      const profile=[school,state].filter(Boolean).join(", ");
+      $("gpa-breakdown").textContent=(profile?profile+" · ":"")+(grade?grade+"th grade · ":"")+counted+" class(es) included in the current calculation. "+(missing?missing+" included class(es) still need a valid percentage grade. ":"")+(grade==="8"?"8th-grade classes are excluded unless you mark them as earning high-school credit. ":"")+"This is an estimate using the selected settings; verify your school's exact grading rules.";
+      $("gpa-error").textContent=rows.length?"":"Add at least one class to calculate your GPA.";
+    }
+    $("gpa-build-classes").addEventListener("click",buildRows);
+    $("gpa-grade").addEventListener("change",refreshGradeEightRows);
+    ["gpa-scale","gpa-honors","gpa-advanced","gpa-state","gpa-school"].forEach(id=>$(id).addEventListener("input",recalculate));
+    $("gpa-class-count").addEventListener("keydown",e=>{if(e.key==="Enter")buildRows();});
+    buildRows();
+  })();
   </script>
-  <script defer src="version.js?v=20.2.1"></script>
+  <script defer src="version.js?v=20.4.0"></script>
 </body>
 </html>
