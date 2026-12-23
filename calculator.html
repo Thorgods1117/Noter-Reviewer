@@ -145,7 +145,9 @@
       refreshGradeEightRows();
     }
     function gradePoints(percent,scale){
-      if(scale==="sc-ugp")return Math.max(0,Math.min(5,(percent-50)/10));
+      // SC Uniform Grading Policy (2016-forward): 60 = 1.000,
+      // each numeric point adds 0.100, and grades below 60 = 0.
+      if(scale==="sc-ugp")return percent<60?0:Math.min(5,1+(percent-60)/10);
       if(scale==="plusminus"){
         if(percent>=97)return 4; if(percent>=93)return 4; if(percent>=90)return 3.7;
         if(percent>=87)return 3.3; if(percent>=83)return 3; if(percent>=80)return 2.7;
@@ -166,15 +168,20 @@
         const units=Number(f.units.value);if(!Number.isFinite(units)||units<=0||units>10){missing++;return;}
         const points=gradePoints(percent,scale);
         const bonus=f.type.value==="honors"?Number($("gpa-honors").value):f.type.value==="advanced"?Number($("gpa-advanced").value):0;
-        total+=gradePoints(percent,scale==="sc-ugp"?"standard":scale)*units;weighted+=(points+(points>0?bonus:0))*units;totalUnits+=units;counted++;
+        // In SC mode, unweighted is the College Prep UGP quality-point GPA;
+        // weighted adds the applicable Honors or Extended-course quality points.
+        total+=points*units;weighted+=(points+(points>0?bonus:0))*units;totalUnits+=units;counted++;
       });
-      $("gpa-unweighted").textContent=totalUnits?(total/totalUnits).toFixed(2):"—";
+      $("gpa-unweighted").textContent=totalUnits?(total/totalUnits).toFixed(3):"—";
       $("gpa-weighted").textContent=totalUnits?(weighted/totalUnits).toFixed(3):"—";
+      const scMode=scale==="sc-ugp";
+      $("gpa-unweighted").parentElement.querySelector("small").textContent=scMode?"SC College Prep quality points · max 5.0":"On a 4.0 scale";
+      $("gpa-weighted").parentElement.querySelector("small").textContent=scMode?"SC weighted quality points · max 6.0":"Includes selected course bonuses";
       $("gpa-counted").textContent=String(counted);
       $("gpa-excluded").textContent=excluded+" excluded";
       const state=$("gpa-state").value,school=$("gpa-school").value.trim(),grade=$("gpa-grade").value;
       const profile=[school,state].filter(Boolean).join(", ");
-      $("gpa-breakdown").textContent=(profile?profile+" · ":"")+(grade?grade+"th grade · ":"")+counted+" class(es), "+totalUnits.toFixed(2)+" course unit(s), included in the current calculation. "+(missing?missing+" included class(es) still need a valid percentage grade. ":"")+(grade==="8"?"8th-grade classes are excluded unless you mark them as earning high-school credit. ":"")+(scale==="sc-ugp"?"South Carolina UGP weighting is used: College Prep +0, Honors +0.5, and AP/IB/Dual Credit +1.0; quality points are calculated from the numeric grade. ":"")+"This is an estimate; verify course eligibility and units with your school.";
+      $("gpa-breakdown").textContent=(profile?profile+" · ":"")+(grade?grade+"th grade · ":"")+counted+" class(es), "+totalUnits.toFixed(2)+" course unit(s), included in the current calculation. "+(missing?missing+" included class(es) still need a valid percentage grade. ":"")+(grade==="8"?"8th-grade classes are excluded unless you mark them as earning high-school credit. ":"")+(scale==="sc-ugp"?"South Carolina UGP quality points are used: 60=1.000, each additional grade point adds 0.100, and grades below 60=0. Honors courses may receive +0.5 and eligible AP/IB/Dual Credit courses may receive +1.0. ":"")+"This is an estimate; verify course eligibility and units with your school.";
       $("gpa-error").textContent=rows.length?"":"Add at least one class to calculate your GPA.";
     }
     $("gpa-build-classes").addEventListener("click",buildRows);
