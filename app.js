@@ -546,7 +546,7 @@
       const startDate=streak>0?(()=>{const d=new Date(latest.activity_date+"T00:00:00");d.setDate(d.getDate()-(streak-1));return localDateString(d);})():null;
       const detailsButton=$("streak-details-button");
       if(detailsButton){detailsButton.onclick=()=>openStreakDetails(startDate,streak);}
-      const flame=$(".streak-flame");
+      const flame=document.querySelector(".streak-flame");
       if(flame){
         const tier=streak>=100?100:streak>=60?60:streak>=30?30:streak>=14?14:streak>=7?7:streak>=3?3:streak>=1?1:0;
         const symbols={0:"✧",1:"✦",3:"★",7:"✷",14:"✹",30:"✴",60:"✺",100:"✵"};
