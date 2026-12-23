@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#090d16">
   <title>Arcade — Unblocked Games</title>
   <meta name="description" content="Browse and play games.">
-  <link rel="stylesheet" href="styles.css?v=20.2.2">
+  <link rel="stylesheet" href="styles.css?v=20.2.3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="staff-nav.js?v=20.1.4"></script>
   <script defer src="presence.js?v=20.1.4"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="app.js?v=20.2.2"></script>
+  <script defer src="app.js?v=20.2.3"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 
   <style>
@@ -66,6 +66,7 @@
     .tester-streak-row input{width:100%;min-width:0;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text)}
     .tester-streak-row button{padding:9px 12px}.tester-streak-status{grid-column:1/-1}
     @media(max-width:480px){.tester-streak-row{grid-template-columns:minmax(0,1fr) 86px auto;gap:7px;padding:9px}.tester-streak-row button{padding:8px}.tester-streak-dialog{padding:17px}}
+      .arcade-original-tag{display:inline-flex;align-items:center;width:max-content;margin-top:8px;padding:5px 8px;border:1px solid #9b83ff88;border-radius:5px;background:#9b83ff18;color:#b9a8ff;font:800 9px/1.2 var(--mono,monospace);letter-spacing:.65px}
   </style>
 
 <style>.pool-eight-ball{font-size:clamp(48px,7vw,72px);line-height:1}</style>
@@ -147,11 +148,6 @@
         <div id="academic-grid" class="game-grid games-locked" aria-live="polite"></div>
         <div id="academic-empty" class="empty-state hidden"><p>No academic games match your search.</p></div>
       </section>
-    <section class="feature-section chess-feature-section" aria-labelledby="chess-feature-title">
-      <div class="section-heading"><div><p class="eyebrow">ARCADE ORIGINAL</p><h2 id="chess-feature-title">Play Chess <span class="count chess-material-badge" aria-label="Chess material counter">MATERIAL</span></h2></div><p class="academic-description">Challenge a friend or take on the computer.</p></div>
-      <div class="game-grid chess-home-grid"><a class="game-card chess-home-card" href="chess.html"><div class="game-art tile-green"><span class="chess-home-symbol" aria-hidden="true">♞</span><span class="play-overlay">PLAY CHESS ↗</span></div><div class="game-card-details"><h3>ARCADE CHESS</h3><span class="genre-tag">STRATEGY · MULTIPLAYER</span></div></a><a class="game-card chess-home-card pool-home-card" href="poker.html" aria-label="Play Arcade Pool"><div class="game-art tile-green"><span class="chess-home-symbol pool-eight-ball" aria-hidden="true">🎱</span><span class="play-overlay">PLAY POOL ↗</span></div><div class="game-card-details"><h3>ARCADE POOL</h3><span class="genre-tag">BILLIARDS · PLAY NOW</span></div></a></div>
-    </section>
-
       <div id="error-state" class="error-state hidden"></div>
     </section>
   </main>
@@ -161,7 +157,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.2.2">ARCADE <span>v20.2.2</span></div>
+  <div class="site-version" aria-label="Website version 20.2.3">ARCADE <span>v20.2.3</span></div>
 
 <script id="arcade-theme-script">
 (() => {
@@ -173,6 +169,6 @@
   button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
 })();
 </script>
-  <script defer src="version.js?v=20.2.2"></script>
+  <script defer src="version.js?v=20.2.3"></script>
 </body>
 </html>
