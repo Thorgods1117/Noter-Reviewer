@@ -161,7 +161,7 @@
         if(!Number.isFinite(percent)||percent<0||percent>100){missing++;return;}
         const points=gradePoints(percent,scale);
         const bonus=f.type.value==="honors"?Number($("gpa-honors").value):f.type.value==="advanced"?Number($("gpa-advanced").value):0;
-        total+=points;weighted+=points+bonus;counted++;
+        total+=points;weighted+=points+(points>0?bonus:0);counted++;
       });
       $("gpa-unweighted").textContent=counted?(total/counted).toFixed(2):"—";
       $("gpa-weighted").textContent=counted?(weighted/counted).toFixed(2):"—";
