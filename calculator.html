@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
   <title>GPA &amp; Math Calculators — ARCADE</title>
-  <link rel="stylesheet" href="styles.css?v=20.5.0">
+  <link rel="stylesheet" href="styles.css?v=20.4.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
-  <script defer src="presence.js?v=20.5.0"></script>
+  <script defer src="presence.js?v=20.4.0"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
   <style>
     .gpa-shell{max-width:1180px;margin:40px auto 70px;padding:0 24px}.gpa-heading{margin-bottom:25px}.gpa-heading h1{font-size:clamp(34px,5vw,54px);letter-spacing:-2px;margin:0}.gpa-heading h1 span{color:var(--accent)}.gpa-heading>p:last-child{color:var(--muted);max-width:760px;line-height:1.6}
@@ -28,9 +28,9 @@
     <a class="back-link" href="./#academic-section">← BACK TO GAMES</a>
     <div class="topbar-right"><a class="settings-nav" href="alfred.html">ALFRED AI ✦</a><a class="settings-nav" href="news.html">NEWS ↗</a><a class="settings-nav" href="community.html">COMMUNITY ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">☀ LIGHT</button></div>
   </header>
-  <main class="gpa-shell">
+  <main class="gpa-shell" id="gpa-calculator">
     <section class="gpa-heading">
-      <p class="eyebrow"><span class="eyebrow-line"></span> ACADEMIC TOOLS</p>
+      <p class="eyebrow"><span class="eyebrow-line"></span> ACADEMIC TOOLS · GPA CALCULATOR v1.1.0</p>
       <h1>GPA <span>CALCULATOR.</span></h1>
       <p>Choose your location and grade level, add your classes, and enter your grades. Classes only count when your school includes them in GPA calculations.</p>
     </section>
@@ -72,7 +72,7 @@
       </div>
       <p id="gpa-breakdown" class="gpa-breakdown">Enter your school information and grades to calculate your GPA.</p>
     </section>
-    <section class="gpa-math-tools">
+    <section class="gpa-math-tools" id="other-math-calculators">
       <h2>Other Math Calculators</h2>
       <div class="gpa-math-grid">
         <a class="calculator-choice-card" href="https://www.desmos.com/calculator" target="_blank" rel="noopener noreferrer"><span class="calculator-choice-icon">⌁</span><span class="calculator-choice-label">GRAPHING</span><h2>Graphing Calculator</h2><p>Plot equations and visualize functions.</p><span class="calculator-choice-action">OPEN ↗</span></a>
@@ -83,7 +83,7 @@
     </section>
   </main>
   <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Academic tools · GPA calculator</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
-  <div class="site-version" aria-label="Website version 20.5.0">ARCADE <span>v20.5.0</span></div>
+  <div class="site-version" aria-label="Website version 20.4.0">ARCADE <span>v20.4.0</span></div>
   <script>
   (() => {
     const $ = id => document.getElementById(id);
@@ -186,6 +186,6 @@
     buildRows();
   })();
   </script>
-  <script defer src="version.js?v=20.5.0"></script>
+  <script defer src="version.js?v=20.4.0"></script>
 </body>
 </html>
