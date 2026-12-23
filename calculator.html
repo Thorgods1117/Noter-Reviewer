@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
   <title>GPA &amp; Math Calculators — ARCADE</title>
-  <link rel="stylesheet" href="styles.css?v=20.4.0">
+  <link rel="stylesheet" href="styles.css?v=20.5.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
-  <script defer src="presence.js?v=20.4.0"></script>
+  <script defer src="presence.js?v=20.5.0"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
   <style>
     .gpa-shell{max-width:1180px;margin:40px auto 70px;padding:0 24px}.gpa-heading{margin-bottom:25px}.gpa-heading h1{font-size:clamp(34px,5vw,54px);letter-spacing:-2px;margin:0}.gpa-heading h1 span{color:var(--accent)}.gpa-heading>p:last-child{color:var(--muted);max-width:760px;line-height:1.6}
@@ -42,13 +42,13 @@
         <div class="gpa-field"><label for="gpa-school">School name</label><input id="gpa-school" type="text" placeholder="Enter your school or district"></div>
         <div class="gpa-field"><label for="gpa-grade">Grade level</label><select id="gpa-grade"><option value="">Choose grade</option><option value="8">8th grade</option><option value="9">9th grade</option><option value="10">10th grade</option><option value="11">11th grade</option><option value="12">12th grade</option></select></div>
       </div>
-      <div class="gpa-school-note"><strong>School policy matters:</strong> A state does not have one GPA scale used by every school. This calculator starts with a common 4.0 scale and lets you adjust weighting and GPA eligibility. Confirm the settings with your school's grading handbook for an exact match.</div>
+      <div class="gpa-school-note"><strong>School policy matters:</strong> South Carolina public high schools use the state Uniform Grading Policy for courses earning high-school credit. Select South Carolina to use its 10-point GPA quality-point scale. School course offerings and local eligibility details can still vary; confirm them with your school handbook.</div>
     </section>
     <section class="gpa-panel">
       <h2>2. GPA rules</h2>
       <p class="gpa-muted">These are editable starting settings, not verified rules for every school.</p>
       <div class="gpa-fields">
-        <div class="gpa-field"><label for="gpa-scale">Grade-to-GPA scale</label><select id="gpa-scale"><option value="standard">Common 4.0 scale (A=4, B=3, C=2, D=1)</option><option value="plusminus">Plus/minus 4.0 scale</option></select></div>
+        <div class="gpa-field"><label for="gpa-scale">Grade-to-GPA scale</label><select id="gpa-scale"><option value="standard">Common 4.0 scale (A=4, B=3, C=2, D=1)</option><option value="plusminus">Plus/minus 4.0 scale</option><option value="sc-ugp">South Carolina Uniform Grading Policy (10-point)</option></select></div>
         <div class="gpa-field"><label for="gpa-honors">Honors GPA bonus</label><select id="gpa-honors"><option value="0.5">+0.5 points</option><option value="0">No bonus</option><option value="1">+1.0 point</option></select></div>
         <div class="gpa-field"><label for="gpa-advanced">AP / IB / Dual Enrollment bonus</label><select id="gpa-advanced"><option value="1">+1.0 point</option><option value="0.5">+0.5 points</option><option value="0">No bonus</option></select></div>
       </div>
@@ -83,7 +83,7 @@
     </section>
   </main>
   <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Academic tools · GPA calculator</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
-  <div class="site-version" aria-label="Website version 20.4.0">ARCADE <span>v20.4.0</span></div>
+  <div class="site-version" aria-label="Website version 20.5.0">ARCADE <span>v20.5.0</span></div>
   <script>
   (() => {
     const $ = id => document.getElementById(id);
@@ -102,6 +102,9 @@
       const gradeField=document.createElement("div");gradeField.className="gpa-field";
       const gradeLabel=document.createElement("label");gradeLabel.textContent="Grade (%)";
       const grade=document.createElement("input");grade.type="number";grade.min="0";grade.max="100";grade.step="0.01";grade.placeholder="e.g. 92";grade.className="course-grade";gradeField.append(gradeLabel,grade);
+      const unitsField=document.createElement("div");unitsField.className="gpa-field";
+      const unitsLabel=document.createElement("label");unitsLabel.textContent="Course units";
+      const units=document.createElement("input");units.type="number";units.min="0.01";units.max="10";units.step="0.01";units.value="1";units.className="course-units";unitsField.append(unitsLabel,units);
       const typeField=document.createElement("div");typeField.className="gpa-field";
       const typeLabel=document.createElement("label");typeLabel.textContent="Course level";
       const type=document.createElement("select");type.className="course-type";
@@ -119,9 +122,9 @@
       creditLabel.append(creditCheck,creditText);credit.append(creditLabel);
       check.addEventListener("change",()=>{if($("gpa-grade").value==="8"&&!creditCheck.checked)check.checked=false;recalculate();});
       creditCheck.addEventListener("change",()=>{check.checked=creditCheck.checked;recalculate();});
-      [grade,type,check].forEach(el=>el.addEventListener("input",recalculate));
-      row.append(nameField,gradeField,typeField,includeField,remove,credit);
-      row._fields={grade,type,check,credit,creditCheck,name};
+      [grade,units,type,check].forEach(el=>el.addEventListener("input",recalculate));
+      row.append(nameField,gradeField,unitsField,typeField,includeField,remove,credit);
+      row._fields={grade,type,units,check,credit,creditCheck,name};
       return row;
     }
     function refreshGradeEightRows(){
@@ -142,6 +145,7 @@
       refreshGradeEightRows();
     }
     function gradePoints(percent,scale){
+      if(scale==="sc-ugp")return Math.max(0,Math.min(5,(percent-50)/10));
       if(scale==="plusminus"){
         if(percent>=97)return 4; if(percent>=93)return 4; if(percent>=90)return 3.7;
         if(percent>=87)return 3.3; if(percent>=83)return 3; if(percent>=80)return 2.7;
@@ -152,33 +156,36 @@
     }
     function recalculate(){
       const rows=[...list.children],scale=$("gpa-scale").value;
-      let total=0,weighted=0,counted=0,excluded=0,missing=0;
+      let total=0,weighted=0,totalUnits=0,counted=0,excluded=0,missing=0;
       rows.forEach(row=>{
         const f=row._fields,gradeText=f.grade.value.trim(),include=f.check.checked;
         if(!include){excluded++;return;}
         if(gradeText===""){missing++;return;}
         const percent=Number(gradeText);
         if(!Number.isFinite(percent)||percent<0||percent>100){missing++;return;}
+        const units=Number(f.units.value);if(!Number.isFinite(units)||units<=0||units>10){missing++;return;}
         const points=gradePoints(percent,scale);
         const bonus=f.type.value==="honors"?Number($("gpa-honors").value):f.type.value==="advanced"?Number($("gpa-advanced").value):0;
-        total+=points;weighted+=points+(points>0?bonus:0);counted++;
+        total+=gradePoints(percent,scale==="sc-ugp"?"standard":scale)*units;weighted+=(points+(points>0?bonus:0))*units;totalUnits+=units;counted++;
       });
-      $("gpa-unweighted").textContent=counted?(total/counted).toFixed(2):"—";
-      $("gpa-weighted").textContent=counted?(weighted/counted).toFixed(2):"—";
+      $("gpa-unweighted").textContent=totalUnits?(total/totalUnits).toFixed(2):"—";
+      $("gpa-weighted").textContent=totalUnits?(weighted/totalUnits).toFixed(3):"—";
       $("gpa-counted").textContent=String(counted);
       $("gpa-excluded").textContent=excluded+" excluded";
       const state=$("gpa-state").value,school=$("gpa-school").value.trim(),grade=$("gpa-grade").value;
       const profile=[school,state].filter(Boolean).join(", ");
-      $("gpa-breakdown").textContent=(profile?profile+" · ":"")+(grade?grade+"th grade · ":"")+counted+" class(es) included in the current calculation. "+(missing?missing+" included class(es) still need a valid percentage grade. ":"")+(grade==="8"?"8th-grade classes are excluded unless you mark them as earning high-school credit. ":"")+"This is an estimate using the selected settings; verify your school's exact grading rules.";
+      $("gpa-breakdown").textContent=(profile?profile+" · ":"")+(grade?grade+"th grade · ":"")+counted+" class(es), "+totalUnits.toFixed(2)+" course unit(s), included in the current calculation. "+(missing?missing+" included class(es) still need a valid percentage grade. ":"")+(grade==="8"?"8th-grade classes are excluded unless you mark them as earning high-school credit. ":"")+(scale==="sc-ugp"?"South Carolina UGP weighting is used: College Prep +0, Honors +0.5, and AP/IB/Dual Credit +1.0; quality points are calculated from the numeric grade. ":"")+"This is an estimate; verify course eligibility and units with your school.";
       $("gpa-error").textContent=rows.length?"":"Add at least one class to calculate your GPA.";
     }
     $("gpa-build-classes").addEventListener("click",buildRows);
     $("gpa-grade").addEventListener("change",refreshGradeEightRows);
     ["gpa-scale","gpa-honors","gpa-advanced","gpa-state","gpa-school"].forEach(id=>$(id).addEventListener("input",recalculate));
+    $("gpa-state").addEventListener("change",()=>{if($("gpa-state").value==="South Carolina"){$("gpa-scale").value="sc-ugp";$("gpa-honors").value="0.5";$("gpa-advanced").value="1";}recalculate();});
+    $("gpa-scale").addEventListener("change",()=>{if($("gpa-scale").value==="sc-ugp"){$("gpa-honors").value="0.5";$("gpa-advanced").value="1";}recalculate();});
     $("gpa-class-count").addEventListener("keydown",e=>{if(e.key==="Enter")buildRows();});
     buildRows();
   })();
   </script>
-  <script defer src="version.js?v=20.4.0"></script>
+  <script defer src="version.js?v=20.5.0"></script>
 </body>
 </html>
