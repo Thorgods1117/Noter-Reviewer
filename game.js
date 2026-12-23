@@ -420,7 +420,7 @@
         <body>
           <iframe
             src="${gameUrl.href}"
-            allow="fullscreen; autoplay; gamepad"
+            allow="fullscreen; gamepad"
             allowfullscreen>
           </iframe>
         </body>
