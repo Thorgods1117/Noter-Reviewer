@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#090d16">
   <title>Arcade — Unblocked Games</title>
   <meta name="description" content="Browse and play games.">
-  <link rel="stylesheet" href="styles.css?v=20.4.4">
+  <link rel="stylesheet" href="styles.css?v=20.5.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="staff-nav.js?v=20.1.4"></script>
   <script defer src="presence.js?v=20.1.4"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="app.js?v=20.4.4-streak-star-design"></script>
+  <script defer src="app.js?v=20.5.0-streak-star-design"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 
   <style>
@@ -39,6 +39,11 @@
     @keyframes streak-flame-pulse{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.12) rotate(3deg)}}
     @keyframes streak-flame-burst{0%,100%{transform:scale(1) rotate(-5deg)}35%{transform:scale(1.2) rotate(5deg)}65%{transform:scale(1.08) rotate(-2deg)}}
     @keyframes streak-flame-legendary{0%,100%{transform:scale(1) rotate(-7deg)}25%{transform:scale(1.24) rotate(7deg)}50%{transform:scale(1.1) rotate(-5deg)}75%{transform:scale(1.3) rotate(5deg)}}
+    /* Higher streak tiers gain progressively more celebratory motion. */
+    .streak-star.streak-tier-30{animation:streak-flame-pulse 2.8s ease-in-out infinite;transform-origin:center}
+    .streak-star.streak-tier-60{animation:streak-flame-burst 2.4s ease-in-out infinite;transform-origin:center}
+    .streak-star.streak-tier-100{animation:streak-flame-legendary 2.8s ease-in-out infinite;transform-origin:center}
+    @media(prefers-reduced-motion:reduce){.streak-star.streak-tier-30,.streak-star.streak-tier-60,.streak-star.streak-tier-100{animation:none}}
     .activity-signin-note{padding:14px 0}
     .monthly-recap-open{margin-top:18px}
     .arcade-wrapped-backdrop{position:fixed;inset:0;z-index:10000;background:#050811ed;display:grid;place-items:center;padding:18px}
@@ -157,7 +162,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.4.4">ARCADE <span>v20.4.4</span></div>
+  <div class="site-version" aria-label="Website version 20.5.0">ARCADE <span>v20.5.0</span></div>
 
 <script id="arcade-theme-script">
 (() => {
@@ -169,6 +174,6 @@
   button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
 })();
 </script>
-  <script defer src="version.js?v=20.4.4"></script>
+  <script defer src="version.js?v=20.5.0"></script>
 </body>
 </html>
