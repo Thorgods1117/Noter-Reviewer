@@ -545,7 +545,7 @@
       const streak=isCurrent?(Number(latest.streak_count)||0):0;
       const startDate=streak>0?(()=>{const d=new Date(latest.activity_date+"T00:00:00");d.setDate(d.getDate()-(streak-1));return localDateString(d);})():null;
       const detailsButton=$("streak-details-button");
-      if(detailsButton){detailsButton.onclick=()=>openStreakDetails(startDate,streak);}
+      if(detailsButton){detailsButton.onclick=()=>openStreakDetails(startDate,streak);detailsButton.onkeydown=(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openStreakDetails(startDate,streak);}};}
       const flame=document.querySelector(".streak-flame");
       if(flame){
         const tier=streak>=100?100:streak>=60?60:streak>=30?30:streak>=14?14:streak>=7?7:streak>=3?3:streak>=1?1:0;
