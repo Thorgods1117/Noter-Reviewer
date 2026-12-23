@@ -149,6 +149,35 @@
 
 
 
+  function makeOriginalLibraryCard(original) {
+    const card = document.createElement("a");
+    card.className = "game-card arcade-original-card";
+    card.href = original.href;
+    const art = document.createElement("div");
+    art.className = "game-art tile-green";
+    const symbol = document.createElement("span");
+    symbol.className = "chess-home-symbol";
+    symbol.textContent = original.symbol;
+    symbol.setAttribute("aria-hidden", "true");
+    const play = document.createElement("span");
+    play.className = "play-overlay";
+    play.textContent = "PLAY " + original.name.toUpperCase() + " ↗";
+    art.append(symbol, play);
+    const details = document.createElement("div");
+    details.className = "game-card-details";
+    const title = document.createElement("h3");
+    title.textContent = "ARCADE " + original.name.toUpperCase();
+    const genre = document.createElement("span");
+    genre.className = "genre-tag";
+    genre.textContent = original.genre;
+    const tag = document.createElement("span");
+    tag.className = "arcade-original-tag";
+    tag.textContent = "ARCADE ORIGINAL";
+    details.append(title, genre, tag);
+    card.append(art, details);
+    return card;
+  }
+
   let favoritesRenderSequence = 0;
   async function renderFavorites() {
     const renderSequence = ++favoritesRenderSequence;
@@ -307,6 +336,21 @@
       const card = makeCard(row, index);
       card.classList.add("game-card-enter");
       card.style.setProperty("--card-index", index);
+      grid.append(card);
+    });
+
+    // Arcade Originals live in the main library and are identified by a tag.
+    const originals = [
+      {name:"Chess",href:"chess.html",symbol:"♞",genre:"STRATEGY · MULTIPLAYER"},
+      {name:"Pool",href:"poker.html",symbol:"🎱",genre:"BILLIARDS · PLAY NOW"}
+    ];
+    originals.forEach((original, index) => {
+      const matchesName = original.name.toLowerCase().includes(term);
+      const matchesGenre = selectedGenre === "all" || original.genre === selectedGenre;
+      if (!matchesName || !matchesGenre) return;
+      const card = makeOriginalLibraryCard(original);
+      card.classList.add("game-card-enter");
+      card.style.setProperty("--card-index", regularGames.length + index);
       grid.append(card);
     });
 
@@ -784,7 +828,7 @@
         { target: "#library", title: "YOUR FAVORITES", text: "Sign in, open any game, and press its star button. Your saved games will appear in the Your Favorites section on this page." },
         { target: "#popular-section", title: "MOST POPULAR", text: "These games are ranked by visitors who spend at least 30 seconds actively playing. You don't need an account to count." },
         { target: "#academic-section", title: "ACADEMIC GAMES", text: "Educational games appear in their own section below the regular games." },
-        { target: ".chess-feature-section", title: "ARCADE CHESS", text: "Chess is right below the Academic section. Play against the computer or challenge another player who is currently in the Chess room." },
+        { target: "#library", title: "ARCADE ORIGINALS", text: "Chess and Pool are Arcade Originals. They appear in the main game library with an Arcade Original tag." },
         { target: "#theme-toggle", title: "MAKE IT YOURS", text: "Use this button to switch between light and dark themes." },
         { target: "#community-nav", title: "JOIN THE COMMUNITY", text: "When you're signed out, this link lets you create an account or sign in. Once you're signed in, it becomes the Community tab where you can chat with other players." },
         { target: '.settings-nav[href="submit-game.html"]', title: "SUBMIT A GAME", text: "Have a game you'd like to share? Open Submit Game to send it to the staff team. It stays out of the library until a staff member reviews and approves it." },
