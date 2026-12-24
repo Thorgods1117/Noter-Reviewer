@@ -1637,3 +1637,8 @@ body.alfred-page{overflow-y:auto!important;height:auto!important}
     display: none;
   }
 }
+
+/* Custom vector artwork for ARCADE Original game cards (not emoji glyphs). */
+.original-game-artwork{display:block;width:clamp(92px,15vw,142px);height:clamp(92px,15vw,142px);overflow:visible;filter:drop-shadow(0 12px 15px #0007);transition:transform .35s ease,filter .35s ease}
+.arcade-original-card:hover .original-game-artwork,.chess-home-card:hover .original-game-artwork{transform:translateY(-5px) scale(1.045);filter:drop-shadow(0 17px 19px #0009)}
+.original-game-artwork-eight-ball{width:clamp(100px,16vw,150px);height:clamp(100px,16vw,150px)}
