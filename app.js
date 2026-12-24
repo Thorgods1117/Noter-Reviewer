@@ -414,21 +414,42 @@
       event.preventDefault();
       if(document.getElementById("staff-add-game-dialog"))return;
       const dialog=document.createElement("dialog");dialog.id="staff-add-game-dialog";dialog.className="profile-view-dialog";
-      dialog.innerHTML='<form method="dialog" class="staff-add-game-form"><h2>Add a game to ARCADE</h2><label>Game name<input id="staff-game-name" maxlength="80" required></label><label>Genre<input id="staff-game-genre" maxlength="50" required placeholder="Action, Puzzle, etc."></label><label>Game HTML code or game URL<textarea id="staff-game-source" rows="12" maxlength="1000000" required placeholder="Paste complete HTML or an https:// game link"></textarea></label><label>Or choose an HTML file<input id="staff-game-file" type="file" accept=".html,.htm,text/html"></label><label>Preview image URL (optional)<input id="staff-game-preview" type="url" placeholder="https://..."></label><label class="settings-check"><input id="staff-game-academic" type="checkbox"><span>Academic / educational game</span></label><p id="staff-game-status" class="settings-status" role="status"></p><div class="profile-view-actions"><button type="button" class="secondary-button" id="staff-game-cancel">CANCEL</button><button type="button" class="hero-button" id="staff-game-save">ADD GAME</button></div></form>';
+      dialog.innerHTML='<form method="dialog" class="staff-add-game-form"><h2>Add a game to ARCADE</h2><label>Game name<input id="staff-game-name" maxlength="80" required></label><label>Genre<input id="staff-game-genre" maxlength="50" required placeholder="Action, Puzzle, etc."></label><label>Game HTML code, game URL, or SWF file<textarea id="staff-game-source" rows="12" maxlength="1000000" placeholder="Paste complete HTML or an https:// game link"></textarea></label><label>Or choose an HTML or Flash SWF file<input id="staff-game-file" type="file" accept=".html,.htm,.swf,text/html,application/x-shockwave-flash"></label><small>HTML files: up to 1 MB. SWF files: up to 8 MB.</small><label>Preview image URL (optional)<input id="staff-game-preview" type="url" placeholder="https://..."></label><label class="settings-check"><input id="staff-game-academic" type="checkbox"><span>Academic / educational game</span></label><p id="staff-game-status" class="settings-status" role="status"></p><div class="profile-view-actions"><button type="button" class="secondary-button" id="staff-game-cancel">CANCEL</button><button type="button" class="hero-button" id="staff-game-save">ADD GAME</button></div></form>';
       document.body.append(dialog);dialog.showModal();
       const source=dialog.querySelector("#staff-game-source"),file=dialog.querySelector("#staff-game-file"),status=dialog.querySelector("#staff-game-status");
-      file.addEventListener("change",async()=>{const f=file.files?.[0];if(!f)return;if(f.size>1000000){status.textContent="HTML files must be 1 MB or smaller.";file.value="";return;}source.value=await f.text();});
+      let selectedSwf=null;
+      file.addEventListener("change",async()=>{const f=file.files?.[0];if(!f)return;selectedSwf=null;source.value="";
+        if(/\.swf$/i.test(f.name)){
+          if(f.size>8*1024*1024){status.textContent="SWF files must be 8 MB or smaller.";file.value="";return;}
+          selectedSwf=f;status.textContent=f.name+" selected ("+(f.size/1024/1024).toFixed(2)+" MB).";return;
+        }
+        if(!/\.html?$/i.test(f.name)||f.size>1000000){status.textContent=f.size>1000000?"HTML files must be 1 MB or smaller.":"Choose an .html, .htm, or .swf file.";file.value="";return;}
+        source.value=await f.text();status.textContent=f.name+" loaded.";
+      });
+      source.addEventListener("input",()=>{selectedSwf=null;file.value="";});
       dialog.querySelector("#staff-game-cancel").addEventListener("click",()=>{dialog.close();dialog.remove();});
       dialog.querySelector("#staff-game-save").addEventListener("click",async buttonEvent=>{
         const button=buttonEvent.currentTarget;const name=dialog.querySelector("#staff-game-name").value.trim(),genre=dialog.querySelector("#staff-game-genre").value.trim(),gameSource=source.value.trim(),preview=dialog.querySelector("#staff-game-preview").value.trim();
-        if(!name||!genre||!gameSource){status.textContent="Complete the name, genre, and game code or URL.";return;}
+        if(!name||!genre||(!gameSource&&!selectedSwf)){status.textContent="Complete the name, genre, and provide game HTML, a URL, or an SWF file.";return;}
         if(gameSource.length>1000000){status.textContent="Game code must be 1 MB or smaller.";return;}
-        if(/^https?:\/\//i.test(gameSource)===false && !/<html[\s>]|<!doctype html|<body[\s>]/i.test(gameSource)){status.textContent="Paste a complete HTML game or a valid http(s) game link.";return;}
-        button.disabled=true;status.textContent="Adding game...";
-        const {data,error}=await client.rpc("add_game_to_library",{p_game_name:name,p_genre:genre,p_game_source:gameSource,p_preview:preview||null,p_academic:dialog.querySelector("#staff-game-academic").checked});
-        if(error){status.textContent=error.message||"Could not add the game.";button.disabled=false;return;}
-        status.textContent="Game added successfully (ID "+data+"). Refresh the homepage to see it.";
-        button.textContent="ADDED";
+        if(!selectedSwf&&gameSource&&!/^https?:\/\//i.test(gameSource)&&!/<html[\s>]|<!doctype html|<body[\s>]/i.test(gameSource)){status.textContent="Paste a complete HTML game or a valid http(s) game link.";return;}
+        if(preview&&!/^https?:\/\//i.test(preview)){status.textContent="Preview must be a valid http(s) URL.";return;}
+        button.disabled=true;
+        try{
+          let finalSource=gameSource;
+          if(selectedSwf){
+            status.textContent="Uploading SWF file...";
+            const path="games/"+crypto.randomUUID()+".swf";
+            const {error:uploadError}=await client.storage.from("arcade-game-files").upload(path,selectedSwf,{contentType:"application/x-shockwave-flash",cacheControl:"3600",upsert:false});
+            if(uploadError)throw uploadError;
+            finalSource=client.storage.from("arcade-game-files").getPublicUrl(path).data.publicUrl;
+          }
+          status.textContent="Adding game...";
+          const {data,error}=await client.rpc("add_game_to_library",{p_game_name:name,p_genre:genre,p_game_source:finalSource,p_preview:preview||null,p_academic:dialog.querySelector("#staff-game-academic").checked});
+          if(error)throw error;
+          status.textContent="Game added successfully (ID "+data+"). Refresh the homepage to see it.";
+          button.textContent="ADDED";
+        }catch(error){status.textContent=error.message||"Could not add the game.";button.disabled=false;}
       });
     });
   }
