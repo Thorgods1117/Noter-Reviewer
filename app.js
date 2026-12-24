@@ -438,6 +438,12 @@
     const {data:profile}=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();
     if(!["owner","admin","moderator","co-designer"].includes(profile?.role))return;
     canManageGames = true;
+    // The staff role check can finish after the first library render. Rebuild
+    // every card collection now so delete controls appear in the main and
+    // Academic grids as well as Favorites and Popular.
+    render();
+    renderFavorites();
+    renderPopularGames();
     grid.addEventListener("click",event=>{
       const tile=event.target.closest(".coming-soon-card");if(!tile)return;
       event.preventDefault();
