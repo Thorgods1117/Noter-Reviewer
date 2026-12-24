@@ -549,7 +549,7 @@
       const flame=document.querySelector(".streak-flame");
       if(flame){
         const tier=streak>=100?100:streak>=60?60:streak>=30?30:streak>=14?14:streak>=7?7:streak>=3?3:streak>=1?1:0;
-        const symbols={0:"✧",1:"✦",3:"★",7:"✷",14:"✹",30:"✴",60:"✺",100:"★"};
+        const symbols={0:"✧",1:"✦",3:"★",7:"✷",14:"✹",30:"✴",60:"★",100:"★"};
         const sizes={0:30,1:32,3:36,7:40,14:44,30:48,60:52,100:56};
         flame.textContent=symbols[tier];
         flame.style.setProperty("--flame-size",sizes[tier]+"px");
@@ -573,7 +573,7 @@
       {days:7,name:"Blazing",symbol:"✷",detail:"One full week of consistency."},
       {days:14,name:"Inferno",symbol:"✹",detail:"Two weeks of activity."},
       {days:30,name:"Flamekeeper",symbol:"✴",detail:"A full month of consistency."},
-      {days:60,name:"Solar",symbol:"✺",detail:"Two months of dedication."},
+      {days:60,name:"Solar",symbol:"★",detail:"Two months of dedication."},
       {days:100,name:"Legendary",symbol:"★",detail:"The 100-day milestone."}
     ];
     const currentTier=[...tiers].reverse().find(t=>streak>=t.days);
