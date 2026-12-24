@@ -336,7 +336,7 @@
   function isSwfUrl(value) {
     if (typeof value !== "string" || !value.trim()) return false;
     try {
-      return /\\.swf$/i.test(new URL(value.trim(), location.href).pathname);
+      return /\.swf$/i.test(new URL(value.trim(), location.href).pathname);
     } catch (_) {
       return false;
     }
@@ -355,7 +355,7 @@
     ruffle-player{display:block;width:100%;height:100%}
     #ruffle-error{display:none;max-width:680px;margin:24px;padding:20px;color:#fff;background:#251b24;border:1px solid #a65b72;border-radius:10px;font:14px/1.5 system-ui,sans-serif}
   </style>
-  <script src="https://unpkg.com/@ruffle-rs/ruffle"><\\/script>
+  <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
 </head>
 <body>
   <div id="ruffle-host"></div>
@@ -379,7 +379,7 @@
         document.getElementById("ruffle-error").style.display = "block";
       }
     });
-  <\\/script>
+  </script>
 </body>
 </html>`;
   }
@@ -539,7 +539,7 @@
         if (openTabButton) openTabButton.disabled = true;
         return;
       }
-      if (!["http:", "https:"].includes(swfUrl.protocol) || !/\\.swf$/i.test(swfUrl.pathname)) {
+      if (!["http:", "https:"].includes(swfUrl.protocol) || !/\.swf$/i.test(swfUrl.pathname)) {
         showError("The SWF source must be a valid HTTP or HTTPS URL ending in .swf.");
         if (openTabButton) openTabButton.disabled = true;
         return;
