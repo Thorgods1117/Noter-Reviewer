@@ -528,6 +528,10 @@
     if (!session?.user) return;
     let {data:latest,error}=await client.from("user_activity_daily").select("activity_date,streak_count").eq("user_id",session.user.id).order("activity_date",{ascending:false}).limit(1).maybeSingle();
     if(error)console.warn("Could not load your daily streak:",error.message);
+    const {data:streakProgress,error:progressError}=await client.from("arcade_streak_progress").select("highest_streak,black_hole").eq("user_id",session.user.id).maybeSingle();
+    if(progressError)console.warn("Could not load permanent streak milestone:",progressError.message);
+    const highestStreak=Number(streakProgress?.highest_streak)||0;
+    const holeMode=streakProgress?.black_hole===true?"black":"white";
     const {data:ownProfile}=await client.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
     if(ownProfile?.role==="tester"){
       const {data:testerStreaks, error:streakError}=await client.rpc("get_tester_streaks");
@@ -545,16 +549,16 @@
       const streak=isCurrent?(Number(latest.streak_count)||0):0;
       const startDate=streak>0?(()=>{const d=new Date(latest.activity_date+"T00:00:00");d.setDate(d.getDate()-(streak-1));return localDateString(d);})():null;
       const detailsButton=$("streak-details-button");
-      if(detailsButton){detailsButton.onclick=()=>openStreakDetails(startDate,streak);detailsButton.onkeydown=(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openStreakDetails(startDate,streak);}};}
+      if(detailsButton){detailsButton.onclick=()=>openStreakDetails(startDate,streak,highestStreak,holeMode);detailsButton.onkeydown=(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openStreakDetails(startDate,streak,highestStreak,holeMode);}};}
       const flame=document.querySelector(".streak-flame");
       if(flame){
-        const tier=streak>=100?100:streak>=60?60:streak>=30?30:streak>=14?14:streak>=7?7:streak>=3?3:streak>=1?1:0;
-        const symbols={0:"✧",1:"✦",3:"★",7:"✷",14:"✹",30:"✴",60:"★",100:"★"};
-        const sizes={0:30,1:32,3:36,7:40,14:44,30:48,60:52,100:56};
+        const tier=highestStreak>=200?200:streak>=100?100:streak>=60?60:streak>=30?30:streak>=14?14:streak>=7?7:streak>=3?3:streak>=1?1:0;
+        const symbols={0:"✧",1:"✦",3:"★",7:"✷",14:"✹",30:"✴",60:"★",100:"★",200:"●"};
+        const sizes={0:30,1:32,3:36,7:40,14:44,30:48,60:52,100:56,200:56};
         flame.textContent=symbols[tier];
         flame.style.setProperty("--flame-size",sizes[tier]+"px");
-        flame.className="streak-flame streak-star streak-tier-"+tier;
-        const tierNames={1:"First Spark",3:"Kindled",7:"Blazing",14:"Inferno",30:"Flamekeeper",60:"Solar",100:"Legendary"};
+        flame.className="streak-flame streak-star streak-tier-"+tier+(tier===200?" streak-hole-"+holeMode:"");
+        const tierNames={1:"First Spark",3:"Kindled",7:"Blazing",14:"Inferno",30:"Flamekeeper",60:"Solar",100:"Legendary",200:holeMode==="black"?"Black Hole":"White Hole"};
         flame.setAttribute("aria-label",streak+" day streak"+(tier?", "+tierNames[tier]+" tier":""));
       }
     }
@@ -565,7 +569,7 @@
     await maybeShowMonthlyRecap(client,session);
   }
 
-  function openStreakDetails(startDate, streak) {
+  function openStreakDetails(startDate, streak, highestStreak=streak, holeMode="white") {
     document.getElementById("streak-info-backdrop")?.remove();
     const tiers=[
       {days:1,name:"First Spark",symbol:"✦",detail:"Your streak has begun."},
@@ -574,13 +578,15 @@
       {days:14,name:"Inferno",symbol:"✹",detail:"Two weeks of activity."},
       {days:30,name:"Flamekeeper",symbol:"✴",detail:"A full month of consistency."},
       {days:60,name:"Solar",symbol:"★",detail:"Two months of dedication."},
-      {days:100,name:"Legendary",symbol:"★",detail:"The 100-day milestone."}
+      {days:100,name:"Legendary",symbol:"★",detail:"The 100-day milestone."},
+      {days:200,name:holeMode==="black"?"Black Hole":"White Hole",symbol:"●",detail:"A permanent reward. Once earned, it stays unlocked even if you miss a day."}
     ];
-    const currentTier=[...tiers].reverse().find(t=>streak>=t.days);
+    const currentTier=[...tiers].filter(t=>t.days<200).reverse().find(t=>streak>=t.days);
+    const holeName=holeMode==="black"?"Black Hole":"White Hole";
     const dateLabel=startDate?new Date(startDate+"T00:00:00").toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"Not started yet";
     const backdrop=document.createElement("div");
     backdrop.id="streak-info-backdrop";backdrop.className="streak-info-backdrop";
-    backdrop.innerHTML='<section class="streak-info-card" role="dialog" aria-modal="true" aria-labelledby="streak-info-title"><div class="streak-info-head"><h2 id="streak-info-title">Your streak &amp; star tiers</h2><button class="streak-info-close" type="button" aria-label="Close">CLOSE ✕</button></div><div class="streak-start-date"><strong>Streak started:</strong> '+dateLabel+'<br><strong>Current streak:</strong> '+streak+' '+(streak===1?"day":"days")+(currentTier?' · '+currentTier.name+' tier':'')+'</div><p>Keep playing on consecutive days while signed in to reach the next tier. Missing a day resets the active streak.</p><h3>Star tiers</h3><div class="streak-tier-list">'+tiers.map(t=>'<div class="streak-tier-row '+(streak>=t.days?'streak-tier-current':'streak-tier-locked')+'"><span class="streak-tier-symbol" aria-hidden="true">'+t.symbol+'</span><span class="streak-tier-info"><strong>'+t.name+' · '+t.days+' '+(t.days===1?'day':'days')+'</strong><small>'+t.detail+(streak>=t.days?' · Unlocked':' · Locked')+'</small></span><span class="streak-tier-lock" aria-label="'+(streak>=t.days?'Unlocked':'Locked')+'">'+(streak>=t.days?'✓':'🔒')+'</span></div>').join("")+'</div></section>';
+    backdrop.innerHTML='<section class="streak-info-card" role="dialog" aria-modal="true" aria-labelledby="streak-info-title"><div class="streak-info-head"><h2 id="streak-info-title">Your streak &amp; star tiers</h2><button class="streak-info-close" type="button" aria-label="Close">CLOSE ✕</button></div><div class="streak-start-date"><strong>Streak started:</strong> '+dateLabel+'<br><strong>Current streak:</strong> '+streak+' '+(streak===1?"day":"days")+(currentTier?' · '+currentTier.name+' tier':'')+'<br><strong>Best streak:</strong> '+highestStreak+' days</div><p>Your regular streak resets if you miss a day. The 200-day '+holeName+' reward is permanent once unlocked and never disappears.</p><h3>Streak tiers</h3><div class="streak-tier-list">'+tiers.map(t=>{const unlocked=t.days===200?highestStreak>=200:streak>=t.days;return '<div class="streak-tier-row '+(unlocked?'streak-tier-current':'streak-tier-locked')+'"><span class="streak-tier-symbol" aria-hidden="true">'+t.symbol+'</span><span class="streak-tier-info"><strong>'+t.name+' · '+t.days+' '+(t.days===1?'day':'days')+'</strong><small>'+t.detail+(unlocked?' · Unlocked':' · Locked')+'</small></span><span class="streak-tier-lock" aria-label="'+(unlocked?'Unlocked':'Locked')+'">'+(unlocked?'✓':'🔒')+'</span></div>';}).join("")+'</div></section>';
     document.body.append(backdrop);
     const close=()=>backdrop.remove();
     backdrop.querySelector(".streak-info-close").addEventListener("click",close);
