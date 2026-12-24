@@ -57,8 +57,8 @@
         <input id="submission-url" type="url" placeholder="https://example.com/game">
         <div class="submission-code-heading"><label for="submission-code">Game HTML code (optional)</label><small>You can paste HTML or choose an .html file. You only need to provide the game name, genre, and description; a link or code is optional.</small></div>
         <input id="submission-file" type="file" accept=".html,.htm,text/html">
-        <textarea id="submission-code" class="submission-code-input" rows="10" maxlength="1000000" spellcheck="false" placeholder="Paste the complete HTML game code here (optional)..."></textarea>
-        <p id="submission-code-count" class="settings-help">0 / 1,000,000 characters</p>
+        <textarea id="submission-code" class="submission-code-input" rows="10" maxlength="8388608" spellcheck="false" placeholder="Paste the complete HTML game code here (optional)..."></textarea>
+        <p id="submission-code-count" class="settings-help">0 / 8 MB (8,388,608 characters max)</p>
         <label class="submission-confirm"><input id="submission-confirm" type="checkbox" required><span>I have permission to submit this game and understand it will be checked by ARCADE staff before it can be published.</span></label>
         <button id="submit-game-button" class="hero-button" type="submit">SEND FOR REVIEW ↗</button>
       </form>
