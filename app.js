@@ -587,6 +587,14 @@
             <path d="M 0 58 C 39 53 59 55 90 57 C 121 59 145 54 180 48" stroke="#fff0a0" stroke-width="1.1" opacity=".95"/>
             <path d="M 0 62 C 42 57 61 58 90 60 C 120 62 145 57 180 52" stroke="#ffd05a" stroke-width="1.2" opacity=".9"/>
             <path d="M 0 55 C 38 51 60 52 90 54 C 121 56 147 51 180 46" stroke="#fff8d4" stroke-width=".65" opacity=".9"/>
+            <path d="M 0 49 C 35 45 61 48 90 50 C 120 52 148 46 180 41" stroke="#ffb13a" stroke-width=".75" opacity=".72"/>
+            <path d="M 0 52 C 36 48 60 50 90 52 C 120 54 148 49 180 44" stroke="#fff0a0" stroke-width=".55" opacity=".82"/>
+            <path d="M 0 54 C 38 50 61 52 90 54 C 120 56 146 51 180 46" stroke="#ffcf61" stroke-width=".8" opacity=".8"/>
+            <path d="M 0 57 C 38 53 60 55 90 57 C 120 59 146 54 180 49" stroke="#fff8d4" stroke-width=".55" opacity=".88"/>
+            <path d="M 0 60 C 39 56 61 57 90 59 C 120 61 146 56 180 51" stroke="#ffb13a" stroke-width=".7" opacity=".8"/>
+            <path d="M 0 64 C 40 60 62 60 90 62 C 120 64 146 59 180 55" stroke="#ffe18a" stroke-width=".6" opacity=".76"/>
+            <path d="M 4 67 C 42 63 64 64 90 65 C 119 67 145 62 176 58" stroke="#ff9a24" stroke-width=".65" opacity=".68"/>
+            <path d="M 0 46 C 35 43 59 45 90 47 C 121 49 148 43 180 39" stroke="#ffd36a" stroke-width=".45" opacity=".62"/>
           </g>
           <g clip-path="url(#bh-front)" fill="none" stroke-linecap="round" filter="url(#bh-glow)">
             <path d="M 66 72 C 73 88 82 94 90 94 C 98 94 107 88 114 72" stroke="url(#bh-ring)" stroke-width="2.6"/>
