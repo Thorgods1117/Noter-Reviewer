@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const cfg = window.SUPABASE_CONFIG || {};
   const staffRoles = ["admin", "moderator", "owner", "co-designer"];
-  const MAX_CODE = 8388608;
+  const MAX_CODE = 8388608;\n  const MAX_SWF = 8388608;\n  let selectedSwfFile = null;
   if (!window.supabase || !cfg.url || !cfg.anonKey) {
     $("submit-signin").classList.remove("hidden");
     $("submit-signin").querySelector(".settings-help").textContent = "The account service is not configured. Please try again later.";
