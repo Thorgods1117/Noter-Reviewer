@@ -333,6 +333,57 @@
     return { html: value };
   }
 
+  function isSwfUrl(value) {
+    if (typeof value !== "string" || !value.trim()) return false;
+    try {
+      return /\\.swf$/i.test(new URL(value.trim(), location.href).pathname);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function prepareRuffleHtml(swfUrl) {
+    const safeUrl = JSON.stringify(swfUrl).replace(/</g, "\\u003c");
+    return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    html,body,#ruffle-host{width:100%;height:100%;margin:0;overflow:hidden;background:#080b14}
+    #ruffle-host{display:flex;align-items:center;justify-content:center}
+    ruffle-player{display:block;width:100%;height:100%}
+    #ruffle-error{display:none;max-width:680px;margin:24px;padding:20px;color:#fff;background:#251b24;border:1px solid #a65b72;border-radius:10px;font:14px/1.5 system-ui,sans-serif}
+  </style>
+  <script src="https://unpkg.com/@ruffle-rs/ruffle"><\\/script>
+</head>
+<body>
+  <div id="ruffle-host"></div>
+  <div id="ruffle-error" role="alert">Ruffle couldn't load this SWF file. Check that the file is reachable, allows cross-origin requests, and is supported by Ruffle.</div>
+  <script>
+    window.RufflePlayer = window.RufflePlayer || {};
+    window.RufflePlayer.config = { autoplay: "on", unmuteOverlay: "visible" };
+    window.addEventListener("load", () => {
+      try {
+        const ruffle = window.RufflePlayer.newest();
+        const player = ruffle.createPlayer();
+        player.style.width = "100%";
+        player.style.height = "100%";
+        document.getElementById("ruffle-host").appendChild(player);
+        player.ruffle().load(${safeUrl}).catch(error => {
+          console.error("Ruffle could not load the SWF:", error);
+          document.getElementById("ruffle-error").style.display = "block";
+        });
+      } catch (error) {
+        console.error("Ruffle initialization failed:", error);
+        document.getElementById("ruffle-error").style.display = "block";
+      }
+    });
+  <\\/script>
+</body>
+</html>`;
+  }
+
   function prepareHtml(source) {
     const marker = "/* ARCADE-JS-GAME */";
 
@@ -372,6 +423,14 @@
 
     if (!newTab) {
       alert("Pop-up blocked. Please allow pop-ups for this website.");
+      return;
+    }
+
+    // Flash games are played through Ruffle rather than the browser's native SWF handling.
+    if (currentGame.swf) {
+      newTab.document.open();
+      newTab.document.write(prepareRuffleHtml(currentGame.swf));
+      newTab.document.close();
       return;
     }
 
@@ -445,18 +504,22 @@
     ]);
 
     const payload = extractGamePayload(rawCode);
-
     const html = payload.html || payload.htmlCode || payload.gameHtml || payload.content || "";
     const url = payload.url || payload.src || payload.gameUrl || payload.iframeUrl || "";
+    const swf = field(row, ["game_swf_url", "Game SWF URL", "SWF URL", "swf_url"]) ||
+      payload.swf || payload.swfUrl || payload.swf_url ||
+      (isSwfUrl(url) ? url : "") ||
+      (isSwfUrl(rawCode) ? rawCode : "");
 
     currentGame = {
       html: typeof html === "string" ? html : "",
       url: typeof url === "string" ? url : "",
+      swf: typeof swf === "string" ? swf.trim() : "",
       name: titleEl.textContent
     };
 
     if (openTabButton) {
-      openTabButton.disabled = !(currentGame.html.trim() || currentGame.url.trim());
+      openTabButton.disabled = !(currentGame.html.trim() || currentGame.url.trim() || currentGame.swf);
     }
 
     loading.classList.remove("hidden");
@@ -466,6 +529,26 @@
     frame.onerror = () => showError("The game preview could not be loaded. Try opening it in a new tab.");
 
     frame.setAttribute("allow", "fullscreen; autoplay; gamepad; clipboard-read; clipboard-write");
+
+    if (currentGame.swf) {
+      let swfUrl;
+      try {
+        swfUrl = new URL(currentGame.swf, location.href);
+      } catch (_) {
+        showError("The SWF file URL in Supabase is invalid.");
+        if (openTabButton) openTabButton.disabled = true;
+        return;
+      }
+      if (!["http:", "https:"].includes(swfUrl.protocol) || !/\\.swf$/i.test(swfUrl.pathname)) {
+        showError("The SWF source must be a valid HTTP or HTTPS URL ending in .swf.");
+        if (openTabButton) openTabButton.disabled = true;
+        return;
+      }
+      currentGame.swf = swfUrl.href;
+      frame.removeAttribute("sandbox");
+      frame.srcdoc = prepareRuffleHtml(currentGame.swf);
+      return;
+    }
 
     if (currentGame.html.trim()) {
       frame.removeAttribute("sandbox");
@@ -496,7 +579,7 @@
       return;
     }
 
-    showError('No game HTML or URL was found. Check the "Game Code HTML" column in Supabase.');
+    showError('No game HTML, game URL, or SWF file URL was found. Add a public SWF URL to the game_swf_url column in Supabase.');
     if (openTabButton) openTabButton.disabled = true;
   }
 
