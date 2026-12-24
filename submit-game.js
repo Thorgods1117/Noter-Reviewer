@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const cfg = window.SUPABASE_CONFIG || {};
   const staffRoles = ["admin", "moderator", "owner", "co-designer"];
-  const MAX_CODE = 1000000;
+  const MAX_CODE = 8388608;
   if (!window.supabase || !cfg.url || !cfg.anonKey) {
     $("submit-signin").classList.remove("hidden");
     $("submit-signin").querySelector(".settings-help").textContent = "The account service is not configured. Please try again later.";
@@ -127,7 +127,7 @@
   }
 
   $("submission-code").addEventListener("input", event => {
-    $("submission-code-count").textContent = event.target.value.length.toLocaleString() + " / 1,000,000 characters";
+    $("submission-code-count").textContent = event.target.value.length.toLocaleString() + " / 8 MB (8,388,608 characters max)";
   });
   $("submission-file").addEventListener("change", async event => {
     const file = event.target.files?.[0];
@@ -136,7 +136,7 @@
       setStatus("submission-status", "Please choose an .html or .htm file.", true); event.target.value = ""; return;
     }
     if (file.size > MAX_CODE) {
-      setStatus("submission-status", "That file is larger than 1 MB. Please use a smaller HTML file.", true); event.target.value = ""; return;
+      setStatus("submission-status", "That file is larger than 8 MB. Please use a smaller HTML file.", true); event.target.value = ""; return;
     }
     $("submission-code").value = await file.text();
     $("submission-code").dispatchEvent(new Event("input"));
@@ -149,7 +149,7 @@
     const code = $("submission-code").value.trim();
     const gameUrl = $("submission-url").value.trim();
     const preview = $("submission-preview").value.trim();
-    if (code.length > MAX_CODE) return setStatus("submission-status", "The HTML code must be 1 MB or smaller.", true);
+    if (code.length > MAX_CODE) return setStatus("submission-status", "The HTML code must be 8 MB or smaller.", true);
     if (gameUrl && !/^https?:\/\//i.test(gameUrl)) return setStatus("submission-status", "The game link must use an http:// or https:// address.", true);
     if (preview && !/^https?:\/\//i.test(preview)) return setStatus("submission-status", "The preview image must use an http:// or https:// address.", true);
     const button = $("submit-game-button"); button.disabled = true;
@@ -169,7 +169,7 @@
     if (error) setStatus("submission-status", error.message || "Could not submit this game.", true);
     else {
       $("game-submission-form").reset();
-      $("submission-code-count").textContent = "0 / 1,000,000 characters";
+      $("submission-code-count").textContent = "0 / 8 MB (8,388,608 characters max)";
       setStatus("submission-status", "Submitted! Your game is waiting for staff review. Approval does not publish it automatically.");
       await loadSubmissions();
     }
