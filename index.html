@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.10.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.11.0">
   <title>Arcade — Unblocked Games</title>
   <meta name="description" content="Browse and play games.">
-  <link rel="stylesheet" href="styles.css?v=20.10.0">
+  <link rel="stylesheet" href="styles.css?v=20.11.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="staff-nav.js?v=20.1.4"></script>
   <script defer src="presence.js?v=20.1.4"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="app.js?v=20.10.0-tier-specific-glows"></script>
+  <script defer src="app.js?v=20.11.0-fiery-60-star"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 
   <style>
@@ -34,7 +34,10 @@
     .streak-star.streak-tier-7{color:#ffe29a;text-shadow:0 0 5px #ffd15b,0 0 14px #e9a72a99;filter:drop-shadow(0 0 7px #ffc247aa)}
     .streak-star.streak-tier-14{color:#ffc0a0;text-shadow:0 0 6px #ff9a70,0 0 15px #ed603f99;filter:drop-shadow(0 0 8px #ff805eaa)}
     .streak-star.streak-tier-30{color:#ffc0e7;text-shadow:0 0 6px #ff79ce,0 0 17px #d84babaa;filter:drop-shadow(0 0 9px #ed69cbaa)}
-    .streak-star.streak-tier-60{color:#d5c2ff;text-shadow:0 0 7px #a987ff,0 0 18px #754debbb;filter:drop-shadow(0 0 10px #9b78ffaa)}
+    .streak-star.streak-tier-60{position:relative;isolation:isolate;color:#b99aff;background:linear-gradient(180deg,#fff3ff 2%,#d9baff 24%,#a77aff 52%,#7447e8 78%,#4220a8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 5px #d5b5ff) drop-shadow(0 0 12px #9b65ff) drop-shadow(0 0 20px #713ce899)}
+    .streak-star.streak-tier-60::before,.streak-star.streak-tier-60::after{position:absolute;z-index:-1;display:block;pointer-events:none;-webkit-text-fill-color:#f0dcff;color:#f0dcff;font-family:Georgia,serif;text-shadow:0 0 5px #e4c5ff,0 0 12px #a77aff,0 0 20px #7544ed;line-height:1}
+    .streak-star.streak-tier-60::before{content:"✦";font-size:19px;top:0;left:-8px;animation:streak-star-orbit 3.2s ease-in-out infinite}
+    .streak-star.streak-tier-60::after{content:"✧";font-size:23px;right:-8px;bottom:0;animation:streak-star-twinkle 1.8s ease-in-out infinite}
     .streak-star.streak-tier-100{position:relative;isolation:isolate;color:#ff9b32;font-family:Georgia,serif;font-size:54px!important;line-height:1;background:linear-gradient(180deg,#fffbd0 2%,#ffe36a 24%,#ffad36 52%,#f45b27 78%,#c92c20 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 5px #ffd34f) drop-shadow(0 0 12px #ff762e) drop-shadow(0 0 20px #e83e2488)}
     .streak-star.streak-tier-100::before,.streak-star.streak-tier-100::after{position:absolute;z-index:-1;display:block;pointer-events:none;-webkit-text-fill-color:#ffe99a;color:#ffe99a;font-family:Georgia,serif;text-shadow:0 0 5px #ffe36a,0 0 12px #ff8a32,0 0 20px #ed492b;line-height:1}
     .streak-star.streak-tier-100::before{content:"✦";font-size:17px;top:2px;left:1px;animation:streak-star-orbit 3.2s ease-in-out infinite}
@@ -50,7 +53,7 @@
     .streak-star.streak-tier-60{animation:streak-flame-burst 2.4s ease-in-out infinite;transform-origin:center}
     @keyframes streak-fire-star{0%,100%{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 3px #ffb52e) drop-shadow(0 0 8px #f04422)}25%{transform:scale(1.08) rotate(2deg);filter:drop-shadow(0 0 6px #ffe36a) drop-shadow(0 0 15px #ff5b25)}50%{transform:scale(1.03) rotate(-2deg);filter:drop-shadow(0 0 4px #ff9b32) drop-shadow(0 0 12px #ed351f)}75%{transform:scale(1.1) rotate(3deg);filter:drop-shadow(0 0 7px #ffe36a) drop-shadow(0 0 17px #ff5b25)}}
     .streak-star.streak-tier-100{animation:streak-fire-star 1.8s ease-in-out infinite;transform-origin:center}
-    @media(prefers-reduced-motion:reduce){.streak-star.streak-tier-30,.streak-star.streak-tier-60,.streak-star.streak-tier-100,.streak-star.streak-tier-100::before,.streak-star.streak-tier-100::after{animation:none}}
+    @media(prefers-reduced-motion:reduce){.streak-star.streak-tier-30,.streak-star.streak-tier-60,.streak-star.streak-tier-60::before,.streak-star.streak-tier-60::after,.streak-star.streak-tier-100,.streak-star.streak-tier-100::before,.streak-star.streak-tier-100::after{animation:none}}
     .activity-signin-note{padding:14px 0}
     .monthly-recap-open{margin-top:18px}
     .arcade-wrapped-backdrop{position:fixed;inset:0;z-index:10000;background:#050811ed;display:grid;place-items:center;padding:18px}
@@ -169,7 +172,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.10.0">ARCADE <span>v20.10.0</span></div>
+  <div class="site-version" aria-label="Website version 20.11.0">ARCADE <span>v20.11.0</span></div>
 
 <script id="arcade-theme-script">
 (() => {
@@ -181,6 +184,6 @@
   button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
 })();
 </script>
-  <script defer src="version.js?v=20.10.0"></script>
+  <script defer src="version.js?v=20.11.0"></script>
 </body>
 </html>
