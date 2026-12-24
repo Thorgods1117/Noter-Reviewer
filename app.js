@@ -145,7 +145,9 @@
     details.append(title, genre);
     link.append(art, details);
 
-    if (canManageGames) {
+    let showDeleteButtons = true;
+    try { showDeleteButtons = localStorage.getItem("arcade-show-game-delete-buttons") !== "no"; } catch (_) {}
+    if (canManageGames && showDeleteButtons) {
       const deleteButton = document.createElement("button");
       deleteButton.type = "button";
       deleteButton.className = "game-card-delete";
