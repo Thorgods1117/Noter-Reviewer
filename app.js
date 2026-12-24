@@ -549,6 +549,8 @@
       const protectedHoleUnlocked=holeStreak>=200;
       const displayedStreak=protectedHoleUnlocked?holeStreak:activeStreak;
       $("my-streak-value").textContent=displayedStreak+" "+(displayedStreak===1?"DAY":"DAYS");
+      const streakLabel=streakCard.querySelector(".eyebrow");
+      if(streakLabel)streakLabel.textContent=protectedHoleUnlocked?"YOUR PROTECTED HOLE STREAK":"YOUR DAILY STREAK";
       $("my-streak-caption").textContent=protectedHoleUnlocked
         ?"Your 200-day Hole streak is protected. Missed days pause it; each new active day adds one."
         :isCurrent?"Keep playing on consecutive days to grow your streak.":"Play a game while signed in today to start a new streak.";
@@ -565,7 +567,7 @@
         flame.style.setProperty("--flame-size",sizes[tier]+"px");
         flame.className="streak-flame streak-star streak-tier-"+tier+(tier===200?" streak-hole-"+holeMode:"");
         const tierNames={1:"First Spark",3:"Kindled",7:"Blazing",14:"Inferno",30:"Flamekeeper",60:"Solar",100:"Legendary",200:holeMode==="black"?"Black Hole":"White Hole"};
-        flame.setAttribute("aria-label",streak+" day streak"+(tier?", "+tierNames[tier]+" tier":""));
+        flame.setAttribute("aria-label",(tier===200?holeStreak:streak)+" day streak"+(tier?", "+tierNames[tier]+" tier":""));
       }
     }
     if(!window.__arcadeDailyCheckTimer){
