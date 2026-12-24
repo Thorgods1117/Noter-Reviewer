@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.12.9">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.13.0">
   <title>Arcade — Unblocked Games</title>
   <meta name="description" content="Browse and play games.">
-  <link rel="stylesheet" href="styles.css?v=20.12.9">
+  <link rel="stylesheet" href="styles.css?v=20.13.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="staff-nav.js?v=20.1.4"></script>
   <script defer src="presence.js?v=20.1.4"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="app.js?v=20.12.9-streak-syntax-fix"></script>
+  <script defer src="app.js?v=20.13.0-streak-syntax-fix"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 
   <style>
@@ -49,9 +49,14 @@
     .streak-star.streak-tier-200.streak-hole-white::before{z-index:2;border:3px solid #eafaff;box-shadow:0 0 7px #fff,0 0 16px #9cecff,0 0 29px #7b8dff,inset 0 0 8px #b4f2ff;transform:rotate(-28deg)}
     .streak-star.streak-tier-200.streak-hole-white::after{z-index:1;background:radial-gradient(circle,#fff 0 24%,#efffff 39%,#a9eaff 62%,#8d78ff 78%,transparent 100%);box-shadow:0 0 12px #fff,0 0 27px #8feaff,0 0 42px #9a78ff}
     .streak-star.streak-tier-200.streak-hole-black{font-size:0!important;filter:drop-shadow(0 0 5px #d87928)}
-    .streak-black-hole-image{position:absolute;left:50%;top:50%;width:154px;height:auto;max-width:none;transform:translate(-50%,-50%);object-fit:contain;filter:drop-shadow(0 0 6px #ff9b3e);animation:streak-black-hole-breathe 3.8s ease-in-out infinite}
-    @keyframes streak-black-hole-breathe{0%,100%{filter:drop-shadow(0 0 5px #ff9b3e) brightness(.96);transform:translate(-50%,-50%) scale(1)}50%{filter:drop-shadow(0 0 12px #ffb75e) brightness(1.08);transform:translate(-50%,-50%) scale(1.025)}}
-    @media(prefers-reduced-motion:reduce){.streak-black-hole-image{animation:none}}
+    .streak-black-hole-image{position:absolute;left:50%;top:50%;width:154px;height:auto;max-width:none;transform:translate(-50%,-50%);object-fit:contain;mix-blend-mode:screen;filter:drop-shadow(0 0 6px #ff9b3e);animation:streak-black-hole-breathe 4s ease-in-out infinite}
+    .streak-star.streak-tier-200.streak-hole-black{isolation:isolate;background:transparent!important}
+    .streak-star.streak-tier-200.streak-hole-black::before{content:"";position:absolute;z-index:2;left:50%;top:50%;width:158px;height:42px;margin:-21px 0 0 -79px;border-radius:50%;border-top:2px solid rgba(255,224,164,.9);border-bottom:1px solid rgba(255,137,54,.72);box-shadow:0 -3px 12px rgba(255,174,91,.55),0 4px 13px rgba(255,112,35,.42);transform:rotate(-8deg);animation:streak-black-hole-disk 5s ease-in-out infinite;pointer-events:none}
+    .streak-star.streak-tier-200.streak-hole-black::after{content:"";position:absolute;z-index:3;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:2px solid rgba(255,190,111,.82);border-bottom-color:rgba(255,129,49,.48);border-left-color:rgba(255,214,156,.38);box-shadow:0 0 9px rgba(255,160,75,.8),inset 0 0 9px rgba(255,151,65,.24);transform:rotateX(68deg) rotateZ(-12deg);animation:streak-black-hole-lens 7s linear infinite;pointer-events:none}
+    @keyframes streak-black-hole-breathe{0%,100%{filter:drop-shadow(0 0 5px #ff9b3e) brightness(.94);transform:translate(-50%,-50%) scale(1)}50%{filter:drop-shadow(0 0 12px #ffb75e) brightness(1.13);transform:translate(-50%,-50%) scale(1.025)}}
+    @keyframes streak-black-hole-disk{0%,100%{transform:rotate(-8deg) scaleX(.96);filter:brightness(.88)}50%{transform:rotate(-5deg) scaleX(1.04);filter:brightness(1.3)}}
+    @keyframes streak-black-hole-lens{from{transform:rotateX(68deg) rotateZ(-12deg)}to{transform:rotateX(68deg) rotateZ(348deg)}}
+    @media(prefers-reduced-motion:reduce){.streak-black-hole-image,.streak-star.streak-tier-200.streak-hole-black::before,.streak-star.streak-tier-200.streak-hole-black::after{animation:none}}
 
     .streak-hole-layer{position:absolute;left:50%;top:50%;display:block;pointer-events:none}
     /* Gravitationally lensed light: a bright upper arc and a smaller lower arc. */
@@ -210,7 +215,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.12.9">ARCADE <span>v20.12.9</span></div>
+  <div class="site-version" aria-label="Website version 20.13.0">ARCADE <span>v20.13.0</span></div>
 
 <script id="arcade-theme-script">
 (() => {
@@ -222,6 +227,6 @@
   button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
 })();
 </script>
-  <script defer src="version.js?v=20.12.9"></script>
+  <script defer src="version.js?v=20.13.0"></script>
 </body>
 </html>
