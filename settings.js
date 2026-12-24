@@ -191,11 +191,19 @@
       select.disabled=true;
       status($("streak-hole-status"),"Saving your 200-day reward appearance...");
       try{
-        const {error}=await client.from("arcade_streak_progress").upsert(
-          {user_id:currentUser.id,black_hole:select.value==="black"},
-          {onConflict:"user_id"}
-        );
-        if(error) throw error;
+        const {data:existing,error:lookupError}=await client.from("arcade_streak_progress")
+          .select("user_id").eq("user_id",currentUser.id).maybeSingle();
+        if(lookupError) throw lookupError;
+        const blackHole=select.value==="black";
+        if(existing){
+          const {error}=await client.from("arcade_streak_progress")
+            .update({black_hole:blackHole}).eq("user_id",currentUser.id);
+          if(error) throw error;
+        }else{
+          const {error}=await client.from("arcade_streak_progress")
+            .insert({user_id:currentUser.id,black_hole:blackHole});
+          if(error) throw error;
+        }
         status($("streak-hole-status"),select.value==="black"?"Black Hole appearance saved.":"White Hole appearance saved.");
       }catch(error){
         select.value=previous;
