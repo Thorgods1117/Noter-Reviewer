@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.7.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.8.0">
   <title>Arcade — Unblocked Games</title>
   <meta name="description" content="Browse and play games.">
-  <link rel="stylesheet" href="styles.css?v=20.7.0">
+  <link rel="stylesheet" href="styles.css?v=20.8.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="staff-nav.js?v=20.1.4"></script>
   <script defer src="presence.js?v=20.1.4"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="app.js?v=20.7.0-streak-star-design"></script>
+  <script defer src="app.js?v=20.8.0-streak-star-design"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 
   <style>
@@ -35,7 +35,7 @@
     .streak-star.streak-tier-14{color:#bd927c}
     .streak-star.streak-tier-30{color:#aa8797}
     .streak-star.streak-tier-60{color:#a493bd}
-    .streak-star.streak-tier-100{color:#d2b56f;font-family:Georgia,serif;font-size:48px!important;line-height:1;text-shadow:0 1px 0 #fff2,0 5px 12px #d2b56f33}
+    .streak-star.streak-tier-100{color:#ff9b32;font-family:Georgia,serif;font-size:54px!important;line-height:1;background:linear-gradient(180deg,#fff7b0 4%,#ffd34f 30%,#ff842b 62%,#e83e24 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 4px #ff9b32aa) drop-shadow(0 0 11px #f04422aa)}
     .streak-details-button{display:grid;place-items:center;border:0!important;background:none!important;background-color:transparent!important;box-shadow:none!important;color:inherit;cursor:pointer;padding:0;border-radius:50%;outline:none;-webkit-tap-highlight-color:transparent;user-select:none}.streak-details-button:focus-visible{outline:2px solid var(--cyan);outline-offset:5px}
     @keyframes streak-flame-pulse{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.12) rotate(3deg)}}
     @keyframes streak-flame-burst{0%,100%{transform:scale(1) rotate(-5deg)}35%{transform:scale(1.2) rotate(5deg)}65%{transform:scale(1.08) rotate(-2deg)}}
@@ -43,7 +43,8 @@
     /* Higher streak tiers gain progressively more celebratory motion. */
     .streak-star.streak-tier-30{animation:streak-flame-pulse 2.8s ease-in-out infinite;transform-origin:center}
     .streak-star.streak-tier-60{animation:streak-flame-burst 2.4s ease-in-out infinite;transform-origin:center}
-    .streak-star.streak-tier-100{animation:streak-flame-pulse 3.2s ease-in-out infinite;transform-origin:center}
+    @keyframes streak-fire-star{0%,100%{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 3px #ffb52e) drop-shadow(0 0 8px #f04422)}25%{transform:scale(1.08) rotate(2deg);filter:drop-shadow(0 0 6px #ffe36a) drop-shadow(0 0 15px #ff5b25)}50%{transform:scale(1.03) rotate(-2deg);filter:drop-shadow(0 0 4px #ff9b32) drop-shadow(0 0 12px #ed351f)}75%{transform:scale(1.1) rotate(3deg);filter:drop-shadow(0 0 7px #ffe36a) drop-shadow(0 0 17px #ff5b25)}}
+    .streak-star.streak-tier-100{animation:streak-fire-star 1.8s ease-in-out infinite;transform-origin:center}
     @media(prefers-reduced-motion:reduce){.streak-star.streak-tier-30,.streak-star.streak-tier-60,.streak-star.streak-tier-100{animation:none}}
     .activity-signin-note{padding:14px 0}
     .monthly-recap-open{margin-top:18px}
@@ -163,7 +164,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.7.0">ARCADE <span>v20.7.0</span></div>
+  <div class="site-version" aria-label="Website version 20.8.0">ARCADE <span>v20.8.0</span></div>
 
 <script id="arcade-theme-script">
 (() => {
@@ -175,6 +176,6 @@
   button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
 })();
 </script>
-  <script defer src="version.js?v=20.7.0"></script>
+  <script defer src="version.js?v=20.8.0"></script>
 </body>
 </html>
