@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.13.3">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.13.4">
   <title>Arcade — Unblocked Games</title>
   <meta name="description" content="Browse and play games.">
-  <link rel="stylesheet" href="styles.css?v=20.13.3">
+  <link rel="stylesheet" href="styles.css?v=20.13.4">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="staff-nav.js?v=20.1.4"></script>
   <script defer src="presence.js?v=20.1.4"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="app.js?v=20.13.3-black-hole-flow"></script>
+  <script defer src="app.js?v=20.13.4-black-hole-animation-revert"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 
   <style>
@@ -51,9 +51,6 @@
     .streak-star.streak-tier-200.streak-hole-black{font-size:0!important;filter:drop-shadow(0 0 5px #d87928)}
     .streak-black-hole-svg{position:absolute;left:50%;top:50%;width:174px;height:108px;max-width:none;overflow:visible;transform:translate(-50%,-50%);filter:drop-shadow(0 0 5px #a94b1c)}
     .streak-black-hole-svg .bh-arcs{transform-origin:91px 56px;animation:bh-arcs-drift 12s linear infinite}
-    .streak-black-hole-svg .bh-feed-line{stroke-dasharray:7 9;stroke-dashoffset:0;animation:bh-feed-flow 2.4s linear infinite}
-    .streak-black-hole-svg .bh-feed-line:nth-of-type(2n){animation-duration:3.2s;animation-direction:reverse}
-    @keyframes bh-feed-flow{to{stroke-dashoffset:-32}}
     .streak-black-hole-svg .bh-disk-back{transform-origin:91px 56px;animation:bh-disk-flow 3.6s ease-in-out infinite}
     .streak-black-hole-svg .bh-disk-front{transform-origin:91px 56px;animation:bh-disk-flow 3s ease-in-out infinite reverse}
     .streak-black-hole-svg .bh-horizon-glow{animation:bh-horizon-pulse 3.2s ease-in-out infinite}
@@ -219,7 +216,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.13.3">ARCADE <span>v20.13.2</span></div>
+  <div class="site-version" aria-label="Website version 20.13.4">ARCADE <span>v20.13.2</span></div>
 
 <script id="arcade-theme-script">
 (() => {
@@ -231,6 +228,6 @@
   button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
 })();
 </script>
-  <script defer src="version.js?v=20.13.3"></script>
+  <script defer src="version.js?v=20.13.4"></script>
 </body>
 </html>
