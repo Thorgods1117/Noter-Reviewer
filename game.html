@@ -7,13 +7,13 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.6.0">
   <title>Loading game — Arcade</title>
 
-  <link rel="stylesheet" href="styles.css?v=20.1.0">
+  <link rel="stylesheet" href="styles.css?v=20.24.0-game-votes">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="presence.js?v=20.1.0"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="game.js?v=20261224-ruffle"></script>
+  <script defer src="game.js?v=20.24.0-game-votes"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 </head>
 
@@ -98,6 +98,24 @@
 
     <div id="game-message" class="game-message hidden"></div>
 
+
+    <section class="game-votes-section" id="game-votes" aria-labelledby="game-votes-heading">
+      <div class="game-votes-copy">
+        <p class="eyebrow">YOUR FEEDBACK</p>
+        <h2 id="game-votes-heading">Did you like this game?</h2>
+        <p>Give this game a thumbs up or thumbs down.</p>
+      </div>
+      <div class="game-vote-actions">
+        <button id="game-vote-up" class="game-vote-button" type="button" aria-label="Like this game" aria-pressed="false" disabled>
+          <span aria-hidden="true">👍</span><strong id="game-vote-up-count">0</strong><span>LIKE</span>
+        </button>
+        <button id="game-vote-down" class="game-vote-button" type="button" aria-label="Dislike this game" aria-pressed="false" disabled>
+          <span aria-hidden="true">👎</span><strong id="game-vote-down-count">0</strong><span>DISLIKE</span>
+        </button>
+      </div>
+      <p id="game-vote-status" class="game-vote-status" role="status" aria-live="polite">Loading votes...</p>
+    </section>
+
     <section class="game-report-section" aria-labelledby="game-report-heading">
       <div class="game-report-intro">
         <div>
@@ -156,7 +174,7 @@
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
 
-  <div class="site-version" aria-label="Website version 20.1.0">ARCADE <span>v20.1.0</span></div>
+  <div class="site-version" aria-label="Website version 20.24.0">ARCADE <span>v20.24.0</span></div>
 
 <script id="arcade-theme-script">
 (() => {
@@ -168,6 +186,6 @@
   button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
 })();
 </script>
-  <script defer src="version.js?v=20.16.0"></script>
+  <script defer src="version.js?v=20.24.0"></script>
 </body>
 </html>
