@@ -11,7 +11,7 @@
   <script defer src="config.js"></script>
   <script defer src="presence.js?v=20.1.1"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="settings.js?v=20261219-friends"></script>
+  <script defer src="settings.js?v=20.12.0-streak-hole"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 </head>
 <body>
@@ -100,6 +100,15 @@
         <div class="settings-inline glow-color-pickers"><label>Glow color 1 <input id="glow-color-one" type="color" value="#b7ff00"></label><label>Glow color 2 <input id="glow-color-two" type="color" value="#00a86b"></label><button id="save-glow-colors" class="secondary-button" type="button">SAVE GLOW</button></div>
         <p id="glow-status" class="settings-status" role="status" aria-live="polite"></p>
       </div>
+      <div class="settings-control">
+        <label for="streak-hole-theme">200-day streak reward</label>
+        <select id="streak-hole-theme">
+          <option value="white">White Hole</option>
+          <option value="black">Black Hole</option>
+        </select>
+        <small>Choose how your permanent 200-day reward looks. The reward unlocks at 200 active days and stays unlocked even if you miss a day.</small>
+        <p id="streak-hole-status" class="settings-status" role="status" aria-live="polite">Sign in to save your 200-day reward appearance.</p>
+      </div>
       <div class="settings-control alfred-preference-control">
         <label for="alfred-enabled">Alfred assistant</label>
         <label class="settings-check"><input id="alfred-enabled" type="checkbox" checked><span><strong>Show Alfred</strong><small>Turn this off to hide Alfred game tips, pre-game messages, and the guided tour throughout ARCADE.</small></span></label>
@@ -152,7 +161,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.1.1">ARCADE <span>v20.1.1</span></div>
+  <div class="site-version" aria-label="Website version 20.12.0">ARCADE <span>v20.12.0</span></div>
   <script>
   (() => {
     const key = "arcade-theme", button = document.getElementById("theme-toggle"), themeSelect = document.getElementById("website-theme"), previewButton = document.getElementById("preview-website-theme"), saveButton = document.getElementById("save-website-theme"), status = document.getElementById("website-theme-status");
