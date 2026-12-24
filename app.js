@@ -528,9 +528,10 @@
     if (!session?.user) return;
     let {data:latest,error}=await client.from("user_activity_daily").select("activity_date,streak_count").eq("user_id",session.user.id).order("activity_date",{ascending:false}).limit(1).maybeSingle();
     if(error)console.warn("Could not load your daily streak:",error.message);
-    const {data:streakProgress,error:progressError}=await client.from("arcade_streak_progress").select("highest_streak,black_hole").eq("user_id",session.user.id).maybeSingle();
+    const {data:streakProgress,error:progressError}=await client.from("arcade_streak_progress").select("highest_streak,hole_streak_count,black_hole").eq("user_id",session.user.id).maybeSingle();
     if(progressError)console.warn("Could not load permanent streak milestone:",progressError.message);
     const highestStreak=Number(streakProgress?.highest_streak)||0;
+    const holeStreak=Number(streakProgress?.hole_streak_count)||0;
     const holeMode=streakProgress?.black_hole===true?"black":"white";
     const {data:ownProfile}=await client.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
     if(ownProfile?.role==="tester"){
@@ -544,15 +545,20 @@
     if(streakCard){
       const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
       const isCurrent=latest && latest.activity_date>=localDateString(yesterday);
-      $("my-streak-value").textContent=(isCurrent?latest.streak_count:0)+" "+((isCurrent?latest.streak_count:0)===1?"DAY":"DAYS");
-      $("my-streak-caption").textContent=isCurrent?"Keep playing on consecutive days to grow your streak.":"Play a game while signed in today to start a new streak.";
+      const activeStreak=isCurrent?(Number(latest.streak_count)||0):0;
+      const protectedHoleUnlocked=holeStreak>=200;
+      const displayedStreak=protectedHoleUnlocked?holeStreak:activeStreak;
+      $("my-streak-value").textContent=displayedStreak+" "+(displayedStreak===1?"DAY":"DAYS");
+      $("my-streak-caption").textContent=protectedHoleUnlocked
+        ?"Your 200-day Hole streak is protected. Missed days pause it; each new active day adds one."
+        :isCurrent?"Keep playing on consecutive days to grow your streak.":"Play a game while signed in today to start a new streak.";
       const streak=isCurrent?(Number(latest.streak_count)||0):0;
       const startDate=streak>0?(()=>{const d=new Date(latest.activity_date+"T00:00:00");d.setDate(d.getDate()-(streak-1));return localDateString(d);})():null;
       const detailsButton=$("streak-details-button");
-      if(detailsButton){detailsButton.onclick=()=>openStreakDetails(startDate,streak,highestStreak,holeMode);detailsButton.onkeydown=(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openStreakDetails(startDate,streak,highestStreak,holeMode);}};}
+      if(detailsButton){detailsButton.onclick=()=>openStreakDetails(startDate,streak,highestStreak,holeMode,holeStreak);detailsButton.onkeydown=(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openStreakDetails(startDate,streak,highestStreak,holeMode,holeStreak);}};}
       const flame=document.querySelector(".streak-flame");
       if(flame){
-        const tier=highestStreak>=200?200:streak>=100?100:streak>=60?60:streak>=30?30:streak>=14?14:streak>=7?7:streak>=3?3:streak>=1?1:0;
+        const tier=holeStreak>=200?200:streak>=100?100:streak>=60?60:streak>=30?30:streak>=14?14:streak>=7?7:streak>=3?3:streak>=1?1:0;
         const symbols={0:"✧",1:"✦",3:"★",7:"✷",14:"✹",30:"✴",60:"★",100:"★",200:"●"};
         const sizes={0:30,1:32,3:36,7:40,14:44,30:48,60:52,100:56,200:56};
         flame.textContent=symbols[tier];
@@ -569,7 +575,7 @@
     await maybeShowMonthlyRecap(client,session);
   }
 
-  function openStreakDetails(startDate, streak, highestStreak=streak, holeMode="white") {
+  function openStreakDetails(startDate, streak, highestStreak=streak, holeMode="white", holeStreak=0) {
     document.getElementById("streak-info-backdrop")?.remove();
     const tiers=[
       {days:1,name:"First Spark",symbol:"✦",detail:"Your streak has begun."},
@@ -586,7 +592,7 @@
     const dateLabel=startDate?new Date(startDate+"T00:00:00").toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"Not started yet";
     const backdrop=document.createElement("div");
     backdrop.id="streak-info-backdrop";backdrop.className="streak-info-backdrop";
-    backdrop.innerHTML='<section class="streak-info-card" role="dialog" aria-modal="true" aria-labelledby="streak-info-title"><div class="streak-info-head"><h2 id="streak-info-title">Your streak &amp; star tiers</h2><button class="streak-info-close" type="button" aria-label="Close">CLOSE ✕</button></div><div class="streak-start-date"><strong>Streak started:</strong> '+dateLabel+'<br><strong>Current streak:</strong> '+streak+' '+(streak===1?"day":"days")+(currentTier?' · '+currentTier.name+' tier':'')+'<br><strong>Best streak:</strong> '+highestStreak+' days</div><p>Your regular streak resets if you miss a day. The 200-day '+holeName+' reward is permanent once unlocked and never disappears.</p><h3>Streak tiers</h3><div class="streak-tier-list">'+tiers.map(t=>{const unlocked=t.days===200?highestStreak>=200:streak>=t.days;return '<div class="streak-tier-row '+(unlocked?'streak-tier-current':'streak-tier-locked')+'"><span class="streak-tier-symbol" aria-hidden="true">'+t.symbol+'</span><span class="streak-tier-info"><strong>'+t.name+' · '+t.days+' '+(t.days===1?'day':'days')+'</strong><small>'+t.detail+(unlocked?' · Unlocked':' · Locked')+'</small></span><span class="streak-tier-lock" aria-label="'+(unlocked?'Unlocked':'Locked')+'">'+(unlocked?'✓':'🔒')+'</span></div>';}).join("")+'</div></section>';
+    backdrop.innerHTML='<section class="streak-info-card" role="dialog" aria-modal="true" aria-labelledby="streak-info-title"><div class="streak-info-head"><h2 id="streak-info-title">Your streak &amp; star tiers</h2><button class="streak-info-close" type="button" aria-label="Close">CLOSE ✕</button></div><div class="streak-start-date"><strong>Streak started:</strong> '+dateLabel+'<br><strong>Current streak:</strong> '+streak+' '+(streak===1?"day":"days")+(currentTier?' · '+currentTier.name+' tier':'')+'<br><strong>Best consecutive streak:</strong> '+highestStreak+' days<br><strong>Protected '+holeName+' streak:</strong> '+holeStreak+' days</div><p>Your regular streak resets if you miss a day. After reaching 200 consecutive days, your '+holeName+' streak is protected: missed days pause its count, and each new active day adds one.</p><h3>Streak tiers</h3><div class="streak-tier-list">'+tiers.map(t=>{const unlocked=t.days===200?holeStreak>=200:streak>=t.days;return '<div class="streak-tier-row '+(unlocked?'streak-tier-current':'streak-tier-locked')+'"><span class="streak-tier-symbol" aria-hidden="true">'+t.symbol+'</span><span class="streak-tier-info"><strong>'+t.name+' · '+t.days+' '+(t.days===1?'day':'days')+'</strong><small>'+t.detail+(unlocked?' · Unlocked':' · Locked')+'</small></span><span class="streak-tier-lock" aria-label="'+(unlocked?'Unlocked':'Locked')+'">'+(unlocked?'✓':'🔒')+'</span></div>';}).join("")+'</div></section>';}).join("")+'</div></section>';
     document.body.append(backdrop);
     const close=()=>backdrop.remove();
     backdrop.querySelector(".streak-info-close").addEventListener("click",close);
