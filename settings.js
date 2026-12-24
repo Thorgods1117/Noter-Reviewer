@@ -130,6 +130,10 @@
         $("show-play-activity").checked = data?.show_play_activity === true;
         $("allow-friend-requests").checked = data?.allow_friend_requests !== false;
       }
+      const {data:streakPrefs,error:streakPrefsError}=await client.from("arcade_streak_progress").select("black_hole").eq("user_id",currentUser.id).maybeSingle();
+      const holeSelect=$("streak-hole-theme");
+      if(holeSelect&&!streakPrefsError) holeSelect.value=streakPrefs?.black_hole===true?"black":"white";
+      if(streakPrefsError) status($("streak-hole-status"),"Could not load this setting: "+streakPrefsError.message,true);
     }
     $("preview-my-profile").addEventListener("click", async () => {
       if (!currentUser || !currentProfileData) return status(accountStatus, "Your profile is still loading. Try again in a moment.", true);
@@ -176,6 +180,24 @@
       actions.append(close); card.append(actions); dialog.append(card); document.body.append(dialog);
       dialog.addEventListener("click", event => { if (event.target === dialog) { dialog.close(); dialog.remove(); } });
       dialog.showModal();
+    });
+    $("streak-hole-theme")?.addEventListener("change",async event=>{
+      const select=event.currentTarget;
+      if(!currentUser){select.value="white";status($("streak-hole-status"),"Sign in to save this setting.",true);return;}
+      const previous=select.value==="black"?"white":"black";
+      select.disabled=true;
+      status($("streak-hole-status"),"Saving your 200-day reward appearance...");
+      try{
+        const {error}=await client.from("arcade_streak_progress").upsert(
+          {user_id:currentUser.id,black_hole:select.value==="black"},
+          {onConflict:"user_id"}
+        );
+        if(error) throw error;
+        status($("streak-hole-status"),select.value==="black"?"Black Hole appearance saved.":"White Hole appearance saved.");
+      }catch(error){
+        select.value=previous;
+        status($("streak-hole-status"),error.message||"Could not save this setting.",true);
+      }finally{select.disabled=false;}
     });
     client.auth.getSession().then(({ data }) => loadAccount(data?.session || null));
     client.auth.onAuthStateChange((event, session) => {
