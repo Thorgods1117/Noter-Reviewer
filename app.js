@@ -669,7 +669,7 @@
             <path d="M 258 219 C 274 278 308 306 350 306 C 392 306 426 278 442 219"
               stroke="#ffb13b" stroke-width="1.1" opacity=".65"/>
           </g>
-        </svg>`;;
+        </svg>`;
         }else{
           flame.textContent=symbols[tier];
         }
