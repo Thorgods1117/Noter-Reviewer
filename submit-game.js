@@ -38,6 +38,8 @@
       addText(head, "span", "submission-status submission-" + row.status, statusLabel(row.status));
       card.append(head);
       addText(card, "p", "settings-help", row.genre + " · Submitted " + dateText(row.submitted_at));
+      if (row.status === "approved") addText(card, "p", "submission-review-note", "Your request was accepted! An owner or admin will add the game to the ARCADE library soon.");
+      if (row.status === "rejected") addText(card, "p", "submission-review-note", "This game request was not accepted.");
       if (row.review_note) addText(card, "p", "submission-review-note", "Staff note: " + row.review_note);
       box.append(card);
     });
