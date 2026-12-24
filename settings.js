@@ -45,6 +45,13 @@
   $("notification-volume").value = Math.max(0, Math.min(100, Number(p.notificationVolume ?? 100)));
   $("notification-volume-value").textContent = $("notification-volume").value + "%";
   $("alfred-enabled").checked = p.alfredEnabled !== false;
+  const deleteButtonsEnabled = $("game-delete-buttons-enabled");
+  if (deleteButtonsEnabled) {
+    deleteButtonsEnabled.checked = localStorage.getItem("arcade-show-game-delete-buttons") !== "no";
+    deleteButtonsEnabled.addEventListener("change", () => {
+      try { localStorage.setItem("arcade-show-game-delete-buttons", deleteButtonsEnabled.checked ? "yes" : "no"); } catch (_) {}
+    });
+  }
   $("font-family").addEventListener("change", (e) => savePrefs({ ...prefs(), font: e.target.value }));
   $("font-size").addEventListener("input", (e) => {
     $("font-size-value").textContent = e.target.value + "%";
