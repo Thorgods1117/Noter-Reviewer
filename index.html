@@ -13,11 +13,15 @@
   <script defer src="staff-nav.js?v=20.1.4"></script>
   <script defer src="presence.js?v=20.1.4"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="app.js?v=20.18.0-swf-upload"></script>
+  <script defer src="app.js?v=20.19.0-game-delete"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 
   <style>
     #staff-analytics-link[hidden]{display:none!important}
+    .game-card{position:relative}
+    .game-card-delete{position:absolute;z-index:5;top:9px;right:9px;padding:7px 10px;border:1px solid #ff6b6b88;border-radius:5px;background:#251216eF;color:#ff9292;font:800 10px/1 var(--mono,monospace);letter-spacing:.5px;cursor:pointer;opacity:.92}
+    .game-card-delete:hover{background:#a92c38;color:#fff}
+    .game-card-delete:disabled{opacity:.6;cursor:wait}
     .arcade-activity-section{margin:34px 0 48px}
     .my-streak-card{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 26px;margin:18px 0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(115deg,var(--panel2),var(--panel))}
     .my-streak-card strong{display:block;margin:7px 0;font:800 clamp(28px,5vw,44px) var(--mono,monospace);color:var(--cyan)}
@@ -217,7 +221,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.18.0">ARCADE <span>v20.18.0</span></div>
+  <div class="site-version" aria-label="Website version 20.19.0">ARCADE <span>v20.19.0</span></div>
 
 <script id="arcade-theme-script">
 (() => {
@@ -229,6 +233,6 @@
   button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
 })();
 </script>
-  <script defer src="version.js?v=20.18.0"></script>
+  <script defer src="version.js?v=20.19.0"></script>
 </body>
 </html>
