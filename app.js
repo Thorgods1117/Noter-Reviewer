@@ -564,72 +564,112 @@
         const symbols={0:"✧",1:"✦",3:"★",7:"✷",14:"✹",30:"✴",60:"★",100:"★",200:"●"};
         const sizes={0:30,1:32,3:36,7:40,14:44,30:48,60:52,100:56,200:56};
         if(tier===200 && holeMode==="black"){
-          flame.innerHTML=`<svg class="streak-black-hole-svg" viewBox="0 0 180 101.25" role="img" aria-label="Glowing orange and yellow black hole with a layered accretion disk, bright upper gravitational lens and lower ring"><defs>
-            <linearGradient id="bh-disk" x1="0" y1="0" x2="1" y2=".18"><stop offset="0" stop-color="#9a3a08" stop-opacity=".18"/><stop offset=".16" stop-color="#ff9b24"/><stop offset=".34" stop-color="#ffe18a"/><stop offset=".49" stop-color="#fff6c4"/><stop offset=".62" stop-color="#ffb12d"/><stop offset=".82" stop-color="#ffeaa0"/><stop offset="1" stop-color="#9a3a08" stop-opacity=".18"/></linearGradient>
-            <linearGradient id="bh-ring" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8a18"/><stop offset=".22" stop-color="#ffd05a"/><stop offset=".5" stop-color="#fff6c5"/><stop offset=".78" stop-color="#ffd05a"/><stop offset="1" stop-color="#ff8a18"/></linearGradient>
-            <radialGradient id="bh-hole"><stop offset=".68" stop-color="#000"/><stop offset=".88" stop-color="#020100"/><stop offset="1" stop-color="#120700"/></radialGradient>
-            <filter id="bh-blur"><feGaussianBlur stdDeviation="3.2"/></filter>
-            <filter id="bh-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            <filter id="bh-hot-glow"><feGaussianBlur stdDeviation="2.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          flame.innerHTML=`<svg class="streak-black-hole-svg" viewBox="0 0 640 360" role="img" aria-label="Custom animated orange and gold black hole with a realistic glowing accretion disk and gravitationally lensed ring">
+          <defs>
+            <linearGradient id="bh-disk-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8b3208" stop-opacity=".12"/>
+              <stop offset=".22" stop-color="#ff9a25" stop-opacity=".8"/>
+              <stop offset=".43" stop-color="#fff0a0"/>
+              <stop offset=".52" stop-color="#fffbdc"/>
+              <stop offset=".64" stop-color="#ffbd43"/>
+              <stop offset=".84" stop-color="#e87512" stop-opacity=".78"/>
+              <stop offset="1" stop-color="#4a1704" stop-opacity=".05"/>
+            </linearGradient>
+            <linearGradient id="bh-disk-hot" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ff8b19" stop-opacity=".12"/>
+              <stop offset=".18" stop-color="#ffc04d"/>
+              <stop offset=".38" stop-color="#fff3b2"/>
+              <stop offset=".5" stop-color="#fffef0"/>
+              <stop offset=".68" stop-color="#ffe08a"/>
+              <stop offset=".88" stop-color="#ffae32"/>
+              <stop offset="1" stop-color="#ff8b19" stop-opacity=".12"/>
+            </linearGradient>
+            <linearGradient id="bh-photon" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ff941e"/>
+              <stop offset=".25" stop-color="#ffd16b"/>
+              <stop offset=".5" stop-color="#fff8d5"/>
+              <stop offset=".75" stop-color="#ffd16b"/>
+              <stop offset="1" stop-color="#ff941e"/>
+            </linearGradient>
+            <radialGradient id="bh-shadow">
+              <stop offset=".78" stop-color="#000"/>
+              <stop offset=".94" stop-color="#030100"/>
+              <stop offset="1" stop-color="#160800"/>
+            </radialGradient>
+            <filter id="bh-soft-glow" x="-30%" y="-80%" width="160%" height="260%">
+              <feGaussianBlur stdDeviation="9"/>
+            </filter>
+            <filter id="bh-tight-glow" x="-30%" y="-80%" width="160%" height="260%">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="bh-disk-glow" x="-20%" y="-100%" width="140%" height="300%">
+              <feGaussianBlur stdDeviation="10"/>
+            </filter>
             <style>
-              .bh-ring-glow{transform-box:fill-box;transform-origin:center;animation:bh-ring-pulse 3.8s ease-in-out infinite}
-              .bh-disk-core{animation:bh-disk-pulse 2.8s ease-in-out infinite}
-              .bh-flow-line{stroke-dasharray:5 3;animation:bh-flow 2.4s linear infinite}
-              .bh-flow-line.bh-slow{animation-duration:4.2s;animation-direction:reverse}
-              .bh-hotspot{animation:bh-hotspot 3.6s ease-in-out infinite}
-              @keyframes bh-ring-pulse{0%,100%{opacity:.82;filter:drop-shadow(0 0 2px #ff9b25)}50%{opacity:1;filter:drop-shadow(0 0 5px #fff0a0)}}
-              @keyframes bh-disk-pulse{0%,100%{opacity:.82}50%{opacity:1}}
-              @keyframes bh-flow{to{stroke-dashoffset:-32}}
-              @keyframes bh-hotspot{0%,100%{opacity:.35;transform:scaleX(.8)}50%{opacity:1;transform:scaleX(1.25)}}
-              @media(prefers-reduced-motion:reduce){.bh-ring-glow,.bh-disk-core,.bh-flow-line,.bh-hotspot{animation:none!important}}
+              .bh-live-glow{animation:bh-soft-breathe 5s ease-in-out infinite}
+              .bh-live-filament{stroke-dasharray:90 28;animation:bh-filament-drift 12s linear infinite}
+              .bh-live-filament.reverse{animation-direction:reverse;animation-duration:17s}
+              @keyframes bh-soft-breathe{0%,100%{opacity:.78}50%{opacity:1}}
+              @keyframes bh-filament-drift{to{stroke-dashoffset:-236}}
+              @media(prefers-reduced-motion:reduce){.bh-live-glow,.bh-live-filament{animation:none!important}}
             </style>
           </defs>
-          <!-- Distant upper halo: the light bends up and around the shadow. -->
-          <g class="bh-ring-glow" fill="none" stroke-linecap="round">
-            <path d="M 36 57 C 49 54 52 40 57 27 C 63 10 76 5 90 5 C 105 5 118 11 124 28 C 130 44 132 53 146 55" stroke="#ff8618" stroke-width="9" opacity=".62" filter="url(#bh-blur)"/>
-            <path d="M 36 57 C 49 54 52 40 57 27 C 63 10 76 5 90 5 C 105 5 118 11 124 28 C 130 44 132 53 146 55" stroke="url(#bh-ring)" stroke-width="3.2" filter="url(#bh-hot-glow)"/>
-            <path d="M 38 56 C 50 52 54 39 59 26 C 65 12 77 8 90 8 C 103 8 115 13 121 27 C 127 42 132 52 144 54" stroke="#fff6ca" stroke-width=".8" opacity=".9"/>
-            <path d="M 44 57 C 55 51 58 37 64 25 C 70 14 80 12 90 12 C 101 12 111 16 117 28 C 123 41 126 51 137 55" stroke="#ffb13b" stroke-width=".65" opacity=".8"/>
-          </g>
-          <!-- Black center and faint inner photon ring. -->
-          <circle cx="90" cy="52" r="24" fill="url(#bh-hole)"/>
-          <ellipse cx="90" cy="52" rx="22.5" ry="23.5" fill="none" stroke="#ffad36" stroke-width=".65" opacity=".42" filter="url(#bh-glow)"/>
-          <!-- Broad, flattened disk with many fine, independently curved filaments. -->
+
+          <!-- Far-side light bends upward around the shadow. -->
           <g fill="none" stroke-linecap="round">
-            <path d="M 0 60 C 31 55 54 53 77 55 C 105 58 139 52 180 43" stroke="#e96d10" stroke-width="19" opacity=".55" filter="url(#bh-blur)"/>
-            <path d="M 0 59 C 31 54 54 52 78 54 C 108 57 143 50 180 42" stroke="#ff9b22" stroke-width="13" opacity=".88" filter="url(#bh-blur)"/>
-            <path class="bh-disk-core" d="M 0 59 C 31 54 54 52 78 54 C 108 57 143 50 180 42" stroke="url(#bh-disk)" stroke-width="8.5" filter="url(#bh-hot-glow)"/>
-            <path d="M 0 54 C 32 49 54 48 78 50 C 108 53 145 46 180 38" stroke="#ffb43e" stroke-width="1.15" opacity=".92"/>
-            <path d="M 0 56 C 30 51 54 50 78 52 C 108 55 144 48 180 40" stroke="#fff0a4" stroke-width=".8" opacity=".96"/>
-            <path d="M 0 58 C 32 53 55 52 79 54 C 108 57 145 50 180 42" stroke="#fffbe0" stroke-width=".7" opacity=".96"/>
-            <path d="M 0 61 C 31 56 55 55 79 57 C 108 60 145 53 180 45" stroke="#ffd66c" stroke-width="1" opacity=".95"/>
-            <path d="M 0 64 C 32 59 56 58 80 60 C 110 63 146 56 180 48" stroke="#fff0a4" stroke-width=".7" opacity=".9"/>
-            <path d="M 0 67 C 34 62 56 61 80 63 C 110 66 147 59 180 51" stroke="#ffae35" stroke-width=".8" opacity=".88"/>
-            <path d="M 0 51 C 31 47 54 46 77 48 C 107 51 145 44 180 36" stroke="#ffe6a0" stroke-width=".55" opacity=".84"/>
-            <path d="M 0 49 C 30 45 53 44 76 46 C 107 49 145 42 180 34" stroke="#ff9b25" stroke-width=".55" opacity=".8"/>
-            <path d="M 0 52 C 31 48 54 47 77 49 C 107 52 145 45 180 37" stroke="#fff8d5" stroke-width=".45" opacity=".88"/>
-            <path d="M 0 55 C 31 50 54 49 78 51 C 108 54 145 47 180 39" stroke="#ffcb5b" stroke-width=".55" opacity=".86"/>
-            <path d="M 0 63 C 32 58 55 57 79 59 C 109 62 146 55 180 47" stroke="#fff8d5" stroke-width=".5" opacity=".9"/>
-            <path d="M 0 66 C 32 61 56 60 80 62 C 110 65 146 58 180 50" stroke="#ffdc7b" stroke-width=".5" opacity=".88"/>
-            <path d="M 0 70 C 34 65 57 64 81 66 C 110 69 146 62 180 54" stroke="#ff9b25" stroke-width=".6" opacity=".72"/>
-            <path d="M 0 46 C 31 42 53 41 76 43 C 107 46 144 39 180 31" stroke="#ffd46a" stroke-width=".45" opacity=".7"/>
-            <path d="M 0 73 C 34 68 58 67 82 69 C 111 72 147 65 180 57" stroke="#ffb13b" stroke-width=".45" opacity=".65"/>
-            <path class="bh-flow-line" d="M 0 57 C 31 52 54 50 78 52 C 108 55 144 48 180 40" stroke="#fff8d5" stroke-width=".75" opacity=".9"/>
-            <path class="bh-flow-line bh-slow" d="M 0 62 C 31 57 55 56 79 58 C 109 61 145 54 180 46" stroke="#ffe18a" stroke-width=".65" opacity=".9"/>
-            <path class="bh-flow-line" d="M 0 51 C 31 47 54 46 77 48 C 107 51 145 44 180 36" stroke="#ffb13b" stroke-width=".55" opacity=".85"/>
+            <path d="M 142 202 C 205 199 220 181 238 132 C 259 73 298 48 350 48 C 404 48 442 76 463 133 C 482 183 498 198 558 202"
+              stroke="#ff8c1b" stroke-width="30" opacity=".62" filter="url(#bh-soft-glow)"/>
+            <path d="M 142 202 C 205 199 220 181 238 132 C 259 73 298 48 350 48 C 404 48 442 76 463 133 C 482 183 498 198 558 202"
+              stroke="url(#bh-photon)" stroke-width="8" filter="url(#bh-tight-glow)" class="bh-live-glow"/>
+            <path d="M 150 199 C 211 194 228 172 247 127 C 269 77 304 58 350 58 C 397 58 432 79 453 128 C 472 174 490 194 550 199"
+              stroke="#fff2b4" stroke-width="2" opacity=".8"/>
+            <path d="M 175 199 C 224 190 240 165 258 126 C 279 87 310 70 350 70 C 391 70 421 89 441 129 C 460 167 478 190 526 199"
+              stroke="#ffb94b" stroke-width="1.4" opacity=".7"/>
           </g>
-          <g class="bh-hotspot" filter="url(#bh-hot-glow)">
-            <ellipse cx="50" cy="55" rx="8" ry="1.1" fill="#fff2a0" opacity=".7"/>
-            <ellipse cx="132" cy="48" rx="7" ry=".9" fill="#fff0a0" opacity=".65"/>
-          </g>
-          <!-- The lower part of the bent ring is in front of the disk. -->
+
+          <!-- The event-horizon shadow sits behind the luminous disk. -->
+          <circle cx="350" cy="184" r="79" fill="url(#bh-shadow)"/>
+          <ellipse cx="350" cy="184" rx="75" ry="77" fill="none" stroke="#ffb64b" stroke-width="1.5" opacity=".24"/>
+
+          <!-- Thin, broad accretion disk: tapered silhouette, layered heat and fine turbulent strands. -->
+          <path d="M 0 205 C 92 193 174 181 246 183 C 295 184 321 192 350 193 C 390 194 437 181 500 178 C 554 176 602 174 640 166
+                   C 598 191 552 207 500 216 C 442 227 392 225 350 218 C 306 211 277 207 240 211 C 162 218 78 239 0 237 Z"
+            fill="#f18418" opacity=".38" filter="url(#bh-disk-glow)"/>
+          <path d="M 0 207 C 92 194 174 184 246 185 C 295 186 321 194 350 195 C 390 196 437 184 500 181 C 554 179 602 177 640 169
+                   C 598 190 552 204 500 212 C 442 221 392 220 350 214 C 306 208 277 204 240 208 C 162 216 78 233 0 232 Z"
+            fill="url(#bh-disk-fill)" opacity=".93"/>
+          <path d="M 0 207 C 92 194 174 184 246 185 C 295 186 321 194 350 195 C 390 196 437 184 500 181 C 554 179 602 177 640 169"
+            fill="none" stroke="#ffb33d" stroke-width="5" opacity=".72" filter="url(#bh-tight-glow)"/>
+          <path d="M 0 211 C 92 199 174 190 246 190 C 295 191 321 198 350 199 C 390 200 437 189 500 186 C 554 184 602 182 640 175"
+            fill="none" stroke="#fff4bf" stroke-width="2.4" opacity=".95" filter="url(#bh-tight-glow)"/>
           <g fill="none" stroke-linecap="round">
-            <path d="M 73 68 C 76 82 83 88 90 88 C 98 88 105 82 108 68" stroke="#ff8618" stroke-width="7" opacity=".65" filter="url(#bh-blur)"/>
-            <path d="M 73 68 C 76 82 83 88 90 88 C 98 88 105 82 108 68" stroke="url(#bh-ring)" stroke-width="2.9" filter="url(#bh-hot-glow)"/>
-            <path d="M 75 69 C 78 80 84 85 90 85 C 96 85 102 80 106 69" stroke="#fff3b2" stroke-width=".75" opacity=".9"/>
-            <path d="M 70 70 C 75 85 83 92 90 92 C 98 92 106 85 111 70" stroke="#ffad36" stroke-width=".6" opacity=".72"/>
+            <path class="bh-live-filament" d="M 0 201 C 91 190 174 180 246 181 C 295 182 321 190 350 191 C 390 192 438 180 500 177 C 555 175 602 173 640 165" stroke="#ffe7a0" stroke-width="1.7" opacity=".85"/>
+            <path class="bh-live-filament reverse" d="M 0 214 C 92 201 174 191 246 192 C 295 193 321 201 350 202 C 390 203 438 191 500 188 C 555 186 602 184 640 176" stroke="#fff8d9" stroke-width="1.35" opacity=".92"/>
+            <path d="M 0 218 C 92 205 174 196 246 197 C 295 198 321 205 350 206 C 390 207 438 196 500 193 C 555 191 602 188 640 181" stroke="#ffcf69" stroke-width="1.1" opacity=".9"/>
+            <path d="M 0 196 C 92 185 174 176 246 177 C 295 178 321 186 350 187 C 390 188 438 176 500 173 C 555 171 602 169 640 161" stroke="#ffb43e" stroke-width="1" opacity=".78"/>
+            <path d="M 0 224 C 92 211 174 202 246 203 C 295 204 321 211 350 212 C 390 213 438 202 500 199 C 555 197 602 194 640 187" stroke="#ffe5a0" stroke-width=".85" opacity=".78"/>
+            <path d="M 0 190 C 92 180 174 171 246 172 C 295 173 321 181 350 182 C 390 183 438 171 500 168 C 555 166 602 164 640 157" stroke="#ff9826" stroke-width=".8" opacity=".66"/>
+            <path d="M 0 230 C 92 217 174 208 246 209 C 295 210 321 216 350 217 C 390 218 438 208 500 205 C 555 203 602 200 640 194" stroke="#ffad35" stroke-width=".75" opacity=".72"/>
+            <path d="M 0 204 C 92 193 174 184 246 185 C 295 186 321 194 350 195 C 390 196 438 184 500 181 C 555 179 602 177 640 169" stroke="#fffde8" stroke-width=".65" opacity=".88"/>
+            <path d="M 0 216 C 92 204 174 194 246 195 C 295 196 321 204 350 205 C 390 206 438 194 500 191 C 555 189 602 186 640 179" stroke="#ff9e2d" stroke-width=".75" opacity=".82"/>
+            <path d="M 0 225 C 92 212 174 203 246 204 C 295 205 321 212 350 213 C 390 214 438 203 500 200 C 555 198 602 195 640 188" stroke="#fff0b1" stroke-width=".55" opacity=".85"/>
           </g>
-        </svg>`;
+          <path d="M 0 208 C 105 196 184 186 246 188 C 298 190 324 198 350 199 C 390 200 441 188 500 185 C 557 183 604 180 640 173"
+            fill="none" stroke="url(#bh-disk-hot)" stroke-width="2.8" filter="url(#bh-tight-glow)" class="bh-live-glow"/>
+
+          <!-- Near-side lensed light appears below the disk, in front of it. -->
+          <g fill="none" stroke-linecap="round">
+            <path d="M 266 216 C 280 270 310 294 350 294 C 390 294 420 270 434 216"
+              stroke="#ff8c1b" stroke-width="20" opacity=".58" filter="url(#bh-soft-glow)"/>
+            <path d="M 266 216 C 280 270 310 294 350 294 C 390 294 420 270 434 216"
+              stroke="url(#bh-photon)" stroke-width="7" filter="url(#bh-tight-glow)" class="bh-live-glow"/>
+            <path d="M 276 218 C 290 263 316 282 350 282 C 384 282 410 263 424 218"
+              stroke="#fff2b4" stroke-width="1.8" opacity=".82"/>
+            <path d="M 258 219 C 274 278 308 306 350 306 C 392 306 426 278 442 219"
+              stroke="#ffb13b" stroke-width="1.1" opacity=".65"/>
+          </g>
+        </svg>`;;
         }else{
           flame.textContent=symbols[tier];
         }
