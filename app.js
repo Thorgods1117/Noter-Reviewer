@@ -571,9 +571,21 @@
             <filter id="bh-blur"><feGaussianBlur stdDeviation="3.2"/></filter>
             <filter id="bh-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
             <filter id="bh-hot-glow"><feGaussianBlur stdDeviation="2.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <style>
+              .bh-ring-glow{transform-box:fill-box;transform-origin:center;animation:bh-ring-pulse 3.8s ease-in-out infinite}
+              .bh-disk-core{animation:bh-disk-pulse 2.8s ease-in-out infinite}
+              .bh-flow-line{stroke-dasharray:5 3;animation:bh-flow 2.4s linear infinite}
+              .bh-flow-line.bh-slow{animation-duration:4.2s;animation-direction:reverse}
+              .bh-hotspot{animation:bh-hotspot 3.6s ease-in-out infinite}
+              @keyframes bh-ring-pulse{0%,100%{opacity:.82;filter:drop-shadow(0 0 2px #ff9b25)}50%{opacity:1;filter:drop-shadow(0 0 5px #fff0a0)}}
+              @keyframes bh-disk-pulse{0%,100%{opacity:.82}50%{opacity:1}}
+              @keyframes bh-flow{to{stroke-dashoffset:-32}}
+              @keyframes bh-hotspot{0%,100%{opacity:.35;transform:scaleX(.8)}50%{opacity:1;transform:scaleX(1.25)}}
+              @media(prefers-reduced-motion:reduce){.bh-ring-glow,.bh-disk-core,.bh-flow-line,.bh-hotspot{animation:none!important}}
+            </style>
           </defs>
           <!-- Distant upper halo: the light bends up and around the shadow. -->
-          <g fill="none" stroke-linecap="round">
+          <g class="bh-ring-glow" fill="none" stroke-linecap="round">
             <path d="M 36 57 C 49 54 52 40 57 27 C 63 10 76 5 90 5 C 105 5 118 11 124 28 C 130 44 132 53 146 55" stroke="#ff8618" stroke-width="9" opacity=".62" filter="url(#bh-blur)"/>
             <path d="M 36 57 C 49 54 52 40 57 27 C 63 10 76 5 90 5 C 105 5 118 11 124 28 C 130 44 132 53 146 55" stroke="url(#bh-ring)" stroke-width="3.2" filter="url(#bh-hot-glow)"/>
             <path d="M 38 56 C 50 52 54 39 59 26 C 65 12 77 8 90 8 C 103 8 115 13 121 27 C 127 42 132 52 144 54" stroke="#fff6ca" stroke-width=".8" opacity=".9"/>
@@ -586,7 +598,7 @@
           <g fill="none" stroke-linecap="round">
             <path d="M 0 60 C 31 55 54 53 77 55 C 105 58 139 52 180 43" stroke="#e96d10" stroke-width="19" opacity=".55" filter="url(#bh-blur)"/>
             <path d="M 0 59 C 31 54 54 52 78 54 C 108 57 143 50 180 42" stroke="#ff9b22" stroke-width="13" opacity=".88" filter="url(#bh-blur)"/>
-            <path d="M 0 59 C 31 54 54 52 78 54 C 108 57 143 50 180 42" stroke="url(#bh-disk)" stroke-width="8.5" filter="url(#bh-hot-glow)"/>
+            <path class="bh-disk-core" d="M 0 59 C 31 54 54 52 78 54 C 108 57 143 50 180 42" stroke="url(#bh-disk)" stroke-width="8.5" filter="url(#bh-hot-glow)"/>
             <path d="M 0 54 C 32 49 54 48 78 50 C 108 53 145 46 180 38" stroke="#ffb43e" stroke-width="1.15" opacity=".92"/>
             <path d="M 0 56 C 30 51 54 50 78 52 C 108 55 144 48 180 40" stroke="#fff0a4" stroke-width=".8" opacity=".96"/>
             <path d="M 0 58 C 32 53 55 52 79 54 C 108 57 145 50 180 42" stroke="#fffbe0" stroke-width=".7" opacity=".96"/>
@@ -602,6 +614,13 @@
             <path d="M 0 70 C 34 65 57 64 81 66 C 110 69 146 62 180 54" stroke="#ff9b25" stroke-width=".6" opacity=".72"/>
             <path d="M 0 46 C 31 42 53 41 76 43 C 107 46 144 39 180 31" stroke="#ffd46a" stroke-width=".45" opacity=".7"/>
             <path d="M 0 73 C 34 68 58 67 82 69 C 111 72 147 65 180 57" stroke="#ffb13b" stroke-width=".45" opacity=".65"/>
+            <path class="bh-flow-line" d="M 0 57 C 31 52 54 50 78 52 C 108 55 144 48 180 40" stroke="#fff8d5" stroke-width=".75" opacity=".9"/>
+            <path class="bh-flow-line bh-slow" d="M 0 62 C 31 57 55 56 79 58 C 109 61 145 54 180 46" stroke="#ffe18a" stroke-width=".65" opacity=".9"/>
+            <path class="bh-flow-line" d="M 0 51 C 31 47 54 46 77 48 C 107 51 145 44 180 36" stroke="#ffb13b" stroke-width=".55" opacity=".85"/>
+          </g>
+          <g class="bh-hotspot" filter="url(#bh-hot-glow)">
+            <ellipse cx="50" cy="55" rx="8" ry="1.1" fill="#fff2a0" opacity=".7"/>
+            <ellipse cx="132" cy="48" rx="7" ry=".9" fill="#fff0a0" opacity=".65"/>
           </g>
           <!-- The lower part of the bent ring is in front of the disk. -->
           <g fill="none" stroke-linecap="round">
