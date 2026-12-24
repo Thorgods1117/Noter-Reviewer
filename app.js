@@ -564,7 +564,34 @@
         const symbols={0:"✧",1:"✦",3:"★",7:"✷",14:"✹",30:"✴",60:"★",100:"★",200:"●"};
         const sizes={0:30,1:32,3:36,7:40,14:44,30:48,60:52,100:56,200:56};
         if(tier===200 && holeMode==="black"){
-          flame.innerHTML=`<svg class="streak-black-hole-svg" viewBox="0 0 180 112" role="img" aria-label="One thick, warped multicolored ring wrapping over and in front of a black hole"><defs><clipPath id="bh-back-half"><rect x="0" y="0" width="180" height="56"/></clipPath><clipPath id="bh-front-half"><rect x="0" y="56" width="180" height="56"/></clipPath><linearGradient id="bh-orbit-color" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84d"/><stop offset=".2" stop-color="#ff9a24"/><stop offset=".4" stop-color="#ffe36a"/><stop offset=".6" stop-color="#f28a18"/><stop offset=".8" stop-color="#fff09a"/><stop offset="1" stop-color="#ff9a24"><animate attributeName="offset" values="1;.82;1" dur="6s" repeatCount="indefinite"/></stop><animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="12s" repeatCount="indefinite"/></linearGradient><radialGradient id="bh-shadow"><stop offset=".72" stop-color="#000"/><stop offset=".92" stop-color="#020202"/><stop offset="1" stop-color="#101010"/></radialGradient><filter id="bh-ring-glow" x="-35%" y="-70%" width="170%" height="240%"><feGaussianBlur stdDeviation="1.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g clip-path="url(#bh-back-half)" fill="none" stroke-linecap="round" filter="url(#bh-ring-glow)"><path d="M 12 56 C 43 56 39 13 91 13 C 143 13 139 56 170 56 C 139 56 143 84 91 84 C 39 84 43 56 12 56 Z" stroke="url(#bh-orbit-color)" stroke-width="11"/><path d="M 12 56 C 43 56 39 13 91 13 C 143 13 139 56 170 56 C 139 56 143 84 91 84 C 39 84 43 56 12 56 Z" transform="translate(0 -2.2)" stroke="#fff8e8" stroke-opacity=".62" stroke-width="1.05"/><path d="M 12 56 C 43 56 39 13 91 13 C 143 13 139 56 170 56 C 139 56 143 84 91 84 C 39 84 43 56 12 56 Z" transform="translate(0 0)" stroke="#ffffff" stroke-opacity=".48" stroke-width=".85"/><path d="M 12 56 C 43 56 39 13 91 13 C 143 13 139 56 170 56 C 139 56 143 84 91 84 C 39 84 43 56 12 56 Z" transform="translate(0 2.2)" stroke="#fff8e8" stroke-opacity=".62" stroke-width="1.05"/></g><circle cx="91" cy="56" r="23" fill="url(#bh-shadow)"/><g clip-path="url(#bh-front-half)" fill="none" stroke-linecap="round" filter="url(#bh-ring-glow)"><path d="M 12 56 C 43 56 39 13 91 13 C 143 13 139 56 170 56 C 139 56 143 84 91 84 C 39 84 43 56 12 56 Z" stroke="url(#bh-orbit-color)" stroke-width="11"/><path d="M 12 56 C 43 56 39 13 91 13 C 143 13 139 56 170 56 C 139 56 143 84 91 84 C 39 84 43 56 12 56 Z" transform="translate(0 -2.2)" stroke="#fff8e8" stroke-opacity=".62" stroke-width="1.05"/><path d="M 12 56 C 43 56 39 13 91 13 C 143 13 139 56 170 56 C 139 56 143 84 91 84 C 39 84 43 56 12 56 Z" stroke="#ffffff" stroke-opacity=".48" stroke-width=".85"/><path d="M 12 56 C 43 56 39 13 91 13 C 143 13 139 56 170 56 C 139 56 143 84 91 84 C 39 84 43 56 12 56 Z" transform="translate(0 2.2)" stroke="#fff8e8" stroke-opacity=".62" stroke-width="1.05"/></g></svg>`;
+          flame.innerHTML=`<svg class="streak-black-hole-svg" viewBox="0 0 180 112" role="img" aria-label="Animated orange and yellow black hole with a glowing horizontal accretion disk and warped light ring"><defs>
+            <linearGradient id="bh-disk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7b2c05" stop-opacity=".15"/><stop offset=".18" stop-color="#ff9b27"/><stop offset=".38" stop-color="#fff2a0"/><stop offset=".55" stop-color="#ffb12f"/><stop offset=".76" stop-color="#fff0a0"/><stop offset="1" stop-color="#8d3105" stop-opacity=".2"/></linearGradient>
+            <linearGradient id="bh-ring" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9a24"/><stop offset=".48" stop-color="#fff2a0"/><stop offset="1" stop-color="#ff9a24"/></linearGradient>
+            <radialGradient id="bh-hole"><stop offset=".72" stop-color="#000"/><stop offset="1" stop-color="#080402"/></radialGradient>
+            <filter id="bh-blur"><feGaussianBlur stdDeviation="3"/></filter>
+            <filter id="bh-glow"><feGaussianBlur stdDeviation="1.15" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <clipPath id="bh-front"><rect x="0" y="56" width="180" height="56"/></clipPath>
+          </defs>
+          <circle cx="90" cy="53" r="25" fill="url(#bh-hole)"/>
+          <g fill="none" stroke-linecap="round">
+            <path d="M 4 58 C 34 57 43 51 48 36 C 55 15 70 8 90 8 C 110 8 125 15 132 36 C 137 51 146 57 176 58" stroke="#ff8b19" stroke-width="8" opacity=".72" filter="url(#bh-blur)"/>
+            <path d="M 4 58 C 34 57 43 51 48 36 C 55 15 70 8 90 8 C 110 8 125 15 132 36 C 137 51 146 57 176 58" stroke="url(#bh-ring)" stroke-width="2.8" filter="url(#bh-glow)"/>
+            <path d="M 4 58 C 34 57 43 51 48 36 C 55 15 70 8 90 8 C 110 8 125 15 132 36 C 137 51 146 57 176 58" stroke="#fff4bd" stroke-width=".7" opacity=".9"/>
+            <path d="M 66 72 C 73 88 82 94 90 94 C 98 94 107 88 114 72" stroke="#ff8b19" stroke-width="6" opacity=".65" filter="url(#bh-blur)"/>
+            <path d="M 66 72 C 73 88 82 94 90 94 C 98 94 107 88 114 72" stroke="url(#bh-ring)" stroke-width="2.6" filter="url(#bh-glow)"/>
+            <path d="M 66 72 C 73 88 82 94 90 94 C 98 94 107 88 114 72" stroke="#fff1a1" stroke-width=".7" opacity=".85"/>
+          </g>
+          <g fill="none" stroke-linecap="round">
+            <path d="M 0 59 C 39 53 59 55 90 57 C 121 59 145 54 180 48" stroke="#ff9a24" stroke-width="15" opacity=".48" filter="url(#bh-blur)"/>
+            <path d="M 0 59 C 39 53 59 55 90 57 C 121 59 145 54 180 48" stroke="url(#bh-disk)" stroke-width="8" filter="url(#bh-glow)"/>
+            <path d="M 0 58 C 39 53 59 55 90 57 C 121 59 145 54 180 48" stroke="#fff0a0" stroke-width="1.1" opacity=".95"/>
+            <path d="M 0 62 C 42 57 61 58 90 60 C 120 62 145 57 180 52" stroke="#ffd05a" stroke-width="1.2" opacity=".9"/>
+            <path d="M 0 55 C 38 51 60 52 90 54 C 121 56 147 51 180 46" stroke="#fff8d4" stroke-width=".65" opacity=".9"/>
+          </g>
+          <g clip-path="url(#bh-front)" fill="none" stroke-linecap="round" filter="url(#bh-glow)">
+            <path d="M 66 72 C 73 88 82 94 90 94 C 98 94 107 88 114 72" stroke="url(#bh-ring)" stroke-width="2.6"/>
+          </g>
+        </svg>`;;
         }else{
           flame.textContent=symbols[tier];
         }
