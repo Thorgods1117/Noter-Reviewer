@@ -591,7 +591,7 @@
           <g clip-path="url(#bh-front)" fill="none" stroke-linecap="round" filter="url(#bh-glow)">
             <path d="M 66 72 C 73 88 82 94 90 94 C 98 94 107 88 114 72" stroke="url(#bh-ring)" stroke-width="2.6"/>
           </g>
-        </svg>`;;
+        </svg>`;
         }else{
           flame.textContent=symbols[tier];
         }
