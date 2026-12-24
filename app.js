@@ -610,7 +610,7 @@
             <path d="M 75 69 C 78 80 84 85 90 85 C 96 85 102 80 106 69" stroke="#fff3b2" stroke-width=".75" opacity=".9"/>
             <path d="M 70 70 C 75 85 83 92 90 92 C 98 92 106 85 111 70" stroke="#ffad36" stroke-width=".6" opacity=".72"/>
           </g>
-        </svg>`;;
+        </svg>`;
         }else{
           flame.textContent=symbols[tier];
         }
