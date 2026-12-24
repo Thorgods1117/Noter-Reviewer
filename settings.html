@@ -11,7 +11,7 @@
   <script defer src="config.js"></script>
   <script defer src="presence.js?v=20.1.1"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="settings.js?v=20.12.3-hole-theme-save"></script>
+  <script defer src="settings.js?v=20.19.3-delete-toggle"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 </head>
 <body>
@@ -109,6 +109,10 @@
         <small>Choose how your permanent 200-day reward looks. The reward unlocks at 200 active days and stays unlocked even if you miss a day.</small>
         <p id="streak-hole-status" class="settings-status" role="status" aria-live="polite">Sign in to save your 200-day reward appearance.</p>
       </div>
+      <div class="settings-control">
+        <label for="game-delete-buttons-enabled">Game card controls</label>
+        <label class="settings-check"><input id="game-delete-buttons-enabled" type="checkbox" checked><span><strong>Show delete buttons</strong><small>Show or hide the Delete button on game cards. This only changes what you see; staff permissions are still required to delete games.</small></span></label>
+      </div>
       <div class="settings-control alfred-preference-control">
         <label for="alfred-enabled">Alfred assistant</label>
         <label class="settings-check"><input id="alfred-enabled" type="checkbox" checked><span><strong>Show Alfred</strong><small>Turn this off to hide Alfred game tips, pre-game messages, and the guided tour throughout ARCADE.</small></span></label>
@@ -161,7 +165,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.12.0">ARCADE <span>v20.12.0</span></div>
+  <div class="site-version" aria-label="Website version 20.19.3">ARCADE <span>v20.19.3</span></div>
   <script>
   (() => {
     const key = "arcade-theme", button = document.getElementById("theme-toggle"), themeSelect = document.getElementById("website-theme"), previewButton = document.getElementById("preview-website-theme"), saveButton = document.getElementById("save-website-theme"), status = document.getElementById("website-theme-status");
@@ -175,6 +179,6 @@
     button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); if (status) status.textContent = "Theme saved for this browser."; });
   })();
   </script>
-  <script defer src="version.js?v=20.12.0"></script>
+  <script defer src="version.js?v=20.19.3"></script>
 </body>
 </html>
