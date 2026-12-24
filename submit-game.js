@@ -55,13 +55,21 @@
       card.append(head);
       addText(card, "p", "settings-help", "By " + (names.get(row.submitter_id) || "ARCADE member") + " · " + row.genre + " · " + dateText(row.submitted_at));
       addText(card, "p", "submission-description", row.description || "No description provided.");
+      if (row.game_url) {
+        const gameLink = document.createElement("a");
+        gameLink.href = row.game_url; gameLink.target = "_blank"; gameLink.rel = "noopener noreferrer";
+        gameLink.textContent = "Open submitted game link ↗"; gameLink.className = "submission-preview-link";
+        card.append(gameLink);
+      }
       if (row.game_preview) {
         const preview = document.createElement("a"); preview.href = row.game_preview; preview.target = "_blank"; preview.rel = "noopener noreferrer"; preview.textContent = "Open preview image ↗"; preview.className = "submission-preview-link"; card.append(preview);
       }
       const details = document.createElement("details"); details.className = "submission-code-details";
-      addText(details, "summary", "", "View submitted HTML code (shown as text)");
-      const pre = document.createElement("pre"); pre.textContent = row.game_code_html; details.append(pre); card.append(details);
-      if (row.status === "approved") {
+      if (row.game_code_html) {
+        addText(details, "summary", "", "View submitted HTML code (shown as text)");
+        const pre = document.createElement("pre"); pre.textContent = row.game_code_html; details.append(pre); card.append(details);
+      }
+      if (row.status === "approved" && row.game_code_html) {
         const copy = document.createElement("button"); copy.type = "button"; copy.className = "secondary-button"; copy.textContent = "COPY GAME HTML";
         copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(row.game_code_html || ""); copy.textContent = "COPIED"; } catch (_) { const area=document.createElement("textarea"); area.value=row.game_code_html||""; document.body.append(area); area.select(); document.execCommand("copy"); area.remove(); copy.textContent="COPIED"; } });
         card.append(copy);
@@ -139,9 +147,10 @@
     event.preventDefault();
     if (!currentUser) return setStatus("submission-status", "Please sign in first.", true);
     const code = $("submission-code").value.trim();
+    const gameUrl = $("submission-url").value.trim();
     const preview = $("submission-preview").value.trim();
-    if (!code) return setStatus("submission-status", "Add the game's HTML code before submitting.", true);
     if (code.length > MAX_CODE) return setStatus("submission-status", "The HTML code must be 1 MB or smaller.", true);
+    if (gameUrl && !/^https?:\/\//i.test(gameUrl)) return setStatus("submission-status", "The game link must use an http:// or https:// address.", true);
     if (preview && !/^https?:\/\//i.test(preview)) return setStatus("submission-status", "The preview image must use an http:// or https:// address.", true);
     const button = $("submit-game-button"); button.disabled = true;
     setStatus("submission-status", "Sending your game for staff review...");
@@ -150,7 +159,8 @@
       game_name: $("submission-name").value.trim(),
       genre: $("submission-genre").value,
       description: $("submission-description").value.trim(),
-      game_code_html: code,
+      game_code_html: code || null,
+      game_url: gameUrl || null,
       game_preview: preview || null,
       academic: $("submission-academic").checked,
       status: "pending"
