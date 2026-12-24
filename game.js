@@ -159,6 +159,88 @@
     });
   }
 
+
+  async function setupGameVotes(client, gameId) {
+    const section = $("game-votes");
+    const upButton = $("game-vote-up");
+    const downButton = $("game-vote-down");
+    const upCount = $("game-vote-up-count");
+    const downCount = $("game-vote-down-count");
+    const status = $("game-vote-status");
+    if (!section || !upButton || !downButton || !upCount || !downCount || !status) return;
+
+    const paint = (votes, myVote) => {
+      const up = votes.filter(item => Number(item.vote) === 1).length;
+      const down = votes.filter(item => Number(item.vote) === -1).length;
+      upCount.textContent = String(up);
+      downCount.textContent = String(down);
+      upButton.classList.toggle("is-selected", myVote === 1);
+      downButton.classList.toggle("is-selected", myVote === -1);
+      upButton.setAttribute("aria-pressed", String(myVote === 1));
+      downButton.setAttribute("aria-pressed", String(myVote === -1));
+      upButton.disabled = !currentUser;
+      downButton.disabled = !currentUser;
+      if (!currentUser) status.textContent = "Sign in to like or dislike this game.";
+      else status.textContent = myVote ? "You can change your vote anytime." : "Have you played this game? Rate it.";
+    };
+
+    upButton.disabled = true;
+    downButton.disabled = true;
+    status.textContent = "Loading votes...";
+    const { data, error } = await client.from("game_votes")
+      .select("user_id,vote").eq("game_id", Number(gameId));
+    if (error) {
+      console.warn("Game votes could not be loaded:", error.message);
+      status.textContent = "Votes couldn't be loaded right now.";
+      return;
+    }
+    let votes = data || [];
+    let myVote = currentUser ? (Number(votes.find(item => item.user_id === currentUser.id)?.vote) || 0) : 0;
+    paint(votes, myVote);
+
+    const castVote = async (nextVote) => {
+      if (!currentUser) {
+        location.href = "community.html";
+        return;
+      }
+      if (upButton.disabled || downButton.disabled) return;
+      upButton.disabled = true;
+      downButton.disabled = true;
+      status.textContent = "Saving your vote...";
+      let result;
+      if (myVote === nextVote) {
+        result = await client.from("game_votes").delete()
+          .eq("game_id", Number(gameId)).eq("user_id", currentUser.id);
+      } else if (myVote) {
+        result = await client.from("game_votes").update({ vote: nextVote })
+          .eq("game_id", Number(gameId)).eq("user_id", currentUser.id);
+      } else {
+        result = await client.from("game_votes").insert({
+          game_id: Number(gameId), user_id: currentUser.id, vote: nextVote
+        });
+      }
+      if (result.error) {
+        console.error("Game vote could not be saved:", result.error);
+        status.textContent = "Your vote couldn't be saved. Please try again.";
+        upButton.disabled = false;
+        downButton.disabled = false;
+        return;
+      }
+      const refreshed = await client.from("game_votes")
+        .select("user_id,vote").eq("game_id", Number(gameId));
+      if (refreshed.error) {
+        status.textContent = "Your vote was saved, but the totals couldn't refresh.";
+        return;
+      }
+      votes = refreshed.data || [];
+      myVote = Number(votes.find(item => item.user_id === currentUser.id)?.vote) || 0;
+      paint(votes, myVote);
+    };
+
+    upButton.addEventListener("click", () => castVote(1));
+    downButton.addEventListener("click", () => castVote(-1));
+  }
+
   function setupGameReport(client, gameId, gameName) {
     const openButton = $("open-game-report");
     const form = $("game-report-form");
@@ -633,6 +715,7 @@
 
       showRobot(getRandomPopupMessage(data));
       await setupFavorites(client, id);
+      await setupGameVotes(client, id);
       setupGameReport(client, id, name);
       startPlayTimer(client, id);
       startAccountActivityTracking(client);
