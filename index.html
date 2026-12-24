@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.11.1">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.12.0">
   <title>Arcade — Unblocked Games</title>
   <meta name="description" content="Browse and play games.">
-  <link rel="stylesheet" href="styles.css?v=20.11.1">
+  <link rel="stylesheet" href="styles.css?v=20.12.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="staff-nav.js?v=20.1.4"></script>
   <script defer src="presence.js?v=20.1.4"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="app.js?v=20.11.1-fiery-60-star"></script>
+  <script defer src="app.js?v=20.12.0-hole-reward"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 
   <style>
@@ -42,6 +42,17 @@
     .streak-star.streak-tier-100::before,.streak-star.streak-tier-100::after{position:absolute;z-index:-1;display:block;pointer-events:none;-webkit-text-fill-color:#ffe99a;color:#ffe99a;font-family:Georgia,serif;text-shadow:0 0 5px #ffe36a,0 0 12px #ff8a32,0 0 20px #ed492b;line-height:1}
     .streak-star.streak-tier-100::before{content:"✦";font-size:17px;top:2px;left:1px;animation:streak-star-orbit 3.2s ease-in-out infinite}
     .streak-star.streak-tier-100::after{content:"✧";font-size:21px;right:0;bottom:2px;animation:streak-star-twinkle 1.8s ease-in-out infinite}
+    .streak-star.streak-tier-200{position:relative;isolation:isolate;color:transparent;font-size:56px!important;line-height:1}
+    .streak-star.streak-tier-200::before,.streak-star.streak-tier-200::after{content:"";position:absolute;left:50%;top:50%;display:block;pointer-events:none;border-radius:50%}
+    .streak-star.streak-tier-200::before{width:78px;height:29px;margin:-14.5px 0 0 -39px;animation:streak-hole-ring 7s linear infinite}
+    .streak-star.streak-tier-200::after{width:31px;height:31px;margin:-15.5px 0 0 -15.5px;animation:streak-hole-core 2.6s ease-in-out infinite}
+    .streak-star.streak-tier-200.streak-hole-white::before{border:3px solid #eafaff;box-shadow:0 0 7px #fff,0 0 16px #9cecff,0 0 29px #7b8dff,inset 0 0 8px #b4f2ff;transform:rotate(-28deg)}
+    .streak-star.streak-tier-200.streak-hole-white::after{background:radial-gradient(circle,#fff 0 24%,#efffff 39%,#a9eaff 62%,#8d78ff 78%,transparent 100%);box-shadow:0 0 12px #fff,0 0 27px #8feaff,0 0 42px #9a78ff}
+    .streak-star.streak-tier-200.streak-hole-black::before{border:4px solid transparent;background:linear-gradient(#050611,#050611) padding-box,conic-gradient(from 0deg,#fff2b2,#ff923e,#a06aff,#63e7ff,#fff2b2) border-box;box-shadow:0 0 9px #ffb15b,0 0 22px #a36aff,0 0 34px #4edfff;transform:rotate(-28deg);animation-duration:3.8s}
+    .streak-star.streak-tier-200.streak-hole-black::after{width:34px;height:34px;margin:-17px 0 0 -17px;background:radial-gradient(circle,#000 0 62%,#080916 76%,#1b1730 100%);box-shadow:0 0 9px #000,0 0 18px #8055dd,0 0 29px #ff9b4a}
+    @keyframes streak-hole-ring{from{transform:rotate(-28deg)}to{transform:rotate(332deg)}}
+    @keyframes streak-hole-core{0%,100%{scale:1;filter:brightness(1)}50%{scale:1.12;filter:brightness(1.3)}}
+
     @keyframes streak-star-orbit{0%,100%{transform:translate(0,2px) scale(.8) rotate(0deg);opacity:.65}25%{transform:translate(8px,-5px) scale(1.2) rotate(35deg);opacity:1}50%{transform:translate(15px,5px) scale(.85) rotate(75deg);opacity:.8}75%{transform:translate(6px,12px) scale(1.15) rotate(120deg);opacity:1}}
     @keyframes streak-star-twinkle{0%,100%{transform:scale(.65) rotate(0);opacity:.55}50%{transform:scale(1.25) rotate(25deg);opacity:1}}
     @keyframes streak-60-left-spark{0%,100%{transform:translate(0,2px) scale(.8) rotate(0);opacity:.65}25%{transform:translate(3px,-2px) scale(1.1) rotate(25deg);opacity:1}50%{transform:translate(4px,2px) scale(.85) rotate(50deg);opacity:.8}75%{transform:translate(2px,4px) scale(1.05) rotate(75deg);opacity:1}}
@@ -55,7 +66,7 @@
     .streak-star.streak-tier-60{animation:streak-flame-burst 2.4s ease-in-out infinite;transform-origin:center}
     @keyframes streak-fire-star{0%,100%{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 3px #ffb52e) drop-shadow(0 0 8px #f04422)}25%{transform:scale(1.08) rotate(2deg);filter:drop-shadow(0 0 6px #ffe36a) drop-shadow(0 0 15px #ff5b25)}50%{transform:scale(1.03) rotate(-2deg);filter:drop-shadow(0 0 4px #ff9b32) drop-shadow(0 0 12px #ed351f)}75%{transform:scale(1.1) rotate(3deg);filter:drop-shadow(0 0 7px #ffe36a) drop-shadow(0 0 17px #ff5b25)}}
     .streak-star.streak-tier-100{animation:streak-fire-star 1.8s ease-in-out infinite;transform-origin:center}
-    @media(prefers-reduced-motion:reduce){.streak-star.streak-tier-30,.streak-star.streak-tier-60,.streak-star.streak-tier-60::before,.streak-star.streak-tier-60::after,.streak-star.streak-tier-100,.streak-star.streak-tier-100::before,.streak-star.streak-tier-100::after{animation:none}}
+    @media(prefers-reduced-motion:reduce){.streak-star.streak-tier-30,.streak-star.streak-tier-60,.streak-star.streak-tier-60::before,.streak-star.streak-tier-60::after,.streak-star.streak-tier-100,.streak-star.streak-tier-100::before,.streak-star.streak-tier-100::after,.streak-star.streak-tier-200::before,.streak-star.streak-tier-200::after{animation:none}}
     .activity-signin-note{padding:14px 0}
     .monthly-recap-open{margin-top:18px}
     .arcade-wrapped-backdrop{position:fixed;inset:0;z-index:10000;background:#050811ed;display:grid;place-items:center;padding:18px}
@@ -174,7 +185,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.11.1">ARCADE <span>v20.11.1</span></div>
+  <div class="site-version" aria-label="Website version 20.12.0">ARCADE <span>v20.12.0</span></div>
 
 <script id="arcade-theme-script">
 (() => {
@@ -186,6 +197,6 @@
   button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
 })();
 </script>
-  <script defer src="version.js?v=20.11.1"></script>
+  <script defer src="version.js?v=20.12.0"></script>
 </body>
 </html>
