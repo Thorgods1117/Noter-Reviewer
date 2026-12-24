@@ -564,42 +564,53 @@
         const symbols={0:"✧",1:"✦",3:"★",7:"✷",14:"✹",30:"✴",60:"★",100:"★",200:"●"};
         const sizes={0:30,1:32,3:36,7:40,14:44,30:48,60:52,100:56,200:56};
         if(tier===200 && holeMode==="black"){
-          flame.innerHTML=`<svg class="streak-black-hole-svg" viewBox="0 0 180 112" role="img" aria-label="Animated orange and yellow black hole with a glowing horizontal accretion disk and warped light ring"><defs>
-            <linearGradient id="bh-disk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7b2c05" stop-opacity=".15"/><stop offset=".18" stop-color="#ff9b27"/><stop offset=".38" stop-color="#fff2a0"/><stop offset=".55" stop-color="#ffb12f"/><stop offset=".76" stop-color="#fff0a0"/><stop offset="1" stop-color="#8d3105" stop-opacity=".2"/></linearGradient>
-            <linearGradient id="bh-ring" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9a24"/><stop offset=".48" stop-color="#fff2a0"/><stop offset="1" stop-color="#ff9a24"/></linearGradient>
-            <radialGradient id="bh-hole"><stop offset=".72" stop-color="#000"/><stop offset="1" stop-color="#080402"/></radialGradient>
-            <filter id="bh-blur"><feGaussianBlur stdDeviation="3"/></filter>
-            <filter id="bh-glow"><feGaussianBlur stdDeviation="1.15" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            <clipPath id="bh-front"><rect x="0" y="56" width="180" height="56"/></clipPath>
+          flame.innerHTML=`<svg class="streak-black-hole-svg" viewBox="0 0 180 101.25" role="img" aria-label="Glowing orange and yellow black hole with a layered accretion disk, bright upper gravitational lens and lower ring"><defs>
+            <linearGradient id="bh-disk" x1="0" y1="0" x2="1" y2=".18"><stop offset="0" stop-color="#9a3a08" stop-opacity=".18"/><stop offset=".16" stop-color="#ff9b24"/><stop offset=".34" stop-color="#ffe18a"/><stop offset=".49" stop-color="#fff6c4"/><stop offset=".62" stop-color="#ffb12d"/><stop offset=".82" stop-color="#ffeaa0"/><stop offset="1" stop-color="#9a3a08" stop-opacity=".18"/></linearGradient>
+            <linearGradient id="bh-ring" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8a18"/><stop offset=".22" stop-color="#ffd05a"/><stop offset=".5" stop-color="#fff6c5"/><stop offset=".78" stop-color="#ffd05a"/><stop offset="1" stop-color="#ff8a18"/></linearGradient>
+            <radialGradient id="bh-hole"><stop offset=".68" stop-color="#000"/><stop offset=".88" stop-color="#020100"/><stop offset="1" stop-color="#120700"/></radialGradient>
+            <filter id="bh-blur"><feGaussianBlur stdDeviation="3.2"/></filter>
+            <filter id="bh-glow"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <filter id="bh-hot-glow"><feGaussianBlur stdDeviation="2.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
           </defs>
-          <circle cx="90" cy="53" r="25" fill="url(#bh-hole)"/>
+          <!-- Distant upper halo: the light bends up and around the shadow. -->
           <g fill="none" stroke-linecap="round">
-            <path d="M 4 58 C 34 57 43 51 48 36 C 55 15 70 8 90 8 C 110 8 125 15 132 36 C 137 51 146 57 176 58" stroke="#ff8b19" stroke-width="8" opacity=".72" filter="url(#bh-blur)"/>
-            <path d="M 4 58 C 34 57 43 51 48 36 C 55 15 70 8 90 8 C 110 8 125 15 132 36 C 137 51 146 57 176 58" stroke="url(#bh-ring)" stroke-width="2.8" filter="url(#bh-glow)"/>
-            <path d="M 4 58 C 34 57 43 51 48 36 C 55 15 70 8 90 8 C 110 8 125 15 132 36 C 137 51 146 57 176 58" stroke="#fff4bd" stroke-width=".7" opacity=".9"/>
-            <path d="M 66 72 C 73 88 82 94 90 94 C 98 94 107 88 114 72" stroke="#ff8b19" stroke-width="6" opacity=".65" filter="url(#bh-blur)"/>
-            <path d="M 66 72 C 73 88 82 94 90 94 C 98 94 107 88 114 72" stroke="url(#bh-ring)" stroke-width="2.6" filter="url(#bh-glow)"/>
-            <path d="M 66 72 C 73 88 82 94 90 94 C 98 94 107 88 114 72" stroke="#fff1a1" stroke-width=".7" opacity=".85"/>
+            <path d="M 36 57 C 49 54 52 40 57 27 C 63 10 76 5 90 5 C 105 5 118 11 124 28 C 130 44 132 53 146 55" stroke="#ff8618" stroke-width="9" opacity=".62" filter="url(#bh-blur)"/>
+            <path d="M 36 57 C 49 54 52 40 57 27 C 63 10 76 5 90 5 C 105 5 118 11 124 28 C 130 44 132 53 146 55" stroke="url(#bh-ring)" stroke-width="3.2" filter="url(#bh-hot-glow)"/>
+            <path d="M 38 56 C 50 52 54 39 59 26 C 65 12 77 8 90 8 C 103 8 115 13 121 27 C 127 42 132 52 144 54" stroke="#fff6ca" stroke-width=".8" opacity=".9"/>
+            <path d="M 44 57 C 55 51 58 37 64 25 C 70 14 80 12 90 12 C 101 12 111 16 117 28 C 123 41 126 51 137 55" stroke="#ffb13b" stroke-width=".65" opacity=".8"/>
           </g>
+          <!-- Black center and faint inner photon ring. -->
+          <circle cx="90" cy="52" r="24" fill="url(#bh-hole)"/>
+          <ellipse cx="90" cy="52" rx="22.5" ry="23.5" fill="none" stroke="#ffad36" stroke-width=".65" opacity=".42" filter="url(#bh-glow)"/>
+          <!-- Broad, flattened disk with many fine, independently curved filaments. -->
           <g fill="none" stroke-linecap="round">
-            <path d="M 0 59 C 39 53 59 55 90 57 C 121 59 145 54 180 48" stroke="#ff9a24" stroke-width="15" opacity=".48" filter="url(#bh-blur)"/>
-            <path d="M 0 59 C 39 53 59 55 90 57 C 121 59 145 54 180 48" stroke="url(#bh-disk)" stroke-width="8" filter="url(#bh-glow)"/>
-            <path d="M 0 58 C 39 53 59 55 90 57 C 121 59 145 54 180 48" stroke="#fff0a0" stroke-width="1.1" opacity=".95"/>
-            <path d="M 0 62 C 42 57 61 58 90 60 C 120 62 145 57 180 52" stroke="#ffd05a" stroke-width="1.2" opacity=".9"/>
-            <path d="M 0 55 C 38 51 60 52 90 54 C 121 56 147 51 180 46" stroke="#fff8d4" stroke-width=".65" opacity=".9"/>
-            <path d="M 0 49 C 35 45 61 48 90 50 C 120 52 148 46 180 41" stroke="#ffb13a" stroke-width=".75" opacity=".72"/>
-            <path d="M 0 52 C 36 48 60 50 90 52 C 120 54 148 49 180 44" stroke="#fff0a0" stroke-width=".55" opacity=".82"/>
-            <path d="M 0 54 C 38 50 61 52 90 54 C 120 56 146 51 180 46" stroke="#ffcf61" stroke-width=".8" opacity=".8"/>
-            <path d="M 0 57 C 38 53 60 55 90 57 C 120 59 146 54 180 49" stroke="#fff8d4" stroke-width=".55" opacity=".88"/>
-            <path d="M 0 60 C 39 56 61 57 90 59 C 120 61 146 56 180 51" stroke="#ffb13a" stroke-width=".7" opacity=".8"/>
-            <path d="M 0 64 C 40 60 62 60 90 62 C 120 64 146 59 180 55" stroke="#ffe18a" stroke-width=".6" opacity=".76"/>
-            <path d="M 4 67 C 42 63 64 64 90 65 C 119 67 145 62 176 58" stroke="#ff9a24" stroke-width=".65" opacity=".68"/>
-            <path d="M 0 46 C 35 43 59 45 90 47 C 121 49 148 43 180 39" stroke="#ffd36a" stroke-width=".45" opacity=".62"/>
+            <path d="M 0 60 C 31 55 54 53 77 55 C 105 58 139 52 180 43" stroke="#e96d10" stroke-width="19" opacity=".55" filter="url(#bh-blur)"/>
+            <path d="M 0 59 C 31 54 54 52 78 54 C 108 57 143 50 180 42" stroke="#ff9b22" stroke-width="13" opacity=".88" filter="url(#bh-blur)"/>
+            <path d="M 0 59 C 31 54 54 52 78 54 C 108 57 143 50 180 42" stroke="url(#bh-disk)" stroke-width="8.5" filter="url(#bh-hot-glow)"/>
+            <path d="M 0 54 C 32 49 54 48 78 50 C 108 53 145 46 180 38" stroke="#ffb43e" stroke-width="1.15" opacity=".92"/>
+            <path d="M 0 56 C 30 51 54 50 78 52 C 108 55 144 48 180 40" stroke="#fff0a4" stroke-width=".8" opacity=".96"/>
+            <path d="M 0 58 C 32 53 55 52 79 54 C 108 57 145 50 180 42" stroke="#fffbe0" stroke-width=".7" opacity=".96"/>
+            <path d="M 0 61 C 31 56 55 55 79 57 C 108 60 145 53 180 45" stroke="#ffd66c" stroke-width="1" opacity=".95"/>
+            <path d="M 0 64 C 32 59 56 58 80 60 C 110 63 146 56 180 48" stroke="#fff0a4" stroke-width=".7" opacity=".9"/>
+            <path d="M 0 67 C 34 62 56 61 80 63 C 110 66 147 59 180 51" stroke="#ffae35" stroke-width=".8" opacity=".88"/>
+            <path d="M 0 51 C 31 47 54 46 77 48 C 107 51 145 44 180 36" stroke="#ffe6a0" stroke-width=".55" opacity=".84"/>
+            <path d="M 0 49 C 30 45 53 44 76 46 C 107 49 145 42 180 34" stroke="#ff9b25" stroke-width=".55" opacity=".8"/>
+            <path d="M 0 52 C 31 48 54 47 77 49 C 107 52 145 45 180 37" stroke="#fff8d5" stroke-width=".45" opacity=".88"/>
+            <path d="M 0 55 C 31 50 54 49 78 51 C 108 54 145 47 180 39" stroke="#ffcb5b" stroke-width=".55" opacity=".86"/>
+            <path d="M 0 63 C 32 58 55 57 79 59 C 109 62 146 55 180 47" stroke="#fff8d5" stroke-width=".5" opacity=".9"/>
+            <path d="M 0 66 C 32 61 56 60 80 62 C 110 65 146 58 180 50" stroke="#ffdc7b" stroke-width=".5" opacity=".88"/>
+            <path d="M 0 70 C 34 65 57 64 81 66 C 110 69 146 62 180 54" stroke="#ff9b25" stroke-width=".6" opacity=".72"/>
+            <path d="M 0 46 C 31 42 53 41 76 43 C 107 46 144 39 180 31" stroke="#ffd46a" stroke-width=".45" opacity=".7"/>
+            <path d="M 0 73 C 34 68 58 67 82 69 C 111 72 147 65 180 57" stroke="#ffb13b" stroke-width=".45" opacity=".65"/>
           </g>
-          <g clip-path="url(#bh-front)" fill="none" stroke-linecap="round" filter="url(#bh-glow)">
-            <path d="M 66 72 C 73 88 82 94 90 94 C 98 94 107 88 114 72" stroke="url(#bh-ring)" stroke-width="2.6"/>
+          <!-- The lower part of the bent ring is in front of the disk. -->
+          <g fill="none" stroke-linecap="round">
+            <path d="M 73 68 C 76 82 83 88 90 88 C 98 88 105 82 108 68" stroke="#ff8618" stroke-width="7" opacity=".65" filter="url(#bh-blur)"/>
+            <path d="M 73 68 C 76 82 83 88 90 88 C 98 88 105 82 108 68" stroke="url(#bh-ring)" stroke-width="2.9" filter="url(#bh-hot-glow)"/>
+            <path d="M 75 69 C 78 80 84 85 90 85 C 96 85 102 80 106 69" stroke="#fff3b2" stroke-width=".75" opacity=".9"/>
+            <path d="M 70 70 C 75 85 83 92 90 92 C 98 92 106 85 111 70" stroke="#ffad36" stroke-width=".6" opacity=".72"/>
           </g>
-        </svg>`;
+        </svg>`;;
         }else{
           flame.textContent=symbols[tier];
         }
