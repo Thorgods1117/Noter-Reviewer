@@ -11,7 +11,7 @@
   <script defer src="config.js"></script>
   <script defer src="presence.js?v=20.1.0"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="submit-game.js?v=20261216j"></script>
+  <script defer src="submit-game.js?v=20261224-optional-link-code"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 </head>
 <body>
@@ -53,9 +53,11 @@
         <label for="submission-preview">Preview image URL (optional)</label>
         <input id="submission-preview" type="url" placeholder="https://example.com/preview.png">
         <label class="settings-check"><input id="submission-academic" type="checkbox"><span><strong>Academic / educational game</strong><small>Suggest this for the Academic section.</small></span></label>
-        <div class="submission-code-heading"><label for="submission-code">Game HTML code *</label><small>Paste your complete HTML below or choose an .html file. Maximum 1 MB.</small></div>
+        <label for="submission-url">Game link (optional)</label>
+        <input id="submission-url" type="url" placeholder="https://example.com/game">
+        <div class="submission-code-heading"><label for="submission-code">Game HTML code (optional)</label><small>You can paste HTML or choose an .html file. You only need to provide the game name, genre, and description; a link or code is optional.</small></div>
         <input id="submission-file" type="file" accept=".html,.htm,text/html">
-        <textarea id="submission-code" class="submission-code-input" rows="16" maxlength="1000000" spellcheck="false" required placeholder="Paste the complete HTML game code here..."></textarea>
+        <textarea id="submission-code" class="submission-code-input" rows="10" maxlength="1000000" spellcheck="false" placeholder="Paste the complete HTML game code here (optional)..."></textarea>
         <p id="submission-code-count" class="settings-help">0 / 1,000,000 characters</p>
         <label class="submission-confirm"><input id="submission-confirm" type="checkbox" required><span>I have permission to submit this game and understand it will be checked by ARCADE staff before it can be published.</span></label>
         <button id="submit-game-button" class="hero-button" type="submit">SEND FOR REVIEW ↗</button>
