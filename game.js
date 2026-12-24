@@ -178,8 +178,8 @@
       downButton.classList.toggle("is-selected", myVote === -1);
       upButton.setAttribute("aria-pressed", String(myVote === 1));
       downButton.setAttribute("aria-pressed", String(myVote === -1));
-      upButton.disabled = !currentUser;
-      downButton.disabled = !currentUser;
+      upButton.disabled = false;
+      downButton.disabled = false;
       if (!currentUser) status.textContent = "Sign in to like or dislike this game.";
       else status.textContent = myVote ? "You can change your vote anytime." : "Have you played this game? Rate it.";
     };
