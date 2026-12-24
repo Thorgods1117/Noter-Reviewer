@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d16">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.12.4">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.12.5">
   <title>Arcade — Unblocked Games</title>
   <meta name="description" content="Browse and play games.">
-  <link rel="stylesheet" href="styles.css?v=20.12.4">
+  <link rel="stylesheet" href="styles.css?v=20.12.5">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="staff-nav.js?v=20.1.4"></script>
   <script defer src="presence.js?v=20.1.4"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="app.js?v=20.12.4-streak-syntax-fix"></script>
+  <script defer src="app.js?v=20.12.5-streak-syntax-fix"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 
   <style>
@@ -48,10 +48,13 @@
     .streak-star.streak-tier-200::after{width:31px;height:31px;margin:-15.5px 0 0 -15.5px;animation:streak-hole-core 2.6s ease-in-out infinite}
     .streak-star.streak-tier-200.streak-hole-white::before{z-index:2;border:3px solid #eafaff;box-shadow:0 0 7px #fff,0 0 16px #9cecff,0 0 29px #7b8dff,inset 0 0 8px #b4f2ff;transform:rotate(-28deg)}
     .streak-star.streak-tier-200.streak-hole-white::after{z-index:1;background:radial-gradient(circle,#fff 0 24%,#efffff 39%,#a9eaff 62%,#8d78ff 78%,transparent 100%);box-shadow:0 0 12px #fff,0 0 27px #8feaff,0 0 42px #9a78ff}
-    .streak-star.streak-tier-200.streak-hole-black{background:radial-gradient(ellipse at 50% 50%,#111522 0 13%,transparent 14%),radial-gradient(ellipse at 50% 50%,#f8e8d0 0 1.5%,#ffb46b 2%,#9b6c91 3%,transparent 4%);filter:drop-shadow(0 0 8px #f3a36a)}
-    .streak-star.streak-tier-200.streak-hole-black::before{z-index:1;width:112px;height:34px;margin:-17px 0 0 -56px;border:0;border-radius:50%;background:linear-gradient(180deg,transparent 0 20%,#352a42 23%,#bd806e 30%,#fff0d2 42%,#ffb66f 49%,#e9d2cb 56%,#a36f87 68%,#28243b 77%,transparent 82%);box-shadow:0 0 5px #fff0d2,0 0 12px #ffad72,0 0 24px #a36fff;transform:rotate(-12deg);animation:streak-hole-disk 4.8s ease-in-out infinite}
-    .streak-star.streak-tier-200.streak-hole-black::after{z-index:2;width:39px;height:39px;margin:-19.5px 0 0 -19.5px;border:2px solid #b9a4b8;background:radial-gradient(circle at 42% 38%,#000 0 58%,#03040a 72%,#111522 100%);box-shadow:0 0 0 3px #080a12,0 0 10px #000,0 0 18px #ffb46b,0 0 29px #8765c9}
-    @keyframes streak-hole-disk{0%,100%{transform:rotate(-12deg) scaleX(1);filter:brightness(.92)}50%{transform:rotate(-12deg) scaleX(1.06);filter:brightness(1.18)}}
+    .streak-star.streak-tier-200.streak-hole-black{font-size:0!important;filter:drop-shadow(0 0 7px #f3a36a)}
+    .streak-hole-layer{position:absolute;left:50%;top:50%;display:block;pointer-events:none}
+    .streak-hole-disk-back,.streak-hole-disk-front{width:112px;height:36px;margin:-18px 0 0 -56px;border-radius:50%;background:linear-gradient(180deg,#31263d 0%,#76506e 17%,#d18a70 29%,#fff0d2 43%,#ffbd79 50%,#bd7890 72%,#30253e 100%);box-shadow:0 0 5px #fff0d2,0 0 12px #ffad72,0 0 23px #a36fff;transform:rotate(-12deg);animation:streak-hole-disk 5.5s ease-in-out infinite}
+    .streak-hole-disk-back{z-index:1;clip-path:inset(0 0 53% 0);filter:brightness(.78)}
+    .streak-hole-horizon{z-index:2;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#000 0 66%,#03040a 72%,#111522 84%,#05060b 100%);box-shadow:0 0 0 3px #080a12,0 0 9px #000,0 0 17px #ffb46b,0 0 27px #8765c9}
+    .streak-hole-disk-front{z-index:3;clip-path:inset(47% 0 0 0);filter:brightness(1.12)}
+    @keyframes streak-hole-disk{0%,100%{transform:rotate(-12deg) scaleX(1);filter:brightness(.92)}50%{transform:rotate(-12deg) scaleX(1.045);filter:brightness(1.12)}}
     @keyframes streak-hole-ring{from{transform:rotate(-28deg)}to{transform:rotate(332deg)}}
     @keyframes streak-hole-core{0%,100%{scale:1;filter:brightness(1)}50%{scale:1.12;filter:brightness(1.3)}}
 
@@ -187,7 +190,7 @@
     <span class="footer-credit">Vibe Coder: Thorgods (Daniel) · AI Used: ChatGPT</span>
     <a class="footer-credits-link" href="credits.html">CREDITS ↗</a>
   </footer>
-  <div class="site-version" aria-label="Website version 20.12.4">ARCADE <span>v20.12.4</span></div>
+  <div class="site-version" aria-label="Website version 20.12.5">ARCADE <span>v20.12.5</span></div>
 
 <script id="arcade-theme-script">
 (() => {
@@ -199,6 +202,6 @@
   button?.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem(key, next); } catch (_) {} apply(next); });
 })();
 </script>
-  <script defer src="version.js?v=20.12.4"></script>
+  <script defer src="version.js?v=20.12.5"></script>
 </body>
 </html>
