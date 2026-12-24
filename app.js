@@ -20,6 +20,7 @@
   let games = [];
   let supabaseClient = null;
   let currentSession = null;
+  let canManageGames = false;
   const favoritesSection = $("favorites-section");
   const favoritesGrid = $("favorites-grid");
   const popularSection = $("popular-section");
@@ -143,6 +144,33 @@
 
     details.append(title, genre);
     link.append(art, details);
+
+    if (canManageGames) {
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "game-card-delete";
+      deleteButton.textContent = "DELETE";
+      deleteButton.setAttribute("aria-label", "Delete " + getName(row));
+      deleteButton.addEventListener("click", async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!window.confirm('Permanently delete "' + getName(row) + '" from ARCADE? This cannot be undone.')) return;
+        deleteButton.disabled = true;
+        deleteButton.textContent = "DELETING…";
+        const { error } = await supabaseClient.rpc("delete_game_from_library", { p_game_id: row.id });
+        if (error) {
+          deleteButton.disabled = false;
+          deleteButton.textContent = "DELETE";
+          window.alert(error.message || "Could not delete this game.");
+          return;
+        }
+        games = games.filter((game) => String(game.id) !== String(row.id));
+        render();
+        await renderFavorites();
+        await renderPopularGames();
+      });
+      link.append(deleteButton);
+    }
 
     return link;
   }
@@ -409,6 +437,7 @@
     const user=sessionData?.session?.user;if(!user)return;
     const {data:profile}=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();
     if(!["owner","admin","moderator","co-designer"].includes(profile?.role))return;
+    canManageGames = true;
     grid.addEventListener("click",event=>{
       const tile=event.target.closest(".coming-soon-card");if(!tile)return;
       event.preventDefault();
