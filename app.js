@@ -179,16 +179,18 @@
 
 
 
+  let originalArtworkId = 0;
   function createOriginalArtwork(kind) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const uid = "arcade-art-" + (++originalArtworkId);
     svg.setAttribute("viewBox", "0 0 160 160");
     svg.setAttribute("class", "original-game-artwork original-game-artwork-" + kind);
     svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", kind === "pawn" ? "Custom chess pawn artwork" : "Custom eight ball artwork");
+    svg.setAttribute("aria-label", kind === "pawn" ? "Custom chess pawn illustration" : "Custom eight ball illustration");
     if (kind === "pawn") {
-      svg.innerHTML = '<defs><linearGradient id="pawn-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff9e8"/><stop offset=".42" stop-color="#c9d6e4"/><stop offset="1" stop-color="#65758b"/></linearGradient><linearGradient id="pawn-base" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f7fbff"/><stop offset="1" stop-color="#71849c"/></linearGradient><filter id="pawn-shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter></defs><ellipse cx="80" cy="143" rx="43" ry="7" fill="#07111c" opacity=".5" filter="url(#pawn-shadow)"/><path d="M43 132c2-10 14-15 25-17l4-16c-13-8-21-21-21-36a29 29 0 1 1 58 0c0 15-8 28-21 36l4 16c11 2 23 7 25 17l-4 8H47z" fill="url(#pawn-metal)" stroke="#f7fbff" stroke-width="2.5"/><path d="M65 97c8 5 22 5 30 0l3 18H62z" fill="#75869c" opacity=".65"/><path d="M47 132h66l-4 9H51z" fill="url(#pawn-base)" stroke="#fff" stroke-width="2"/><path d="M62 37c4-8 12-13 20-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/><path d="M56 126h48" stroke="#fff" stroke-width="2" opacity=".7"/></svg>';
+      svg.innerHTML = '<defs><linearGradient id="' + uid + '-silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".3" stop-color="#dce7f2"/><stop offset=".68" stop-color="#8295aa"/><stop offset="1" stop-color="#e7eef5"/></linearGradient><linearGradient id="' + uid + '-base" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8fbff"/><stop offset=".5" stop-color="#9aabc0"/><stop offset="1" stop-color="#53657b"/></linearGradient><filter id="' + uid + '-shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs><ellipse cx="81" cy="143" rx="43" ry="7" fill="#020711" opacity=".55" filter="url(#' + uid + '-shadow)"/><circle cx="80" cy="29" r="17" fill="url(#' + uid + '-silver)" stroke="#f7fbff" stroke-width="2"/><path d="M69 43 Q70 53 62 62 Q51 68 48 82 Q47 91 57 99 L63 116 Q49 119 43 128 Q40 133 46 136 L114 136 Q120 133 117 128 Q111 119 97 116 L103 99 Q113 91 112 82 Q109 68 98 62 Q90 53 91 43Z" fill="url(#' + uid + '-silver)" stroke="#f5f9ff" stroke-width="2.2" stroke-linejoin="round"/><path d="M62 63 Q80 70 98 63 M55 92 Q80 103 105 92 M63 116 Q80 122 97 116" fill="none" stroke="#63768d" stroke-width="2" opacity=".6"/><path d="M47 128 Q80 119 113 128 L117 135 Q80 143 43 135Z" fill="url(#' + uid + '-base)" stroke="#f5f9ff" stroke-width="2"/><path d="M68 16 Q75 9 83 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M54 130 Q80 124 106 130" fill="none" stroke="#fff" stroke-width="2" opacity=".75"/></svg>';
     } else {
-      svg.innerHTML = '<defs><radialGradient id="ball-shine" cx="30%" cy="23%" r="75%"><stop stop-color="#667080"/><stop offset=".28" stop-color="#202938"/><stop offset=".72" stop-color="#05080e"/><stop offset="1" stop-color="#000"/></radialGradient><radialGradient id="ball-gloss"><stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="ball-shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter></defs><ellipse cx="82" cy="139" rx="48" ry="8" fill="#03060b" opacity=".6" filter="url(#ball-shadow)"/><circle cx="80" cy="76" r="59" fill="url(#ball-shine)" stroke="#8e9aaa" stroke-width="2"/><ellipse cx="58" cy="45" rx="35" ry="24" fill="url(#ball-gloss)" transform="rotate(-28 58 45)"/><circle cx="80" cy="78" r="25" fill="#f4f5f7" stroke="#cbd2dc" stroke-width="2"/><text x="80" y="91" text-anchor="middle" font-family="Arial,sans-serif" font-size="39" font-weight="900" fill="#080b11">8</text><path d="M36 112c15 15 41 23 66 12" fill="none" stroke="#6b7788" stroke-width="2" opacity=".45"/></svg>';
+      svg.innerHTML = '<defs><radialGradient id="' + uid + '-ball" cx="30%" cy="22%" r="78%"><stop stop-color="#667386"/><stop offset=".3" stop-color="#202b3c"/><stop offset=".72" stop-color="#070b12"/><stop offset="1" stop-color="#000"/></radialGradient><radialGradient id="' + uid + '-gloss"><stop stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="' + uid + '-shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter></defs><ellipse cx="82" cy="139" rx="48" ry="8" fill="#03060b" opacity=".6" filter="url(#' + uid + '-shadow)"/><circle cx="80" cy="76" r="59" fill="url(#' + uid + '-ball)" stroke="#9aa8b9" stroke-width="2"/><ellipse cx="58" cy="45" rx="35" ry="24" fill="url(#' + uid + '-gloss)" transform="rotate(-28 58 45)"/><circle cx="80" cy="78" r="25" fill="#f4f5f7" stroke="#cbd2dc" stroke-width="2"/><text x="80" y="91" text-anchor="middle" font-family="Arial,sans-serif" font-size="39" font-weight="900" fill="#080b11">8</text><path d="M36 112c15 15 41 23 66 12" fill="none" stroke="#6b7788" stroke-width="2" opacity=".45"/></svg>';
     }
     return svg;
   }
@@ -245,10 +247,7 @@
     card.href = original.href;
     const art = document.createElement("div");
     art.className = "game-art tile-green";
-    const symbol = document.createElement("span");
-    symbol.className = "chess-home-symbol";
-    symbol.textContent = original.symbol;
-    symbol.setAttribute("aria-hidden", "true");
+    const symbol = createOriginalArtwork(original.artwork);
     const play = document.createElement("span");
     play.className = "play-overlay";
     play.textContent = "PLAY " + original.name.toUpperCase() + " ↗";
