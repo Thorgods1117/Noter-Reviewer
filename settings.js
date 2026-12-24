@@ -132,7 +132,10 @@
       }
       const {data:streakPrefs,error:streakPrefsError}=await client.from("arcade_streak_progress").select("black_hole").eq("user_id",currentUser.id).maybeSingle();
       const holeSelect=$("streak-hole-theme");
-      if(holeSelect&&!streakPrefsError) holeSelect.value=streakPrefs?.black_hole===true?"black":"white";
+      if(holeSelect&&!streakPrefsError) {
+        holeSelect.value=streakPrefs?.black_hole===true?"black":"white";
+        status($("streak-hole-status"),"Current appearance: "+(holeSelect.value==="black"?"Black Hole":"White Hole")+".");
+      }
       if(streakPrefsError) status($("streak-hole-status"),"Could not load this setting: "+streakPrefsError.message,true);
     }
     $("preview-my-profile").addEventListener("click", async () => {
