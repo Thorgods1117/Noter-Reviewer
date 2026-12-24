@@ -3,7 +3,9 @@
   const $ = id => document.getElementById(id);
   const cfg = window.SUPABASE_CONFIG || {};
   const staffRoles = ["admin", "moderator", "owner", "co-designer"];
-  const MAX_CODE = 8388608;\n  const MAX_SWF = 8388608;\n  let selectedSwfFile = null;
+  const MAX_CODE = 8388608;
+  const MAX_SWF = 8388608;
+  let selectedSwfFile = null;
   if (!window.supabase || !cfg.url || !cfg.anonKey) {
     $("submit-signin").classList.remove("hidden");
     $("submit-signin").querySelector(".settings-help").textContent = "The account service is not configured. Please try again later.";
@@ -65,6 +67,25 @@
         const preview = document.createElement("a"); preview.href = row.game_preview; preview.target = "_blank"; preview.rel = "noopener noreferrer"; preview.textContent = "Open preview image ↗"; preview.className = "submission-preview-link"; card.append(preview);
       }
       const details = document.createElement("details"); details.className = "submission-code-details";
+      if (row.game_swf_path) {
+        const swfLink = document.createElement("a");
+        swfLink.href = "#";
+        swfLink.textContent = "Preparing SWF download...";
+        swfLink.className = "submission-preview-link";
+        swfLink.addEventListener("click", event => event.preventDefault());
+        card.append(swfLink);
+        client.storage.from("swf-submissions").createSignedUrl(row.game_swf_path, 3600).then(({ data, error }) => {
+          if (data?.signedUrl) {
+            swfLink.href = data.signedUrl;
+            swfLink.target = "_blank";
+            swfLink.rel = "noopener noreferrer";
+            swfLink.textContent = "Open submitted SWF file ↗";
+            swfLink.onclick = null;
+          } else {
+            swfLink.textContent = "SWF unavailable" + (error?.message ? ": " + error.message : "");
+          }
+        });
+      }
       if (row.game_code_html) {
         addText(details, "summary", "", "View submitted HTML code (shown as text)");
         const pre = document.createElement("pre"); pre.textContent = row.game_code_html; details.append(pre); card.append(details);
@@ -131,12 +152,33 @@
   });
   $("submission-file").addEventListener("change", async event => {
     const file = event.target.files?.[0];
-    if (!file) return;
-    if (!/\.html?$/i.test(file.name) && file.type !== "text/html") {
-      setStatus("submission-status", "Please choose an .html or .htm file.", true); event.target.value = ""; return;
+    if (!file) { selectedSwfFile = null; return; }
+    const isSwf = /\\.swf$/i.test(file.name);
+    const isHtml = /\\.html?$/i.test(file.name) || file.type === "text/html";
+    if (!isSwf && !isHtml) {
+      setStatus("submission-status", "Please choose an .html, .htm, or .swf file.", true);
+      event.target.value = "";
+      selectedSwfFile = null;
+      return;
     }
+    if (isSwf) {
+      if (file.size > MAX_SWF) {
+        setStatus("submission-status", "That SWF file is larger than 8 MB.", true);
+        event.target.value = "";
+        selectedSwfFile = null;
+        return;
+      }
+      selectedSwfFile = file;
+      $("submission-code").value = "";
+      $("submission-code").dispatchEvent(new Event("input"));
+      setStatus("submission-status", "SWF file selected. It will be uploaded with your submission for staff review.");
+      return;
+    }
+    selectedSwfFile = null;
     if (file.size > MAX_CODE) {
-      setStatus("submission-status", "That file is larger than 8 MB. Please use a smaller HTML file.", true); event.target.value = ""; return;
+      setStatus("submission-status", "That file is larger than 8 MB. Please use a smaller HTML file.", true);
+      event.target.value = "";
+      return;
     }
     $("submission-code").value = await file.text();
     $("submission-code").dispatchEvent(new Event("input"));
@@ -154,6 +196,19 @@
     if (preview && !/^https?:\/\//i.test(preview)) return setStatus("submission-status", "The preview image must use an http:// or https:// address.", true);
     const button = $("submit-game-button"); button.disabled = true;
     setStatus("submission-status", "Sending your game for staff review...");
+    let swfPath = null;
+    if (selectedSwfFile) {
+      swfPath = currentUser.id + "/" + crypto.randomUUID() + ".swf";
+      const { error: uploadError } = await client.storage.from("swf-submissions").upload(swfPath, selectedSwfFile, {
+        contentType: "application/x-shockwave-flash",
+        upsert: false
+      });
+      if (uploadError) {
+        setStatus("submission-status", "Could not upload SWF: " + uploadError.message, true);
+        button.disabled = false;
+        return;
+      }
+    }
     const payload = {
       submitter_id: currentUser.id,
       game_name: $("submission-name").value.trim(),
@@ -161,14 +216,19 @@
       description: $("submission-description").value.trim(),
       game_code_html: code || null,
       game_url: gameUrl || null,
+      game_swf_path: swfPath,
       game_preview: preview || null,
       academic: $("submission-academic").checked,
       status: "pending"
     };
     const { error } = await client.from("game_submissions").insert(payload);
-    if (error) setStatus("submission-status", error.message || "Could not submit this game.", true);
+    if (error) {
+      if (swfPath) await client.storage.from("swf-submissions").remove([swfPath]);
+      setStatus("submission-status", error.message || "Could not submit this game.", true);
+    }
     else {
       $("game-submission-form").reset();
+      selectedSwfFile = null;
       $("submission-code-count").textContent = "0 / 8 MB (8,388,608 characters max)";
       setStatus("submission-status", "Submitted! Your game is waiting for staff review. Approval does not publish it automatically.");
       await loadSubmissions();
