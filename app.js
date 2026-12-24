@@ -563,7 +563,11 @@
         const tier=holeStreak>=200?200:streak>=100?100:streak>=60?60:streak>=30?30:streak>=14?14:streak>=7?7:streak>=3?3:streak>=1?1:0;
         const symbols={0:"✧",1:"✦",3:"★",7:"✷",14:"✹",30:"✴",60:"★",100:"★",200:"●"};
         const sizes={0:30,1:32,3:36,7:40,14:44,30:48,60:52,100:56,200:56};
-        flame.textContent=symbols[tier];
+        if(tier===200 && holeMode==="black"){
+          flame.innerHTML='<span class="streak-hole-layer streak-hole-disk-back"></span><span class="streak-hole-layer streak-hole-horizon"></span><span class="streak-hole-layer streak-hole-disk-front"></span>';
+        }else{
+          flame.textContent=symbols[tier];
+        }
         flame.style.setProperty("--flame-size",sizes[tier]+"px");
         flame.className="streak-flame streak-star streak-tier-"+tier+(tier===200?" streak-hole-"+holeMode:"");
         const tierNames={1:"First Spark",3:"Kindled",7:"Blazing",14:"Inferno",30:"Flamekeeper",60:"Solar",100:"Legendary",200:holeMode==="black"?"Black Hole":"White Hole"};
