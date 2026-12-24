@@ -252,10 +252,15 @@
     return card;
   }
 
+  let popularRenderSequence = 0;
   async function renderPopularGames() {
     if (!popularGrid || !supabaseClient) return;
+    const renderSequence = ++popularRenderSequence;
     popularGrid.replaceChildren();
     const {data: popularityEvents, error} = await supabaseClient.rpc("get_arcade_popularity_events");
+    // If another render started while this request was in flight, discard this
+    // older result so the same popular cards cannot be appended twice.
+    if (renderSequence !== popularRenderSequence) return;
     if (error) {
       console.warn("Could not load filtered game popularity:", error.message);
       return;
