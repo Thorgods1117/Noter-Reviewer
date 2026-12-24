@@ -72,7 +72,7 @@
         swfLink.href = "#";
         swfLink.textContent = "Preparing SWF download...";
         swfLink.className = "submission-preview-link";
-        swfLink.addEventListener("click", event => event.preventDefault());
+        swfLink.addEventListener("click", event => { if (swfLink.getAttribute("href") === "#") event.preventDefault(); });
         card.append(swfLink);
         client.storage.from("swf-submissions").createSignedUrl(row.game_swf_path, 3600).then(({ data, error }) => {
           if (data?.signedUrl) {
@@ -80,7 +80,6 @@
             swfLink.target = "_blank";
             swfLink.rel = "noopener noreferrer";
             swfLink.textContent = "Open submitted SWF file ↗";
-            swfLink.onclick = null;
           } else {
             swfLink.textContent = "SWF unavailable" + (error?.message ? ": " + error.message : "");
           }
