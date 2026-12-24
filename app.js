@@ -608,10 +608,12 @@
             </filter>
             <style>
               .bh-live-glow{animation:bh-soft-breathe 5s ease-in-out infinite}
-              .bh-live-filament{stroke-dasharray:90 28;animation:bh-filament-drift 12s linear infinite}
-              .bh-live-filament.reverse{animation-direction:reverse;animation-duration:17s}
+              .bh-live-filament{stroke-dasharray:46 22;animation:bh-filament-drift 3.2s linear infinite}
+              .bh-live-filament.reverse{stroke-dasharray:34 19;animation-direction:reverse;animation-duration:2.35s}
+              .bh-orbit-flash{filter:url(#bh-tight-glow);opacity:.95}
+              .bh-orbit-flash.lower{opacity:.8}
               @keyframes bh-soft-breathe{0%,100%{opacity:.78}50%{opacity:1}}
-              @keyframes bh-filament-drift{to{stroke-dashoffset:-236}}
+              @keyframes bh-filament-drift{to{stroke-dashoffset:-136}}
               @media(prefers-reduced-motion:reduce){.bh-live-glow,.bh-live-filament{animation:none!important}}
             </style>
           </defs>
@@ -657,6 +659,14 @@
           </g>
           <path d="M 0 208 C 105 196 184 186 246 188 C 298 190 324 198 350 199 C 390 200 441 188 500 185 C 557 183 604 180 640 173"
             fill="none" stroke="url(#bh-disk-hot)" stroke-width="2.8" filter="url(#bh-tight-glow)" class="bh-live-glow"/>
+          <g class="bh-orbit-flash">
+            <ellipse rx="20" ry="1.8" fill="#fff8d5">
+              <animateMotion dur="3.1s" repeatCount="indefinite" rotate="auto" path="M 4 204 C 105 192 184 182 246 184 C 298 186 324 194 350 195 C 390 196 441 184 500 181 C 557 179 604 176 636 169"/>
+            </ellipse>
+            <ellipse rx="13" ry="1.35" fill="#ffb43e">
+              <animateMotion dur="2.25s" repeatCount="indefinite" rotate="auto" path="M 636 220 C 557 209 476 204 410 208 C 382 210 366 215 350 215 C 320 215 294 207 246 207 C 174 206 91 222 4 233"/>
+            </ellipse>
+          </g>
 
           <!-- Near-side lensed light appears below the disk, in front of it. -->
           <g fill="none" stroke-linecap="round">
