@@ -4,10 +4,10 @@
   if (!section) return;
 
   const slug = section.dataset.originalGameVote;
-  const upButton = section.querySelector("[data-vote="1"]");
-  const downButton = section.querySelector("[data-vote="-1"]");
-  const upCount = section.querySelector("[data-vote-count="1"]");
-  const downCount = section.querySelector("[data-vote-count="-1"]");
+  const upButton = section.querySelector('[data-vote="1"]');
+  const downButton = section.querySelector('[data-vote="-1"]');
+  const upCount = section.querySelector('[data-vote-count="1"]');
+  const downCount = section.querySelector('[data-vote-count="-1"]');
   const status = section.querySelector("[data-vote-status]");
   const config = window.SUPABASE_CONFIG || {};
 
