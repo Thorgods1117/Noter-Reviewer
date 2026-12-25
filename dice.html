@@ -7,7 +7,26 @@
 <div class="random-game-controls"><div class="random-game-field"><label for="dice-sides">DIE TYPE</label><select id="dice-sides"><option value="4">D4 · 4 SIDES</option><option value="6" selected>D6 · 6 SIDES</option><option value="8">D8 · 8 SIDES</option><option value="10">D10 · 10 SIDES</option><option value="12">D12 · 12 SIDES</option><option value="20">D20 · 20 SIDES</option></select></div><div class="random-game-field"><label for="dice-count">NUMBER OF DICE</label><input id="dice-count" type="number" min="1" max="20" step="1" value="2"></div><button id="dice-roll" class="hero-button random-game-action" type="button">ROLL DICE ↗</button></div>
 <div id="dice-results" class="dice-results" aria-live="polite"><div class="dice-result"><div class="dice-face">?</div><small>DIE 1</small></div><div class="dice-result"><div class="dice-face">?</div><small>DIE 2</small></div></div>
 <div class="dice-total"><span>TOTAL</span><strong id="dice-total">—</strong></div><p id="dice-note" class="random-game-note" role="status">Set your options, then roll.</p></section></main>
+
+  <section class="arcade-original-votes" data-original-game-vote="dice" aria-label="Rate this Arcade Original">
+    <div class="arcade-original-votes-copy">
+      <p class="eyebrow">YOUR FEEDBACK</p>
+      <h2>Did you like this game?</h2>
+      <p>Give this Arcade Original a thumbs up or thumbs down.</p>
+    </div>
+    <div class="arcade-original-vote-actions">
+      <button class="arcade-original-vote-button" data-vote="1" type="button" aria-label="Like this game" aria-pressed="false">
+        <span aria-hidden="true">👍</span><strong data-vote-count="1">0</strong><span>LIKE</span>
+      </button>
+      <button class="arcade-original-vote-button" data-vote="-1" type="button" aria-label="Dislike this game" aria-pressed="false">
+        <span aria-hidden="true">👎</span><strong data-vote-count="-1">0</strong><span>DISLIKE</span>
+      </button>
+    </div>
+    <p class="arcade-original-vote-status" data-vote-status role="status" aria-live="polite">Loading votes...</p>
+  </section>
+
 <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Arcade Originals · Dice Roller</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer><div class="site-version" aria-label="Website version 20.24.0">ARCADE <span>v20.24.0</span></div><script>(()=>{const key="arcade-theme",button=document.getElementById("theme-toggle");const apply=theme=>{document.documentElement.dataset.theme=theme;if(button){button.textContent=theme==="dark"?"☀ LIGHT":"☾ DARK";button.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");}};let saved="dark";try{saved=localStorage.getItem(key)||"dark";}catch(_){}apply(saved);button?.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(key,next);}catch(_){}apply(next);});})();</script><script defer src="version.js?v=20.26.0"></script>
 <script type="module" src="dice-models.js?v=2"></script><script>
 document.addEventListener("DOMContentLoaded",async()=>{try{const cfg=window.SUPABASE_CONFIG||{};if(!window.supabase||!cfg.url||!cfg.anonKey)return;const client=window.supabase.createClient(cfg.url,cfg.anonKey);const {data}=await client.auth.getUser();let visitorId=localStorage.getItem("arcade-original-visitor-id");if(!visitorId){visitorId=crypto.randomUUID();localStorage.setItem("arcade-original-visitor-id",visitorId);}const slug=document.querySelector("[data-game-slug]")?.dataset.gameSlug;const {error}=await client.from("arcade_original_play_events").upsert({game_slug:slug,visitor_id:visitorId,user_id:data?.user?.id||null},{onConflict:"game_slug,visitor_id",ignoreDuplicates:true});if(error)console.warn("Could not record game popularity:",error.message);}catch(error){console.warn("Could not record game popularity:",error);}});
-</script></body></html>
+</script><script defer src="arcade-original-votes.js?v=1"></script>
+</body></html>
