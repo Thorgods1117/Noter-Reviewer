@@ -1753,3 +1753,18 @@ html[data-theme="light"] .random-game-field select#dice-sides{color-scheme:light
 .dice-value-label{margin-top:-2px;font-size:10px;letter-spacing:.09em}
 @media(max-width:560px){.random-game-field select#dice-sides{min-width:0}.dice-result{min-width:96px;min-height:126px}.dice-model,.dice-model canvas{width:112px;height:112px}}
 @media(prefers-reduced-motion:reduce){.dice-model canvas{animation:none}}
+
+
+/* Arcade Originals like/dislike voting */
+.arcade-original-votes{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 24px;width:min(900px,calc(100% - 36px));margin:18px auto 34px;padding:20px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.arcade-original-votes-copy h2{margin:5px 0 7px;font-size:clamp(18px,2.5vw,24px)}
+.arcade-original-votes-copy p:not(.eyebrow){margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.arcade-original-vote-actions{display:flex;gap:10px}
+.arcade-original-vote-button{display:flex;align-items:center;justify-content:center;gap:9px;min-width:112px;padding:11px 15px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font:800 11px var(--mono);letter-spacing:.5px;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+.arcade-original-vote-button>span:first-child{font-size:19px;line-height:1}
+.arcade-original-vote-button strong{font-size:14px;font-variant-numeric:tabular-nums}
+.arcade-original-vote-button:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+.arcade-original-vote-button.is-selected{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 13%,var(--panel2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cyan) 24%,transparent)}
+.arcade-original-vote-button:disabled{opacity:.68;cursor:not-allowed}
+.arcade-original-vote-status{grid-column:1/-1;min-height:16px;margin:0;color:var(--muted);font-size:11px}
+@media(max-width:600px){.arcade-original-votes{grid-template-columns:1fr;padding:15px}.arcade-original-vote-actions{width:100%}.arcade-original-vote-button{flex:1;min-width:0}}
