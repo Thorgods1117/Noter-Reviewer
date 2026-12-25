@@ -84,11 +84,30 @@
 <div id="chess-result-overlay" class="chess-result-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="chess-result-title" aria-hidden="true">
     <div class="chess-result-card"><p class="eyebrow">ARCADE CHESS</p><h2 id="chess-result-title">CHECKMATE</h2><p id="chess-result-message"></p><div class="chess-control-buttons"><button id="chess-result-new-button" class="hero-button" type="button">NEW GAME</button><button id="chess-result-close-button" class="secondary-button" type="button">CLOSE</button></div></div>
   </div>
-  <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Vibe Coder: Thorgods · AI Used: ChatGPT</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
+  
+  <section class="arcade-original-votes" data-original-game-vote="chess" aria-label="Rate this Arcade Original">
+    <div class="arcade-original-votes-copy">
+      <p class="eyebrow">YOUR FEEDBACK</p>
+      <h2>Did you like this game?</h2>
+      <p>Give this Arcade Original a thumbs up or thumbs down.</p>
+    </div>
+    <div class="arcade-original-vote-actions">
+      <button class="arcade-original-vote-button" data-vote="1" type="button" aria-label="Like this game" aria-pressed="false">
+        <span aria-hidden="true">👍</span><strong data-vote-count="1">0</strong><span>LIKE</span>
+      </button>
+      <button class="arcade-original-vote-button" data-vote="-1" type="button" aria-label="Dislike this game" aria-pressed="false">
+        <span aria-hidden="true">👎</span><strong data-vote-count="-1">0</strong><span>DISLIKE</span>
+      </button>
+    </div>
+    <p class="arcade-original-vote-status" data-vote-status role="status" aria-live="polite">Loading votes...</p>
+  </section>
+
+<footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Vibe Coder: Thorgods · AI Used: ChatGPT</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
   <div class="site-version" aria-label="Website version 20.1.0">ARCADE <span>v20.1.0</span></div>
   <script>
   (()=>{const key="arcade-theme",button=document.getElementById("theme-toggle");const apply=theme=>{document.documentElement.dataset.theme=theme;if(button){button.textContent=theme==="dark"?"☀ LIGHT":"☾ DARK";button.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");}};let saved="dark";try{saved=localStorage.getItem(key)||"dark";}catch(_){}apply(saved);button?.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(key,next);}catch(_){}apply(next);});})();
   </script>
   <script defer src="version.js?v=20.2.1"></script>
+<script defer src="arcade-original-votes.js?v=1"></script>
 </body>
 </html>
