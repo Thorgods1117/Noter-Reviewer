@@ -1741,3 +1741,15 @@ body.alfred-page{overflow-y:auto!important;height:auto!important}
 @media(prefers-reduced-motion:reduce){
   .dice-result.is-rolling .dice-cube{animation:none;transform:rotateX(-90deg) rotateY(0deg) rotateZ(0deg)}
 }
+
+
+/* Standard polyhedral dice selector and rendered 3D models. */
+.random-game-field select#dice-sides{width:100%;min-width:190px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font:700 13px var(--mono);color-scheme:dark}
+html[data-theme="light"] .random-game-field select#dice-sides{color-scheme:light}
+.random-game-field select#dice-sides option{background:var(--panel2);color:var(--text)}
+.dice-result{min-width:112px;min-height:142px;padding:5px;gap:2px}
+.dice-model{width:132px;height:132px;display:grid;place-items:center;overflow:visible}
+.dice-model canvas{display:block;width:132px;height:132px}
+.dice-value-label{margin-top:-2px;font-size:10px;letter-spacing:.09em}
+@media(max-width:560px){.random-game-field select#dice-sides{min-width:0}.dice-result{min-width:96px;min-height:126px}.dice-model,.dice-model canvas{width:112px;height:112px}}
+@media(prefers-reduced-motion:reduce){.dice-model canvas{animation:none}}
