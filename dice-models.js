@@ -78,7 +78,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, 128, 128);
     ctx.fillStyle = "#172033";
-    ctx.font = "900 78px Arial";
+    ctx.font = "900 112px Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(value), 64, 66);
@@ -121,7 +121,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     faces.forEach((face, index) => {
       const texture = labelTexture(index + 1, sides);
       const label = new THREE.Mesh(
-        new THREE.PlaneGeometry(sides === 6 ? 0.62 : 0.46, sides === 6 ? 0.62 : 0.46),
+        new THREE.PlaneGeometry(({ 4: 0.76, 6: 1.02, 8: 0.78, 10: 0.62, 12: 0.76, 20: 0.68 })[sides] || 0.76, ({ 4: 0.76, 6: 1.02, 8: 0.78, 10: 0.62, 12: 0.76, 20: 0.68 })[sides] || 0.76),
         new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })
       );
       label.position.copy(face.center).addScaledVector(face.normal, 0.012);
