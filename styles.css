@@ -1710,3 +1710,19 @@ body.alfred-page{overflow-y:auto!important;height:auto!important}
 @keyframes dice-cube-settle{0%{transform:translateY(-34px) rotateX(-22deg) rotateY(28deg) rotateZ(-18deg) scale(.9)}22%{transform:translateY(-42px) rotateX(145deg) rotateY(210deg) rotateZ(18deg) scale(1.06)}52%{transform:translateY(-12px) rotateX(345deg) rotateY(388deg) rotateZ(-8deg) scale(1.02)}76%{transform:translateY(3px) rotateX(698deg) rotateY(748deg) rotateZ(0) scale(.98)}90%{transform:translateY(-4px) rotateX(682deg) rotateY(748deg) rotateZ(0) scale(1.01)}100%{transform:translateY(0) rotateX(698deg) rotateY(748deg) rotateZ(0) scale(1)}}
 @media(max-width:560px){.dice-cube{width:58px;height:58px}.face-front{transform:translateZ(29px)}.face-back{transform:rotateY(180deg) translateZ(29px)}.face-right{transform:rotateY(90deg) translateZ(29px)}.face-left{transform:rotateY(-90deg) translateZ(29px)}.face-top{transform:rotateX(90deg) translateZ(29px)}.face-bottom{transform:rotateX(-90deg) translateZ(29px)}}
 @media(prefers-reduced-motion:reduce){.dice-result.is-rolling .dice-cube{animation:none;transform:rotateX(-22deg) rotateY(28deg)}}
+
+
+/* Dice pips and a settled top face that matches the rolled result. */
+.dice-cube-face{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;padding:10px;gap:2px;}
+.pip-dot{display:block;width:9px;height:9px;border-radius:50%;background:#172033;box-shadow:inset 0 1px 1px #0005;visibility:hidden;}
+.dice-cube-face[data-value="1"] .pip-dot:nth-child(5),
+.dice-cube-face[data-value="2"] .pip-dot:nth-child(1),.dice-cube-face[data-value="2"] .pip-dot:nth-child(9),
+.dice-cube-face[data-value="3"] .pip-dot:nth-child(1),.dice-cube-face[data-value="3"] .pip-dot:nth-child(5),.dice-cube-face[data-value="3"] .pip-dot:nth-child(9),
+.dice-cube-face[data-value="4"] .pip-dot:nth-child(1),.dice-cube-face[data-value="4"] .pip-dot:nth-child(3),.dice-cube-face[data-value="4"] .pip-dot:nth-child(7),.dice-cube-face[data-value="4"] .pip-dot:nth-child(9),
+.dice-cube-face[data-value="5"] .pip-dot:nth-child(1),.dice-cube-face[data-value="5"] .pip-dot:nth-child(3),.dice-cube-face[data-value="5"] .pip-dot:nth-child(5),.dice-cube-face[data-value="5"] .pip-dot:nth-child(7),.dice-cube-face[data-value="5"] .pip-dot:nth-child(9),
+.dice-cube-face[data-value="6"] .pip-dot:nth-child(1),.dice-cube-face[data-value="6"] .pip-dot:nth-child(4),.dice-cube-face[data-value="6"] .pip-dot:nth-child(7),.dice-cube-face[data-value="6"] .pip-dot:nth-child(3),.dice-cube-face[data-value="6"] .pip-dot:nth-child(6),.dice-cube-face[data-value="6"] .pip-dot:nth-child(9){visibility:visible;}
+.dice-cube-face.numeric-face{font:900 20px var(--mono);}
+.dice-result.is-rolling .dice-cube{animation:dice-cube-settle-top 1.05s cubic-bezier(.18,.72,.2,1) both;animation-delay:var(--roll-delay,0ms);}
+@keyframes dice-cube-settle-top{0%{transform:translateY(-34px) rotateX(-22deg) rotateY(28deg) rotateZ(-18deg) scale(.9)}22%{transform:translateY(-42px) rotateX(145deg) rotateY(210deg) rotateZ(18deg) scale(1.06)}52%{transform:translateY(-12px) rotateX(345deg) rotateY(388deg) rotateZ(-8deg) scale(1.02)}76%{transform:translateY(3px) rotateX(698deg) rotateY(748deg) rotateZ(0) scale(.98)}90%{transform:translateY(-4px) rotateX(682deg) rotateY(748deg) rotateZ(0) scale(1.01)}100%{transform:translateY(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)}}
+@media(max-width:560px){.pip-dot{width:7px;height:7px}.dice-cube-face{padding:8px}}
+@media(prefers-reduced-motion:reduce){.dice-result.is-rolling .dice-cube{animation:none;transform:rotateX(0deg) rotateY(0deg) rotateZ(0deg)}}
