@@ -1691,8 +1691,6 @@ body.alfred-page{overflow-y:auto!important;height:auto!important}
 .coin-disc::before{content:"";position:absolute;inset:3px;border-radius:50%;transform:translateZ(-8px);background:repeating-linear-gradient(0deg,#9b641e 0 2px,#f4ce72 2px 4px);border:2px solid #d99b36;box-shadow:0 12px 18px #0006;}
 .coin-side{transform:translateZ(1px);}
 .coin-side.coin-tails{transform:rotateY(180deg) translateZ(1px);}
-.coin-disc.is-tails .coin-heads{transform:rotateY(180deg) translateZ(1px);}
-.coin-disc.is-tails .coin-tails{transform:translateZ(1px);}
 .dice-result{perspective:900px;min-width:92px;min-height:112px;}
 .dice-cube{position:relative;width:64px;height:64px;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(28deg);will-change:transform;}
 .dice-cube-face{position:absolute;inset:0;display:grid;place-items:center;border:1px solid #aab7c9;border-radius:9px;background:linear-gradient(145deg,#fff 0%,#e8edf5 48%,#b9c5d5 100%);color:#172033;font:900 21px var(--mono);box-shadow:inset 0 2px 5px #fff, inset 0 -3px 6px #66758a55;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
