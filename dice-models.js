@@ -143,7 +143,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 4);
       const currentTarget = targetQuaternion.clone();
-      const spin = new THREE.Quaternion().setFromEuler(new THREE.Euler(eased * Math.PI * 4, eased * Math.PI * 5, eased * Math.PI * 2));
+      const spin = new THREE.Quaternion().setFromEuler(new THREE.Euler(eased * Math.PI * 4, eased * Math.PI * 4, eased * Math.PI * 2));
       currentTarget.multiply(spin);
       root.quaternion.copy(initialQuaternion).slerp(currentTarget, eased);
       renderer.render(scene, camera);
