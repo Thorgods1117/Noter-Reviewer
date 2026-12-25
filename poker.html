@@ -20,6 +20,24 @@
 <section class="chess-side-card"><p class="eyebrow">HOW TO PLAY</p><p class="chess-help">Drag on the table to aim and build shot power. The guide line shows where the cue ball will reach the first ball or cushion. Releasing at 0% will not shoot. Use the contact-point selector to add top, back, or side spin.</p><p class="chess-help">Computer games have no timer. Online matches give each player 5:00 total, and a player's clock pauses during the other player's turn. After the first pocket, players are assigned reds (1–7) or yellows (9–15). Pocket your group, then the 8 ball to win. Pocketing the 8 ball early or scratching on it loses the game.</p><p class="chess-help">If the cue ball is pocketed, or it fails to hit any object ball, it is a scratch. Your turn ends and you can place the cue ball in an open spot.</p></section></aside></section>
 </main>
 <div id="pool-result-overlay" class="pool-result-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pool-result-title" data-result="win"><div class="pool-result-card"><div id="pool-result-outcome" class="pool-result-outcome">VICTORY</div><h2 id="pool-result-title">You won the match</h2><p id="pool-result-message"></p><button id="pool-result-close" class="hero-button" type="button">BACK TO TABLE</button></div></div>
+
+  <section class="arcade-original-votes" data-original-game-vote="pool" aria-label="Rate this Arcade Original">
+    <div class="arcade-original-votes-copy">
+      <p class="eyebrow">YOUR FEEDBACK</p>
+      <h2>Did you like this game?</h2>
+      <p>Give this Arcade Original a thumbs up or thumbs down.</p>
+    </div>
+    <div class="arcade-original-vote-actions">
+      <button class="arcade-original-vote-button" data-vote="1" type="button" aria-label="Like this game" aria-pressed="false">
+        <span aria-hidden="true">👍</span><strong data-vote-count="1">0</strong><span>LIKE</span>
+      </button>
+      <button class="arcade-original-vote-button" data-vote="-1" type="button" aria-label="Dislike this game" aria-pressed="false">
+        <span aria-hidden="true">👎</span><strong data-vote-count="-1">0</strong><span>DISLIKE</span>
+      </button>
+    </div>
+    <p class="arcade-original-vote-status" data-vote-status role="status" aria-live="polite">Loading votes...</p>
+  </section>
+
 <footer class="footer"><a class="brand footer-brand" href="./"><span class="brand-mark">✦</span> ARCADE<span class="brand-dot">.</span></a><span class="footer-credit">Arcade Originals · Pool v1.2.1</span><a class="footer-credits-link" href="credits.html">CREDITS ↗</a></footer>
 <div class="site-version" aria-label="Website version 20.1.0">ARCADE <span>v20.1.0</span></div>
 <style>
@@ -31,4 +49,5 @@
 document.addEventListener("DOMContentLoaded",()=>{const script=document.createElement("script");script.src="poker.js?v=1.2.1-scoring-history";script.onerror=()=>{const status=document.getElementById("pool-status");if(status)status.textContent="Pool could not load. Refresh the page and try again.";};document.body.append(script);});
 </script>
   <script defer src="version.js?v=20.2.1"></script>
+<script defer src="arcade-original-votes.js?v=1"></script>
 </body></html>
