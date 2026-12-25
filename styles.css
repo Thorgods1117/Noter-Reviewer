@@ -1668,3 +1668,10 @@ body.alfred-page{overflow-y:auto!important;height:auto!important}
 .dice-result.is-rolling .dice-face{box-shadow:0 9px 18px #0004,inset 0 2px 3px #ffffffaa}
 @keyframes dice-roll{0%{opacity:0;transform:translateY(-34px) rotateX(-170deg) rotateY(120deg) rotateZ(-35deg) scale(.65)}35%{opacity:1;transform:translateY(-18px) rotateX(360deg) rotateY(300deg) rotateZ(18deg) scale(1.12)}68%{transform:translateY(5px) rotateX(650deg) rotateY(540deg) rotateZ(-8deg) scale(.94)}85%{transform:translateY(-5px) rotateX(710deg) rotateY(620deg) rotateZ(3deg) scale(1.03)}100%{opacity:1;transform:translateY(0) rotateX(720deg) rotateY(720deg) rotateZ(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.dice-result.is-rolling{animation:dice-pop .2s ease-out both;animation-delay:0ms}}
+
+
+/* Extra die-face tumble layered over the full dice roll. */
+.dice-results{perspective:900px}
+.dice-result.is-rolling .dice-face{transform-origin:center;backface-visibility:hidden;animation:dice-face-tumble .82s cubic-bezier(.18,.72,.24,1) both;animation-delay:var(--roll-delay,0ms)}
+@keyframes dice-face-tumble{0%{transform:translateY(-12px) rotateX(-30deg) rotateY(0deg) rotateZ(-15deg) scale(.72);filter:brightness(1.4)}35%{transform:translateY(-20px) rotateX(260deg) rotateY(220deg) rotateZ(100deg) scale(1.12);filter:brightness(1.25)}70%{transform:translateY(4px) rotateX(530deg) rotateY(440deg) rotateZ(190deg) scale(.95)}88%{transform:translateY(-4px) rotateX(700deg) rotateY(610deg) rotateZ(175deg) scale(1.03)}100%{transform:translateY(0) rotateX(720deg) rotateY(720deg) rotateZ(180deg) scale(1);filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.dice-result.is-rolling .dice-face{animation:none!important}}
