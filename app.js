@@ -310,7 +310,10 @@
     });
 
     ranked.sort((a,b) => b.count-a.count || a.name.localeCompare(b.name));
-    const topEight = ranked.slice(0,8);
+    // Deduplicate by stable game/original key before building the Popular grid.
+    // This protects the section if the source list contains repeated rows.
+    const uniqueRanked = [...new Map(ranked.map(item => [item.key, item])).values()];
+    const topEight = uniqueRanked.slice(0,8);
     topEight.forEach((item,index) => {
       const card = item.row ? makeCard(item.row,index) : makeOriginalPopularCard(item.original);
       const badge = document.createElement("span");
