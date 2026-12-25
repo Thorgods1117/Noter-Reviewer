@@ -1675,3 +1675,12 @@ body.alfred-page{overflow-y:auto!important;height:auto!important}
 .dice-result.is-rolling .dice-face{transform-origin:center;backface-visibility:hidden;animation:dice-face-tumble .82s cubic-bezier(.18,.72,.24,1) both;animation-delay:var(--roll-delay,0ms)}
 @keyframes dice-face-tumble{0%{transform:translateY(-12px) rotateX(-30deg) rotateY(0deg) rotateZ(-15deg) scale(.72);filter:brightness(1.4)}35%{transform:translateY(-20px) rotateX(260deg) rotateY(220deg) rotateZ(100deg) scale(1.12);filter:brightness(1.25)}70%{transform:translateY(4px) rotateX(530deg) rotateY(440deg) rotateZ(190deg) scale(.95)}88%{transform:translateY(-4px) rotateX(700deg) rotateY(610deg) rotateZ(175deg) scale(1.03)}100%{transform:translateY(0) rotateX(720deg) rotateY(720deg) rotateZ(180deg) scale(1);filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.dice-result.is-rolling .dice-face{animation:none!important}}
+
+
+/* 3D coin: both faces are modeled on opposite sides and remain visible during rotation. */
+.coin-disc{position:relative;display:block;padding:0;border:0;background:transparent;box-shadow:none;perspective:900px;transform-style:preserve-3d;will-change:transform}
+.coin-side{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;border:8px double #ffe7a0;background:radial-gradient(circle at 30% 25%,#fff0aa,#efbd50 54%,#a66a20);color:#805018;font:700 clamp(42px,10vw,66px) Georgia,serif;box-shadow:inset 0 0 0 5px #ffffff55,0 14px 32px #0005;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.coin-tails{transform:rotateY(180deg);background:radial-gradient(circle at 30% 25%,#e3edff,#9fb6d9 54%,#526c94);border-color:#dce9ff;color:#334a70}
+.coin-disc.is-flipping{animation:coin-toss-3d 1.05s cubic-bezier(.2,.8,.25,1) both}
+@keyframes coin-toss-3d{0%{transform:rotateY(0) translateY(0) scale(1)}18%{transform:rotateY(360deg) translateY(-24px) scale(.88)}42%{transform:rotateY(720deg) translateY(-36px) scale(.82)}68%{transform:rotateY(1260deg) translateY(-12px) scale(.91)}86%{transform:rotateY(calc(var(--coin-end) - 90deg)) translateY(5px) scale(1.03)}100%{transform:rotateY(var(--coin-end)) translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.coin-disc.is-flipping{animation:none!important;transform:rotateY(var(--coin-end))}}
