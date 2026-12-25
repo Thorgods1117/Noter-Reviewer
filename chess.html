@@ -108,6 +108,6 @@
   (()=>{const key="arcade-theme",button=document.getElementById("theme-toggle");const apply=theme=>{document.documentElement.dataset.theme=theme;if(button){button.textContent=theme==="dark"?"☀ LIGHT":"☾ DARK";button.setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");}};let saved="dark";try{saved=localStorage.getItem(key)||"dark";}catch(_){}apply(saved);button?.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(key,next);}catch(_){}apply(next);});})();
   </script>
   <script defer src="version.js?v=20.2.1"></script>
-<script defer src="arcade-original-votes.js?v=1"></script>
+<script defer src="arcade-original-votes.js?v=2"></script>
 </body>
 </html>
