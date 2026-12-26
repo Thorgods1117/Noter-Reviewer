@@ -78,7 +78,7 @@ label{display:flex;align-items:center;gap:6px}.stage{position:relative;overflow:
   </div>
 </header>
 <main data-game-slug="drive">
-<header><div><h1>ROADLINE 3D</h1><small>Browser driving simulator · Game version 2.5.0</small></div><button id="pause">Pause</button></header>
+<header><div><h1>ROADLINE 3D</h1><small>Browser driving simulator · Game version 2.5.1</small></div><button id="pause">Pause</button></header>
 <section class="environment" aria-label="Driving environment">
 <b>Driving environment</b>
 <div class="bar">
@@ -287,11 +287,24 @@ function makeCar(body){
  const data=new Float32Array(verts),mesh=upload();mesh.data=data;return mesh;
 }
 const carMeshes=[0x388ac2,0x9da9b3,0xc9cdd1,0xb3544b,0x708b91,0xd3ad54].map(c=>makeCar(c));
-// Warm headlight beams are drawn onto the road at night.
+// Broad, soft-edged headlight pools spread across the road at night.
+// Each lamp uses nested trapezoids rather than a long pointed triangle.
 function makeHeadlightBeams(){
  for(const side of [-1,1]){
-  face([[side*.48,.058,-2.02],[side*.64,.058,-2.02],[side*3.05,.058,-27]],0xffe8a8,.92);
-  face([[side*.52,.059,-2.05],[side*2.15,.059,-18],[side*.64,.059,-2.05]],0xfff3cf,.95);
+  const layers=[
+   {y:.058,near:.18,far:2.05,length:25,color:0x756f59},
+   {y:.060,near:.135,far:1.48,length:21,color:0x9b906f},
+   {y:.062,near:.085,far:.88,length:16,color:0xb9aa82}
+  ];
+  for(const layer of layers){
+   const x=side*.62,z=-2.12;
+   face([
+    [x-layer.near,layer.y,z],
+    [x+layer.near,layer.y,z],
+    [x+side*.38+layer.far,layer.y,z-layer.length],
+    [x+side*.38-layer.far,layer.y,z-layer.length]
+   ],layer.color,.78);
+  }
  }
  return upload();
 }
