@@ -229,6 +229,10 @@
         if (data?.error) setStatus(data.error);
         return;
       }
+      if (data?.rated === false) {
+        setStatus(data.reason || "This match was not rated.");
+        return;
+      }
       const {data:updated} = await client.from("profiles").select("chess_elo").eq("id",user.id).maybeSingle();
       if (updated) {
         profile.chess_elo = updated.chess_elo;
@@ -238,9 +242,11 @@
       }
     } catch(error) { console.warn("Chess rating verification failed:",error); }
   }
+  function hasInfiniteChessElo(role) { return ["admin","owner"].includes(String(role || "").toLowerCase()); }
   function renderOwnChessRating() {
     const node=$("chess-elo-value");
-    if(node) node.textContent = user && profile ? Number(profile.chess_elo || 1200).toLocaleString() : "Sign in to get a rating";
+    if(node) node.textContent = user && profile ? (hasInfiniteChessElo(profile.role) ? "∞" : Number(profile.chess_elo || 300).toLocaleString()) : "Sign in to get a rating";
+    if(node && user && profile && hasInfiniteChessElo(profile.role)) node.title = "Infinite Elo — owner/admin account";
   }
   async function createMatchRecord(info) {
     if (!client || !user || !profile) return;
@@ -821,7 +827,8 @@
     const found = new Map();
     Object.values(state).flat().forEach(p => {
       if (!p || !p.userId || p.userId === user?.id || p.isPublic !== true) return;
-      found.set(p.userId, {id:p.userId,username:String(p.username || "Player"),chessElo:Number(p.chessElo)||1200});
+      const infiniteElo = hasInfiniteChessElo(p.role);
+      found.set(p.userId, {id:p.userId,username:String(p.username || "Player"),role:String(p.role || ""),chessElo:infiniteElo ? "∞" : (Number(p.chessElo)||300)});
     });
     return [...found.values()].sort((a,b)=>a.username.localeCompare(b.username));
   }
@@ -835,7 +842,7 @@
     }
     players.forEach(player => {
       const row=document.createElement("div"); row.className="chess-player-row";
-      const info=document.createElement("span"); info.className="chess-player-name"; info.textContent=player.username + " · " + player.chessElo.toLocaleString() + " Elo";
+      const info=document.createElement("span"); info.className="chess-player-name"; info.textContent=player.username + " · " + (player.chessElo === "∞" ? "∞" : player.chessElo.toLocaleString()) + " Elo";
       const controls=document.createElement("div"); controls.className="chess-challenge-controls";
       const timeSelect=document.createElement("select"); timeSelect.className="chess-time-select"; timeSelect.setAttribute("aria-label","Choose game time control");
       [1,3,5,10].forEach(minutes=>{const option=document.createElement("option");option.value=String(minutes);option.textContent=minutes+" min";timeSelect.append(option);});
@@ -1046,7 +1053,7 @@
       })
       .subscribe(async status=>{
         if(status==="SUBSCRIBED") {
-          await lobby.track({userId:user.id,username:profile.username,chessElo:profile.chess_elo||1200,isPublic:profile.is_profile_public===true,joinedAt:new Date().toISOString()});
+          await lobby.track({userId:user.id,username:profile.username,chessElo:profile.chess_elo||300,role:profile.role,isPublic:profile.is_profile_public===true,joinedAt:new Date().toISOString()});
           onlineStatus.textContent=profile.is_profile_public ? "You're in the Chess room. Other public players can challenge you." : "You're in Chess, but your profile is private, so you won't appear in the player list.";
           renderPlayers();
         } else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT") {
