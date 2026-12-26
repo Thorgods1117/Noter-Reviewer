@@ -1636,7 +1636,6 @@ function scene(eye,target,aspect,showPlayer,cam,flip=false,mirrorPass=false){
   if(Math.hypot(q[0]-eye[0],q[1]-eye[2])>(mirrorPass?110:245))continue;
   const carTransform=transform(q[0],.05,q[1],p.yaw);
   render((!mirrorPass&&c.damageMesh)||carMeshes[c.color],carTransform);
-  if(timeOfDay==='night')render(headlightBeams,carTransform);
   if(!mirrorPass&&c.wreck&&(!cinematic||c!==cinematic.other)&&Math.hypot(q[0]-eye[0],q[1]-eye[2])<85)
    renderImpact(c.wreck.pose.p,c.wreck.drift,c.wreck.age,Math.abs(c.wreck.pose.p[0]));
  }
@@ -1645,7 +1644,6 @@ function scene(eye,target,aspect,showPlayer,cam,flip=false,mirrorPass=false){
   const model=bodyImpacts.length?playerDamageMesh:carMeshes[0];
   const pose=transform(q[0],.05,q[1],p.yaw+(crashed&&!cinematic ? .8 : 0));
   render(model,pose);
-  if(timeOfDay==='night')render(headlightBeams,pose);
   if(signal&&clock%1<.5)render(signal<0?signalMeshes.left:signalMeshes.right,pose);
  }
  if(cinematic)renderImpact(cinematic.player.p,cinematic.otherPose.d,cinematic.time,41);
