@@ -7,13 +7,13 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20.13.6">
   <title>Arcade — Unblocked Games</title>
   <meta name="description" content="Browse and play games.">
-  <link rel="stylesheet" href="styles.css?v=20.26.0">
+  <link rel="stylesheet" href="styles.css?v=20.26.1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="staff-nav.js?v=20.1.4"></script>
   <script defer src="presence.js?v=20.1.4"></script>
   <script defer src="preferences.js?v=20261217a"></script>
-  <script defer src="app.js?v=20.26.0"></script>
+  <script defer src="app.js?v=20.26.1"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 
   <style>
@@ -169,6 +169,7 @@
     <section id="activity-section" class="feature-section arcade-activity-section" aria-labelledby="activity-title">
       <div class="section-heading"><div><p class="eyebrow">YOUR ARCADE STATS</p><h2 id="activity-title">Your activity <span class="count">✦</span></h2></div><p class="academic-description">Your personal daily streak and monthly recap.</p></div>
       <button id="tester-streak-manager-button" class="secondary-button tester-streak-manager-button hidden" type="button">MANAGE TESTER STREAKS ↗</button>
+      <button id="admin-streak-manager-button" class="secondary-button tester-streak-manager-button hidden" type="button">MANAGE PLAYER STREAKS ↗</button>
       <div id="my-streak-card" class="my-streak-card hidden"><div><span class="eyebrow">YOUR DAILY STREAK</span><strong id="my-streak-value">0 DAYS</strong><span id="daily-check-status" class="daily-check-status" role="status" aria-live="polite">CHECKING TODAY’S ACTIVITY…</span><p id="my-streak-caption">Play a game while signed in to start your streak.</p></div><div id="streak-details-button" class="streak-flame streak-star streak-details-button streak-tier-0" role="button" tabindex="0" aria-label="View streak start date and star tiers" title="View streak details">✦</div></div>
       <div id="activity-signin-note" class="activity-signin-note">Sign in and play games to track your personal stats and streak.</div>
       <a class="secondary-button monthly-recap-open" href="leaderboards.html">VIEW ALL LEADERBOARDS ↗</a>
