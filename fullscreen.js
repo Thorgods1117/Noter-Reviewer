@@ -12,7 +12,7 @@
     body.arcade-fullscreen-fallback .arcade-fullscreen-target #pool-canvas{width:100%;height:100%;object-fit:contain}
     body.arcade-fullscreen-fallback .arcade-fullscreen-target .dice-results{max-height:calc(100% - 180px);overflow:auto}
     #arcade-fullscreen-exit{display:none;position:fixed;z-index:2147483647;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));padding:10px 14px;border:1px solid #ffffff70;border-radius:10px;background:#142638ed;color:#fff;font:700 12px system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 4px 20px #0008}
-    body.arcade-fullscreen-fallback #arcade-fullscreen-exit{display:block}
+    body.arcade-fullscreen-fallback #arcade-fullscreen-exit,body.arcade-native-fullscreen #arcade-fullscreen-exit{display:block}
     .arcade-fullscreen-target:fullscreen #arcade-fullscreen-exit{display:block}
     #arcade-fullscreen-button{white-space:nowrap}
     @media(max-width:700px){.arcade-fullscreen-target:fullscreen,body.arcade-fullscreen-fallback .arcade-fullscreen-target{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}}
@@ -58,6 +58,7 @@
   const fallbackActive = () => document.body.classList.contains("arcade-fullscreen-fallback");
   const updateLabel = () => {
     const active = Boolean(document.fullscreenElement) || fallbackActive();
+    document.body.classList.toggle("arcade-native-fullscreen", Boolean(document.fullscreenElement));
     toggleButton.textContent = active ? "⛶ EXIT FULLSCREEN" : "⛶ FULLSCREEN";
     toggleButton.setAttribute("aria-pressed", String(active));
   };
