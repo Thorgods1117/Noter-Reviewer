@@ -186,7 +186,7 @@
     svg.setAttribute("viewBox", "0 0 160 160");
     svg.setAttribute("class", "original-game-artwork original-game-artwork-" + kind);
     svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", ({pawn:"Chess knight piece", "eight-ball":"Pool eight ball", dice:"Pair of dice", coin:"Coin"})[kind] || "Arcade game artwork");
+    svg.setAttribute("aria-label", ({pawn:"Chess knight piece", "eight-ball":"Pool eight ball", dice:"Pair of dice", coin:"Coin", drive:"Roadline 3D car"})[kind] || "Arcade game artwork");
     if (kind === "pawn") {
       svg.setAttribute("aria-label", "Chess knight piece matching the in-game knight");
       svg.innerHTML = '<defs><filter id="' + uid + '-knight-shadow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feOffset dy="3" result="offset"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><text x="80" y="80" text-anchor="middle" dominant-baseline="central" font-family="Segoe UI Symbol, Noto Sans Symbols 2, serif" font-size="126" font-weight="normal" fill="#fffdf4" stroke="#252a35" stroke-width="2" paint-order="stroke" filter="url(#' + uid + '-knight-shadow)">♘</text></svg>';
@@ -194,6 +194,8 @@
       svg.innerHTML = '<defs><linearGradient id="' + uid + '-die" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9c7d8"/></linearGradient><filter id="' + uid + '-shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter></defs><ellipse cx="80" cy="137" rx="57" ry="9" fill="#000" opacity=".4" filter="url(#' + uid + '-shadow)"/><g transform="rotate(-13 59 83)"><rect x="15" y="38" width="83" height="83" rx="13" fill="url(#' + uid + '-die)" stroke="#fff" stroke-width="2"/><g fill="#182337"><circle cx="36" cy="59" r="7"/><circle cx="77" cy="59" r="7"/><circle cx="56" cy="79" r="7"/><circle cx="36" cy="100" r="7"/><circle cx="77" cy="100" r="7"/></g></g><g transform="rotate(12 105 80)"><rect x="67" y="22" width="78" height="78" rx="13" fill="#f0a34b" stroke="#ffd49b" stroke-width="2"/><g fill="#482c1c"><circle cx="88" cy="43" r="6.5"/><circle cx="124" cy="43" r="6.5"/><circle cx="106" cy="61" r="6.5"/><circle cx="88" cy="79" r="6.5"/><circle cx="124" cy="79" r="6.5"/></g></g></svg>';
     } else if (kind === "coin") {
       svg.innerHTML = '<defs><radialGradient id="' + uid + '-coin" cx="30%" cy="22%" r="78%"><stop stop-color="#fff0a8"/><stop offset=".45" stop-color="#f4c65e"/><stop offset="1" stop-color="#a66a20"/></radialGradient><filter id="' + uid + '-shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter></defs><ellipse cx="81" cy="139" rx="48" ry="8" fill="#000" opacity=".4" filter="url(#' + uid + '-shadow)"/><circle cx="80" cy="78" r="60" fill="#a66a20" stroke="#ffe7a0" stroke-width="3"/><circle cx="80" cy="75" r="53" fill="url(#' + uid + '-coin)" stroke="#fff0b8" stroke-width="2"/><circle cx="80" cy="75" r="43" fill="none" stroke="#b17b2e" stroke-width="2"/><text x="80" y="96" text-anchor="middle" font-family="Georgia,serif" font-size="61" font-weight="700" fill="#9a641e">¢</text></svg>';
+    } else if (kind === "drive") {
+      svg.innerHTML = '<defs><linearGradient id="' + uid + '-road" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#53677e"/><stop offset="1" stop-color="#182638"/></linearGradient><filter id="' + uid + '-shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs><ellipse cx="80" cy="137" rx="55" ry="8" fill="#000" opacity=".38" filter="url(#' + uid + '-shadow)"/><path d="M80 18 20 138h120Z" fill="url(#' + uid + '-road)" stroke="#8fa8c1" stroke-width="2"/><path d="M80 30v20m0 15v20m0 15v20" stroke="#f4d77b" stroke-width="5" stroke-linecap="round"/><path d="M42 99h76l10 24H32Z" fill="#36b8e8" stroke="#d9f5ff" stroke-width="3"/><path d="m54 99 9-19h34l9 19" fill="#b9e9f8" stroke="#d9f5ff" stroke-width="3"/><circle cx="49" cy="124" r="8" fill="#101822" stroke="#cbd5e1" stroke-width="3"/><circle cx="111" cy="124" r="8" fill="#101822" stroke="#cbd5e1" stroke-width="3"/></svg>';
     } else {
       svg.innerHTML = '<defs><radialGradient id="' + uid + '-ball" cx="30%" cy="22%" r="78%"><stop stop-color="#667386"/><stop offset=".3" stop-color="#202b3c"/><stop offset=".72" stop-color="#070b12"/><stop offset="1" stop-color="#000"/></radialGradient><radialGradient id="' + uid + '-gloss"><stop stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="' + uid + '-shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter></defs><ellipse cx="82" cy="139" rx="48" ry="8" fill="#03060b" opacity=".6" filter="url(#' + uid + '-shadow)"/><circle cx="80" cy="76" r="59" fill="url(#' + uid + '-ball)" stroke="#9aa8b9" stroke-width="2"/><ellipse cx="58" cy="45" rx="35" ry="24" fill="url(#' + uid + '-gloss)" transform="rotate(-28 58 45)"/><circle cx="80" cy="78" r="25" fill="#f4f5f7" stroke="#cbd2dc" stroke-width="2"/><text x="80" y="91" text-anchor="middle" font-family="Arial,sans-serif" font-size="39" font-weight="900" fill="#080b11">8</text><path d="M36 112c15 15 41 23 66 12" fill="none" stroke="#6b7788" stroke-width="2" opacity=".45"/></svg>';
     }
@@ -302,7 +304,8 @@
     const originals = [
       {slug:"chess",name:"Chess",href:"chess.html",artwork:"pawn",genre:"STRATEGY · MULTIPLAYER"},
       {slug:"dice",name:"Dice",href:"dice.html",artwork:"dice",genre:"CHANCE · DICE ROLLER"},
-      {slug:"coin-flip",name:"Coin Flip",href:"coin-flip.html",artwork:"coin",genre:"COIN TOSS · HEADS OR TAILS"}
+      {slug:"coin-flip",name:"Coin Flip",href:"coin-flip.html",artwork:"coin",genre:"COIN TOSS · HEADS OR TAILS"},
+      {slug:"drive",name:"Drive",href:"drive.html",artwork:"drive",genre:"3D DRIVING · SIMULATOR"}
     ];
     originals.forEach(original => {
       const count = counts.get("original:" + original.slug)?.size || 0;
@@ -399,7 +402,8 @@
       {name:"Chess",href:"chess.html",artwork:"pawn",genre:"STRATEGY · MULTIPLAYER"},
       {name:"Pool",href:"poker.html",artwork:"eight-ball",genre:"BILLIARDS · PLAY NOW"},
       {name:"Dice",href:"dice.html",artwork:"dice",genre:"CHANCE · DICE ROLLER"},
-      {name:"Coin Flip",href:"coin-flip.html",artwork:"coin",genre:"COIN TOSS · HEADS OR TAILS"}
+      {name:"Coin Flip",href:"coin-flip.html",artwork:"coin",genre:"COIN TOSS · HEADS OR TAILS"},
+      {name:"Drive",href:"drive.html",artwork:"drive",genre:"3D DRIVING · SIMULATOR"}
     ];
     originals.forEach((original, index) => {
       const matchesName = original.name.toLowerCase().includes(term);
