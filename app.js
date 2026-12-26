@@ -216,7 +216,7 @@
     const details = document.createElement("div");
     details.className = "game-card-details";
     const title = document.createElement("h3");
-    title.textContent = "ARCADE " + original.name.toUpperCase();
+    title.textContent = original.displayName || ("ARCADE " + original.name.toUpperCase());
     const genre = document.createElement("span");
     genre.className = "genre-tag";
     genre.textContent = original.genre;
@@ -305,7 +305,7 @@
       {slug:"chess",name:"Chess",href:"chess.html",artwork:"pawn",genre:"STRATEGY · MULTIPLAYER"},
       {slug:"dice",name:"Dice",href:"dice.html",artwork:"dice",genre:"CHANCE · DICE ROLLER"},
       {slug:"coin-flip",name:"Coin Flip",href:"coin-flip.html",artwork:"coin",genre:"COIN TOSS · HEADS OR TAILS"},
-      {slug:"drive",name:"Drive",href:"drive.html",artwork:"drive",genre:"3D DRIVING · SIMULATOR"}
+      {slug:"drive",name:"Drive",displayName:"Roadline 3D",href:"drive.html",artwork:"drive",genre:"3D DRIVING · SIMULATOR"}
     ];
     originals.forEach(original => {
       const count = counts.get("original:" + original.slug)?.size || 0;
@@ -403,7 +403,7 @@
       {name:"Pool",href:"poker.html",artwork:"eight-ball",genre:"BILLIARDS · PLAY NOW"},
       {name:"Dice",href:"dice.html",artwork:"dice",genre:"CHANCE · DICE ROLLER"},
       {name:"Coin Flip",href:"coin-flip.html",artwork:"coin",genre:"COIN TOSS · HEADS OR TAILS"},
-      {name:"Drive",href:"drive.html",artwork:"drive",genre:"3D DRIVING · SIMULATOR"}
+      {name:"Drive",displayName:"Roadline 3D",href:"drive.html",artwork:"drive",genre:"3D DRIVING · SIMULATOR"}
     ];
     originals.forEach((original, index) => {
       const matchesName = original.name.toLowerCase().includes(term);
