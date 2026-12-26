@@ -36,7 +36,11 @@
   async function load() {
     status.textContent = "Refreshing activity…";
     const days = Number(document.getElementById("analytics-days").value);
-    const { data, error } = await client.rpc("get_arcade_admin_analytics", { p_days: days });
+    const selectedDay = document.getElementById("analytics-date").value || null;
+    const hourDay = document.getElementById("message-hours-date").value || null;
+    const { data, error } = await client.rpc("get_arcade_admin_analytics", {
+      p_days: days, p_day: selectedDay, p_hour_day: hourDay
+    });
     if (error) { status.textContent = "Could not load analytics: " + error.message; return; }
     const dailyPlays = data.daily_plays || [];
     const dailyMessages = data.daily_messages || [];
@@ -69,7 +73,8 @@
     draw("message-hours-chart", "bar", hourLabels, [
       { label: "Messages", data: Array.from({length:24}, (_,i) => hourMap.get(i) || 0), backgroundColor: "#54d9e8", borderRadius: 3 }
     ]);
-    status.textContent = "Updated " + new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", timeZoneName: "short" }) + " · Eastern Time · " + days + " day window";
+    const filterLabel = selectedDay ? " · all analytics for " + selectedDay : " · last " + days + " days";
+    status.textContent = "Updated " + new Date().toLocaleTimeString("en-US", { timeZone: "America/New_York", timeZoneName: "short" }) + " · Eastern Time" + filterLabel;
   }
   async function init() {
     const { data: sessionData } = await client.auth.getSession();
@@ -84,6 +89,14 @@
     main.hidden = false;
     await load();
     document.getElementById("analytics-days").addEventListener("change", load);
+    document.getElementById("analytics-date").addEventListener("change", load);
+    document.getElementById("analytics-date-clear").addEventListener("click", () => {
+      document.getElementById("analytics-date").value = "";
+      load();
+    });
+    document.getElementById("message-hours-date").addEventListener("change", load);
+    const easternToday = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+    document.getElementById("message-hours-date").value = easternToday;
     setInterval(load, 60000);
   }
   init().catch(error => showDenied("Could not load analytics", error.message || "Please try again."));
