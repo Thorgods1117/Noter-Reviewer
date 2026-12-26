@@ -1708,15 +1708,22 @@ function draw(){
  rc.clearRect(0,0,rain.width,rain.height);
  if(weather==='rain'){
   rc.strokeStyle='rgba(185,215,240,.44)';rc.lineWidth=.7;rc.beginPath();
-  // Rain motion follows the camera's viewing direction, including
-  // look/rear-camera changes, rather than the vehicle's steering angle.
-  const cameraYaw=Math.atan2(cam.target[0]-cam.eye[0],-(cam.target[2]-cam.eye[2]));
-  const rainLean=Math.sin(cameraYaw)*.7;
-  const rainDrift=Math.sin(cameraYaw)*55;
+  // Project fixed world-space wind and falling direction onto the
+  // camera's right/up axes, so rain follows camera yaw and pitch.
+  const fx=cam.target[0]-cam.eye[0],fy=cam.target[1]-cam.eye[1],fz=cam.target[2]-cam.eye[2];
+  const fl=Math.hypot(fx,fy,fz)||1,forward=[fx/fl,fy/fl,fz/fl];
+  let rightX=-forward[2],rightZ=forward[0],rl=Math.hypot(rightX,rightZ)||1;
+  rightX/=rl;rightZ/=rl;
+  const upX=rightZ*forward[1],upY=rightX*forward[2]-rightZ*forward[0],upZ=-rightX*forward[1];
+  const windX=0,windY=-1,windZ=.32;
+  const rainScreenX=windX*rightX+windZ*rightZ;
+  const rainScreenY=-(windX*upX+windY*upY+windZ*upZ);
+  const rainDriftX=rainScreenX*150,rainDriftY=Math.max(70,rainScreenY*180);
+  const streakX=rainScreenX*10,streakY=Math.max(7,rainScreenY*9);
   for(let i=0;i<85;i++){
-   const x=(hash(i+1)*520+clock*rainDrift+100000)%520-20;
-   const y=(hash(i+200)*290+clock*180)%290-10;
-   rc.moveTo(x,y);rc.lineTo(x-3+rainLean*9,y+9);
+   const x=(hash(i+1)*520+clock*rainDriftX+100000)%520-20;
+   const y=(hash(i+200)*290+clock*rainDriftY+100000)%290-10;
+   rc.moveTo(x,y);rc.lineTo(x+streakX,y+streakY);
   }rc.stroke();
  }
 }
