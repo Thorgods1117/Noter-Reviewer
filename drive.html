@@ -193,7 +193,7 @@ gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
   float reach=1.0-smoothstep(25.0,58.0,distanceToPoint);
   float falloff=1.0/(1.0+distanceToPoint*distanceToPoint*0.0018);
   float illumination=uHeadOn*beam*reach*falloff;
-  vec3 lit=base+vec3(1.0,0.84,0.58)*illumination*1.65;
+  vec3 lit=base+vec3(1.0,0.84,0.58)*illumination*0.62;
   gl_FragColor=vec4(min(lit,vec3(1.0)),1.0);
  }
 `));
@@ -311,9 +311,9 @@ const carMeshes=[0x388ac2,0x9da9b3,0xc9cdd1,0xb3544b,0x708b91,0xd3ad54].map(c=>m
 function makeHeadlightBeams(){
  for(const side of [-1,1]){
   const layers=[
-   {y:.058,near:.18,far:2.05,length:25,color:0x756f59},
-   {y:.060,near:.135,far:1.48,length:21,color:0x9b906f},
-   {y:.062,near:.085,far:.88,length:16,color:0xb9aa82}
+   {y:.058,near:.18,far:2.05,length:25,color:0x4c493d},
+   {y:.060,near:.135,far:1.48,length:21,color:0x625b48},
+   {y:.062,near:.085,far:.88,length:16,color:0x756b51}
   ];
   for(const layer of layers){
    const x=side*.62,z=-2.12;
@@ -322,7 +322,7 @@ function makeHeadlightBeams(){
     [x+layer.near,layer.y,z],
     [x+side*.38+layer.far,layer.y,z-layer.length],
     [x+side*.38-layer.far,layer.y,z-layer.length]
-   ],layer.color,.78);
+   ],layer.color,.58);
   }
  }
  return upload();
@@ -1732,9 +1732,14 @@ function draw(){
  rc.clearRect(0,0,rain.width,rain.height);
  if(weather==='rain'){
   rc.strokeStyle='rgba(185,215,240,.44)';rc.lineWidth=.7;rc.beginPath();
+  // Rain streaks lean with the car's accumulated heading, so the view
+  // responds naturally as the player turns instead of sliding one way.
+  const rainLean=Math.sin(playerAngle)*.7;
+  const rainDrift=Math.sin(playerAngle)*55;
   for(let i=0;i<85;i++){
-   const x=(hash(i+1)*520-clock*40+100000)%520-20,y=(hash(i+200)*290+clock*180)%290-10;
-   rc.moveTo(x,y);rc.lineTo(x-3,y+9);
+   const x=(hash(i+1)*520+clock*rainDrift+100000)%520-20;
+   const y=(hash(i+200)*290+clock*180)%290-10;
+   rc.moveTo(x,y);rc.lineTo(x-3+rainLean*9,y+9);
   }rc.stroke();
  }
 }
