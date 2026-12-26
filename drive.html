@@ -1649,7 +1649,7 @@ function scene(eye,target,aspect,showPlayer,cam,flip=false,mirrorPass=false){
   headQ[0]-Math.sin(headYaw)*2.15,
   .34,
   headQ[1]-Math.cos(headYaw)*2.15);
- gl.uniform3f(uHeadDir,Math.sin(headYaw),-.025,-Math.cos(headYaw));
+ gl.uniform3f(uHeadDir,-Math.sin(headYaw),-.025,-Math.cos(headYaw));
  gl.uniform1f(uHeadOn,timeOfDay==='night'?1:0);
  render(world,identity);
  renderStreetLights(eye,mirrorPass?65:135);
