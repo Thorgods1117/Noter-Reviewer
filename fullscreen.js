@@ -52,7 +52,7 @@
     exitButton.type = "button";
     exitButton.textContent = "EXIT FULLSCREEN";
     exitButton.setAttribute("aria-label", "Exit fullscreen");
-    document.body.append(exitButton);
+    target.append(exitButton);
   }
 
   const fallbackActive = () => document.body.classList.contains("arcade-fullscreen-fallback");
