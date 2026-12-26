@@ -62,6 +62,14 @@ label{display:flex;align-items:center;gap:6px}.stage{position:relative;overflow:
 @media(pointer:coarse) and (hover:none){.mobile-controls{display:block}.route{display:none}}
 @media(pointer:fine),(hover:hover){.mobile-controls{display:none!important}}
 @media(max-width:520px){main{padding:7px}.meter{padding:3px 6px}.meter b{font-size:15px}.card{padding:8px 12px}.card p{font-size:12px;margin-bottom:5px}button,select{padding:7px}}
+/* Mobile fullscreen fallback for browsers without the Fullscreen API (notably iOS Safari). */
+body.drive-mobile-fullscreen{overflow:hidden}
+body.drive-mobile-fullscreen .stage{position:fixed;inset:0;z-index:99999;width:100vw;height:100vh;height:100dvh;max-width:none;margin:0;border:0;border-radius:0}
+body.drive-mobile-fullscreen .stage #view{width:100%;height:100%;aspect-ratio:auto}
+body.drive-mobile-fullscreen .stage #rain{width:100%;height:100%}
+#exitMobileFull{display:none;position:absolute;z-index:8;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));background:#142638cc;border:1px solid #ffffff90}
+body.drive-mobile-fullscreen #exitMobileFull{display:block}
+
 </style>
 </head>
 <body class="game-page drive-page">
@@ -96,6 +104,7 @@ label{display:flex;align-items:center;gap:6px}.stage{position:relative;overflow:
 </div>
 <p class="help" id="upgradeStatus" aria-live="polite"></p>
 <div class="stage" id="stage" data-sky="rain">
+<button type="button" id="exitMobileFull" aria-label="Exit fullscreen">EXIT FULLSCREEN</button>
 <canvas id="view" width="960" height="540" aria-label="3D driving view"></canvas>
 <canvas id="rain" width="480" height="270" aria-hidden="true"></canvas>
 <svg class="cracks" id="cracks" viewBox="0 0 960 540" preserveAspectRatio="none" aria-hidden="true">
@@ -1818,7 +1827,25 @@ canvas.addEventListener('pointermove',e=>{
 });
 for(const event of ['pointerup','pointercancel','lostpointercapture'])
  canvas.addEventListener(event,()=>{touchLook=null});
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('status').textContent='Fullscreen is unavailable in this browser.'}};
+const fullButton=$('full'),exitMobileFull=$('exitMobileFull');
+function setMobileFullscreen(on){
+ document.body.classList.toggle('drive-mobile-fullscreen',on);
+ fullButton.textContent=on?'Exit fullscreen':'Fullscreen';
+ requestAnimationFrame(()=>{const w=canvas.clientWidth||960,h=canvas.clientHeight||540;canvas.width=Math.max(1,Math.round(w*devicePixelRatio));canvas.height=Math.max(1,Math.round(h*devicePixelRatio));rain.width=Math.max(1,Math.round(w*devicePixelRatio/2));rain.height=Math.max(1,Math.round(h*devicePixelRatio/2));draw()});
+}
+fullButton.onclick=async()=>{
+ if(document.fullscreenElement){try{await document.exitFullscreen()}catch(_){setMobileFullscreen(false)}return}
+ if(document.body.classList.contains('drive-mobile-fullscreen')){setMobileFullscreen(false);return}
+ try{
+  const target=document.documentElement;
+  if(target.requestFullscreen){await target.requestFullscreen();return}
+ }catch(_){}
+ // CSS fullscreen keeps the game playable on iPhone/iPad Safari, where
+ // documentElement.requestFullscreen may be unavailable.
+ setMobileFullscreen(true);
+};
+exitMobileFull.onclick=()=>setMobileFullscreen(false);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('drive-mobile-fullscreen'))setMobileFullscreen(false);else if(document.fullscreenElement)fullButton.textContent='Exit fullscreen'});
 function switchMode(next){
  if(!Object.prototype.hasOwnProperty.call(mapProgress,next))return;
  saveCareer();mode=next;loadMapCareer();
