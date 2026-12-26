@@ -574,6 +574,66 @@
     };
   }
 
+  async function setupAdminStreakTools(client, session) {
+    const button = document.getElementById("admin-streak-manager-button");
+    if (!button) return;
+    button.classList.add("hidden");
+    if (!session?.user) return;
+    const { data: profile } = await client.from("profiles").select("role").eq("id", session.user.id).maybeSingle();
+    if (!["owner", "admin"].includes(profile?.role)) return;
+    button.classList.remove("hidden");
+    button.onclick = async () => {
+      if (document.getElementById("admin-streak-manager")) return;
+      button.disabled = true;
+      const { data: rows, error } = await client.rpc("get_admin_streaks");
+      button.disabled = false;
+      if (error) { alert(error.message || "Could not load player streaks."); return; }
+      const dialog = document.createElement("dialog");
+      dialog.id = "admin-streak-manager";
+      dialog.className = "tester-streak-dialog";
+      const heading = document.createElement("h2"); heading.textContent = "Player streak manager";
+      const intro = document.createElement("p"); intro.textContent = "Review every account's latest streak. Restore a broken streak only when you decide to; leaving it unchanged does not affect the account.";
+      const search = document.createElement("input"); search.type = "search"; search.placeholder = "Search usernames…"; search.setAttribute("aria-label", "Search player streaks");
+      search.style.cssText = "width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text)";
+      const list = document.createElement("div"); list.className = "tester-streak-list";
+      const renderRows = (filter = "") => {
+        list.replaceChildren();
+        const filtered = (rows || []).filter(row => String(row.username || "").toLowerCase().includes(filter.toLowerCase()));
+        if (!filtered.length) { const empty = document.createElement("p"); empty.textContent = "No accounts match that search."; list.append(empty); return; }
+        filtered.forEach(row => {
+          const item = document.createElement("div"); item.className = "tester-streak-row"; item.style.gridTemplateColumns = "minmax(0,1fr) auto";
+          const info = document.createElement("div"); info.className = "tester-streak-user";
+          const name = document.createElement("strong"); name.textContent = row.username || "User";
+          const detail = document.createElement("small");
+          const dateText = row.activity_date ? new Date(row.activity_date + "T00:00:00").toLocaleDateString() : "No activity recorded";
+          detail.textContent = row.is_active ? "Active · " + (Number(row.streak_count)||0) + " days · " + dateText + " · " + (row.role||"member") : "Broken · last streak " + (Number(row.streak_count)||0) + " days · " + dateText + " · " + (row.role||"member");
+          info.append(name, detail); item.append(info);
+          if (!row.is_active && Number(row.streak_count) > 0) {
+            const restore = document.createElement("button"); restore.type = "button"; restore.className = "secondary-button"; restore.textContent = "RESTORE";
+            restore.setAttribute("aria-label", "Restore " + row.username + "'s " + row.streak_count + " day streak");
+            const status = document.createElement("small"); status.className = "tester-streak-status"; status.style.gridColumn = "1/-1";
+            restore.addEventListener("click", async () => {
+              if (!confirm("Restore " + row.username + "'s " + row.streak_count + "-day streak?")) return;
+              restore.disabled = true; status.textContent = "Restoring…";
+              const { data: restored, error: restoreError } = await client.rpc("restore_admin_streak", { p_target_user_id: row.user_id });
+              restore.disabled = false;
+              if (restoreError) { status.textContent = restoreError.message || "Could not restore streak."; return; }
+              row.is_active = true; row.activity_date = new Date().toISOString().slice(0,10); row.streak_count = Number(restored) || Number(row.streak_count);
+              detail.textContent = "Active · " + row.streak_count + " days · restored today · " + (row.role||"member");
+              restore.remove(); status.textContent = "Streak restored.";
+            });
+            item.append(restore, status);
+          }
+          list.append(item);
+        });
+      };
+      search.addEventListener("input", () => renderRows(search.value)); renderRows();
+      const close = document.createElement("button"); close.type = "button"; close.className = "secondary-button"; close.textContent = "CLOSE"; close.addEventListener("click", () => dialog.close());
+      dialog.append(heading, intro, search, list, close); document.body.append(dialog);
+      dialog.addEventListener("close", () => dialog.remove(), { once: true }); dialog.showModal();
+    };
+  }
+
   function formatActivityTime(seconds) {
     const total = Math.max(0, Number(seconds) || 0);
     if (total < 3600) return Math.floor(total / 60) + "m";
@@ -875,6 +935,7 @@
         renderFavorites();
         loadArcadeActivity(client, currentSession);
         setupTesterStreakTools(client, currentSession);
+        setupAdminStreakTools(client, currentSession);
       };
       client.auth.getSession().then(({ data }) => applySession(data?.session || null));
       client.auth.onAuthStateChange((_event, session) => applySession(session));
