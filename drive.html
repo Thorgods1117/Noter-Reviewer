@@ -287,6 +287,15 @@ function makeCar(body){
  const data=new Float32Array(verts),mesh=upload();mesh.data=data;return mesh;
 }
 const carMeshes=[0x388ac2,0x9da9b3,0xc9cdd1,0xb3544b,0x708b91,0xd3ad54].map(c=>makeCar(c));
+// Warm headlight beams are drawn onto the road at night.
+function makeHeadlightBeams(){
+ for(const side of [-1,1]){
+  face([[side*.48,.058,-2.02],[side*.64,.058,-2.02],[side*3.05,.058,-27]],0xffe8a8,.92);
+  face([[side*.52,.059,-2.05],[side*2.15,.059,-18],[side*.64,.059,-2.05]],0xfff3cf,.95);
+ }
+ return upload();
+}
+const headlightBeams=makeHeadlightBeams();
 // Interior geometry is drawn only in the driver's view.
 const mirrorSpecs=[
  {side:-1,p:[-1.07,1.05,-1.00],w:.32,h:.16},
@@ -528,6 +537,7 @@ function carLocal(pose,p){
 let signal=0,turnStart=-Infinity,turnEnd=-Infinity,turnSide=0,headingError=0;
 let bodyImpacts=[];
 let cameraState=null;
+const puddlePositions=[];
 let world=null,anchorX=Infinity,anchorZ=Infinity,clock=0,last=0,renderTime=0;
 let nodes=[],samples=[],nodeS=[],decisions=new Map();
 let rainRoot=null,rainMeta=new WeakMap();
@@ -1072,6 +1082,16 @@ function refreshRoute(){
 }
 // The road network and scenery are built in local coordinates around a grid cell.
 function local(p){return [p[0]-anchorX,p[1]-anchorZ]}
+function addPuddle(x,z,rx,rz,y,seed){
+ if(weather!=='rain')return;
+ const points=[];
+ for(let i=0;i<10;i++){
+  const a=i*Math.PI*2/10,variation=.78+hash(seed+i*7)*.34;
+  points.push([x+Math.cos(a)*rx*variation-anchorX,y,z+Math.sin(a)*rz*variation-anchorZ]);
+ }
+ face(points,0x7896a8,.92);
+ puddlePositions.push({x,z,r:Math.max(rx,rz)+1.5});
+}
 function groundFace(x,z,w,d,y,c){
  face([[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2]],c);
 }
@@ -1144,6 +1164,7 @@ function rainRoad(points,accept,railAllowed){
  }
 }
 function buildRainWorld(){
+ puddlePositions.length=0;
  box(0,-.32,0,720,.3,720,modes.rain.ground);
  const roadPoints=[];
  // Cut a sampled path at the middle of each straight link so neighboring
@@ -1213,9 +1234,20 @@ function buildRainWorld(){
   if(roadPoints.some(p=>Math.hypot(p[0]-x,p[1]-z)<13))continue;
   tree(x-anchorX,z-anchorZ,1.5+hash(seed+3)*1.5,seed);
  }
+ if(weather==='rain'){
+  for(let i=3;i<roadPoints.length;i+=7){
+   const p=roadPoints[i];addPuddle(p[0],p[1],1.4+hash(i)*1.7,.65+hash(i+2)*.55,.058,i+31);
+  }
+  for(let ix=-10;ix<=10;ix++)for(let iz=-10;iz<=10;iz++){
+   const x=anchorX+ix*25+hash(ix*97+iz*31)*10,z=anchorZ+iz*25+hash(ix*53+iz*113)*10;
+   if(!roadPoints.some(p=>Math.hypot(p[0]-x,p[1]-z)<10))
+    addPuddle(x,z,1.5+hash(ix+iz*3)*2,1+hash(ix*5+iz)*1.2,.002,ix*19+iz*7);
+  }
+ }
  world=upload();
 }
 function buildWorld(){
+ puddlePositions.length=0;
  if(world)gl.deleteBuffer(world.buffer);
  poles=[];poleKeys.clear();railGrid.clear();
  if(mode==='rain'){buildRainWorld();return}
@@ -1225,6 +1257,10 @@ function buildWorld(){
   const x=ix*GRID,z=iz*GRID,gx=x+anchorX,gz=z+anchorZ;
   for(let i=0;i<4;i++){
    const p=lightPose([gx,gz],i).p;registerPole(p[0],p[1],.22);
+  }
+  if(weather==='rain'){
+   addPuddle(gx+2.5,gz-3,2.2,1.05,.058,gx*3+gz);
+   addPuddle(gx+GRID*.5,gz+GRID*.5,1.8,1.2,.002,gx+gz*5);
   }
   groundFace(x,z,2*w,2*w,.045,roadColor(m.road));
   for(const axis of [0,1]){
@@ -1408,10 +1444,11 @@ function update(dt){
   if(want&&remaining<34&&remaining>14&&!decisions.has(i)&&options(i).includes(want))chooseTurn(want);
  }
  const velocity=speed/3.6;
- const turn=steer*.18/(1+Math.abs(velocity)/24)*velocity*dt;
+ const inPuddle=weather==='rain'&&puddlePositions.some(p=>Math.hypot(playerPos[0]-p.x,playerPos[1]-p.z)<p.r);
+ const turn=steer*.18/(1+Math.abs(velocity)/24)*velocity*dt*(inPuddle?.72:1);
  playerAngle+=turn;
- // Wet tires take longer to regain lateral grip, especially at speed.
- const grip=weather==='rain'?2.3/(1+Math.abs(velocity)/22):16;
+ // Rain reduces grip; crossing a puddle makes steering noticeably less predictable.
+ const grip=weather==='rain'?(inPuddle?.62:2.3)/(1+Math.abs(velocity)/22):16;
  lateralSlip=(lateralSlip*Math.cos(turn)-velocity*Math.sin(turn))*Math.exp(-grip*dt);
  const slipLimit=Math.min(12,Math.abs(velocity)*.7);
  lateralSlip=clamp(lateralSlip,-slipLimit,slipLimit);
@@ -1579,7 +1616,9 @@ function scene(eye,target,aspect,showPlayer,cam,flip=false,mirrorPass=false){
  for(const c of streetCars){
   const p=cinematic&&c===cinematic.other?replayPoses().other:streetPose(c),q=cam.rel(p.p);
   if(Math.hypot(q[0]-eye[0],q[1]-eye[2])>(mirrorPass?110:245))continue;
-  render((!mirrorPass&&c.damageMesh)||carMeshes[c.color],transform(q[0],.05,q[1],p.yaw));
+  const carTransform=transform(q[0],.05,q[1],p.yaw);
+  render((!mirrorPass&&c.damageMesh)||carMeshes[c.color],carTransform);
+  if(timeOfDay==='night')render(headlightBeams,carTransform);
   if(!mirrorPass&&c.wreck&&(!cinematic||c!==cinematic.other)&&Math.hypot(q[0]-eye[0],q[1]-eye[2])<85)
    renderImpact(c.wreck.pose.p,c.wreck.drift,c.wreck.age,Math.abs(c.wreck.pose.p[0]));
  }
@@ -1588,6 +1627,7 @@ function scene(eye,target,aspect,showPlayer,cam,flip=false,mirrorPass=false){
   const model=bodyImpacts.length?playerDamageMesh:carMeshes[0];
   const pose=transform(q[0],.05,q[1],p.yaw+(crashed&&!cinematic ? .8 : 0));
   render(model,pose);
+  if(timeOfDay==='night')render(headlightBeams,pose);
   if(signal&&clock%1<.5)render(signal<0?signalMeshes.left:signalMeshes.right,pose);
  }
  if(cinematic)renderImpact(cinematic.player.p,cinematic.otherPose.d,cinematic.time,41);
