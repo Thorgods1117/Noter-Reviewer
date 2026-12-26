@@ -731,17 +731,5 @@
     openTabButton.addEventListener("click", openGameInNewTab);
   }
 
-  $("fullscreen-button").addEventListener("click", async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await wrap.requestFullscreen();
-      } else {
-        await document.exitFullscreen();
-      }
-    } catch (error) {
-      console.error("Fullscreen failed:", error);
-    }
-  });
-
   init();
 })();
