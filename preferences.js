@@ -107,7 +107,7 @@
       animation:arcade-virus-text-glitch 2.4s steps(1,end) infinite;
     }
     @keyframes arcade-virus-text-glitch {
-      0%,30%,34%,63%,67%,100% { clip-path:inset(0 0 100% 0); transform:translateX(0); text-shadow:none; }
+      0%,30%,34%,63%,67%,100% { clip-path:inset(0); transform:translateX(0); text-shadow:none; }
       31% { clip-path:inset(15% 0 60% 0); transform:translateX(-5px); text-shadow:-2px 0 #3b82f6,2px 0 #a855f7; }
       32% { clip-path:inset(60% 0 15% 0); transform:translateX(5px); text-shadow:2px 0 #3b82f6,-2px 0 #a855f7; }
       33% { clip-path:inset(40% 0 30% 0); transform:translateX(-3px); text-shadow:-1px 0 #60a5fa,1px 0 #c084fc; }
