@@ -93,34 +93,31 @@
   const virusStyle = document.createElement("style");
   virusStyle.id = "arcade-virus-effect-style";
   virusStyle.textContent = `
-    /* Red base text with brief blue/purple channel-split glitches.
-       Interface surfaces and non-text artwork keep their original colors. */
+    /* Red text with restrained blue/purple glitch accents.
+       Preserve the site's navy surfaces, violet controls, borders, and artwork. */
     html.arcade-virus-active body :is(h1,h2,h3,h4,h5,h6,p,a,button,label,span,li,td,th,strong,em,small,summary,legend,figcaption,blockquote,dt,dd) {
       color:#dc2626 !important;
       text-shadow:none;
-      animation:arcade-virus-text-glitch 2.4s steps(1,end) infinite;
+      animation:arcade-virus-text-glitch 3.6s steps(1,end) infinite;
     }
     html.arcade-virus-active body :is(input,textarea,select) {
       color:#dc2626 !important;
       caret-color:#dc2626;
       text-shadow:none;
-      animation:arcade-virus-text-glitch 2.4s steps(1,end) infinite;
+      animation:arcade-virus-text-glitch 3.6s steps(1,end) infinite;
     }
     @keyframes arcade-virus-text-glitch {
-      0%,30%,34%,63%,67%,100% { clip-path:inset(0); transform:translateX(0); text-shadow:none; }
-      31% { clip-path:inset(15% 0 60% 0); transform:translateX(-5px); text-shadow:-2px 0 #3b82f6,2px 0 #a855f7; }
-      32% { clip-path:inset(60% 0 15% 0); transform:translateX(5px); text-shadow:2px 0 #3b82f6,-2px 0 #a855f7; }
-      33% { clip-path:inset(40% 0 30% 0); transform:translateX(-3px); text-shadow:-1px 0 #60a5fa,1px 0 #c084fc; }
-      64% { clip-path:inset(40% 0 30% 0); transform:translateX(4px); text-shadow:2px 0 #3b82f6,-2px 0 #a855f7; }
-      65% { clip-path:inset(20% 0 55% 0); transform:translateX(-4px); text-shadow:-2px 0 #60a5fa,2px 0 #c084fc; }
-      66% { clip-path:inset(55% 0 20% 0); transform:translateX(2px); text-shadow:1px 0 #3b82f6,-1px 0 #a855f7; }
+      0%,39%,43%,100% { clip-path:inset(0); transform:translateX(0); text-shadow:none; }
+      40% { clip-path:inset(18% 0 62% 0); transform:translateX(-1px); text-shadow:-1px 0 rgba(59,130,246,.48),1px 0 rgba(168,85,247,.48); }
+      41% { clip-path:inset(62% 0 18% 0); transform:translateX(1px); text-shadow:1px 0 rgba(59,130,246,.48),-1px 0 rgba(168,85,247,.48); }
+      42% { clip-path:inset(0); transform:translateX(0); text-shadow:-.5px 0 rgba(96,165,250,.28),.5px 0 rgba(192,132,252,.28); }
     }
     html.arcade-virus-active body::after {
-      content:"";position:fixed;inset:0;z-index:99990;pointer-events:none;opacity:.055;
-      background:repeating-linear-gradient(0deg,transparent 0 6px,rgba(0,0,0,.45) 7px,transparent 8px 13px);
-      animation:arcade-virus-scan 2.2s linear infinite;
+      content:"";position:fixed;inset:0;z-index:99990;pointer-events:none;opacity:.025;
+      background:repeating-linear-gradient(0deg,transparent 0 8px,rgba(0,0,0,.35) 9px,transparent 10px 17px);
+      animation:arcade-virus-scan 4s linear infinite;
     }
-    @keyframes arcade-virus-scan { from{transform:translateY(-12px)} to{transform:translateY(12px)} }
+    @keyframes arcade-virus-scan { from{transform:translateY(-6px)} to{transform:translateY(6px)} }
     @media(prefers-reduced-motion:reduce) {
       html.arcade-virus-active body :is(h1,h2,h3,h4,h5,h6,p,a,button,label,span,li,td,th,strong,em,small,summary,legend,figcaption,blockquote,dt,dd),
       html.arcade-virus-active body :is(input,textarea,select),
