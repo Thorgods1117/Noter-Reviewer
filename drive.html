@@ -1232,7 +1232,6 @@ function drawVirusHouse(x,z,key){
  const roofA=[[lx-5,2.8,lz-4.5],[lx+5,2.8,lz-4.5],[lx,5.3,lz]];
  const roofB=[[lx+5,2.8,lz+4.5],[lx-5,2.8,lz+4.5],[lx,5.3,lz]];
  face(roofA,0x75423d);face(roofB,0x8a4c43);
- face([[lx-5,2.8,lz-4.5],[lx,5.3,lz],[lx,5.3,lz],[lx-5,2.8,lz+4.5]],0x75423d);
  box(lx,1.0,lz+4.31,1.35,2,.12,0x49342e);
  box(lx-2.7,1.8,lz+4.34,1.25,1.1,.1,0x8bd0df);
  box(lx+2.7,1.8,lz+4.34,1.25,1.1,.1,0x8bd0df);
@@ -1440,7 +1439,8 @@ function buildWorld(){
   // Place buildings in the middle of each block, away from the streets.
   for(const ox of [26,54])for(const oz of [26,54]){
    const seed=gx*13+gz*7+ox*3+oz;
-   if(m.kind===0||m.kind===1&&hash(seed)>.72){
+   if(hash(seed+771)>.94){drawVirusHouse(gx+ox,gz+oz,"g:"+Math.round((gx+ox)/4)+":"+Math.round((gz+oz)/4));}
+   else if(m.kind===0||m.kind===1&&hash(seed)>.72){
     if(m.kind===0&&hash(seed)>.68)tree(x+ox,z+oz,1.7+hash(seed+1),seed);
     else if(m.kind===1)tree(x+ox,z+oz,1.3,seed);
    }else building(x+ox,z+oz,m.kind,seed);
@@ -1644,6 +1644,8 @@ function update(dt){
   }else speed=Math.sign(speed)*Math.min(Math.abs(speed),8);
  }
  playerPos=candidate;
+ const virusHouse=started&&Math.abs(speed)>8?virusHouseAt(playerPos):null;
+ if(virusHouse){openVirusBattle(virusHouse);return;}
  if(mode==='rain'){
   const road=projectHighway(playerPos);
   progress=road.s;offset=road.offset;
