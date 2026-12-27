@@ -8,13 +8,16 @@
   <title>Loading game — Arcade</title>
 
   <link rel="stylesheet" href="styles.css?v=20.24.1-fullscreen">
+<style id="game-comments-styles">
+.game-comments-section{margin:24px 0;padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.game-comments-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.game-comments-heading h2{margin:0 0 6px;font-size:22px}.game-comments-heading p:not(.eyebrow){margin:0;color:var(--muted)}.game-comments-count{white-space:nowrap;color:var(--muted);font:10px var(--mono);padding:7px 9px;border:1px solid var(--line);border-radius:6px}.game-comment-form{display:grid;gap:9px;margin:20px 0;padding:15px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.game-comment-form label{font-size:12px;font-weight:700}.game-comment-form textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:76px;padding:11px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);font:inherit}.game-comment-form-footer{display:flex;justify-content:space-between;align-items:center;gap:12px}.game-comment-form-footer span{font-size:11px;color:var(--muted)}.game-comment-list{display:grid;gap:10px}.game-comment{padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.game-comment-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px}.game-comment-author{font-weight:700;color:var(--text)}.game-comment-content{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.game-comment-actions{display:flex;gap:8px;flex-wrap:wrap}.game-comment-action{padding:6px 9px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--muted);font-size:10px;cursor:pointer}.game-comment-action:hover{border-color:var(--accent);color:var(--text)}.game-comments-empty{color:var(--muted);font-size:13px;padding:10px 0}@media(max-width:600px){.game-comments-section{padding:15px}.game-comment-form-footer,.game-comments-heading{align-items:flex-start;flex-direction:column}}
+</style>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
   <script defer src="presence.js?v=20.1.0"></script>
   <script defer src="preferences.js?v=20261217a"></script>
   <script defer src="fullscreen.js?v=20.24.1"></script>
-  <script defer src="game.js?v=20.24.1-fullscreen"></script>
+  <script defer src="game.js?v=20.24.1-comments"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 </head>
 
@@ -117,6 +120,10 @@
       <p id="game-vote-status" class="game-vote-status" role="status" aria-live="polite">Loading votes...</p>
     </section>
 
+<section class="game-comments-section" id="game-comments" aria-labelledby="game-comments-heading">
+<div class="game-comments-heading"><div><p class="eyebrow">PLAYER DISCUSSION</p><h2 id="game-comments-heading">Game comments</h2><p>Share tips, feedback, and thoughts about this game.</p></div><span id="game-comments-count" class="game-comments-count">0 COMMENTS</span></div>
+<form id="game-comment-form" class="game-comment-form"><label for="game-comment-input">Write a comment</label><textarea id="game-comment-input" rows="3" maxlength="1000" placeholder="What do you think about this game?" required></textarea><div class="game-comment-form-footer"><span id="game-comment-status" role="status" aria-live="polite">Sign in to join the discussion.</span><button id="game-comment-submit" class="hero-button" type="submit">POST COMMENT</button></div></form>
+<div id="game-comment-list" class="game-comment-list"><p class="game-comments-empty">Loading comments...</p></div></section>
     <section class="game-report-section" aria-labelledby="game-report-heading">
       <div class="game-report-intro">
         <div>
