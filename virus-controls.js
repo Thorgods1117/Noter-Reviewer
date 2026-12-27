@@ -29,7 +29,8 @@
     const {data,error}=await client.from("arcade_virus_removal_requests").select("id,status,message,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(8);
     if(error){setStatus("virus-player-status","Could not load requests: "+error.message,true);return;}
     if(!data?.length){const p=document.createElement("p");p.className="settings-help";p.textContent="You have not submitted a removal request.";box.append(p);return;}
-    box.dataset.hasRequests="yes";\n    data.forEach(item=>{const el=row("Request: "+item.status.toUpperCase(),(item.message||"No explanation provided.")+" · "+new Date(item.created_at).toLocaleString());box.append(el);});
+    box.dataset.hasRequests="yes";
+    data.forEach(item=>{const el=row("Request: "+item.status.toUpperCase(),(item.message||"No explanation provided.")+" · "+new Date(item.created_at).toLocaleString());box.append(el);});
     const pending=data.some(x=>x.status==="pending");
     $("virus-removal-form").querySelector("button").disabled=pending;
     if(pending)setStatus("virus-player-status","You already have a pending removal request.");
