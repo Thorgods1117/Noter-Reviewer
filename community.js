@@ -95,6 +95,7 @@
     buildGlobalChat();
     await loadGlobalMessages();
     await loadReportQueue();
+    await loadGameCommentReportQueue();
     subscribeGlobalChat();
 
     const requestedConversation = new URLSearchParams(window.location.search).get("conversation");
@@ -767,6 +768,17 @@
       }));
       card.append(heading,author,content,reason,actions); list.append(card);
     });
+  }
+
+  async function loadGameCommentReportQueue() {
+    if(!isReportStaff())return;let panel=$("game-comment-report-panel");
+    if(!panel){panel=document.createElement("section");panel.id="game-comment-report-panel";panel.className="community-report-panel";panel.innerHTML='<div class="global-chat-heading"><div><p class="eyebrow">STAFF TOOLS</p><h3>Reported game comments</h3></div><button id="refresh-game-comment-reports" class="secondary-button" type="button">REFRESH</button></div><p class="global-chat-note">Review comments reported on game pages. Saved report details remain available if the original comment is deleted.</p><div id="game-comment-report-list" class="community-report-list"></div>';$("community-report-panel")?.after(panel);$("refresh-game-comment-reports").addEventListener("click",loadGameCommentReportQueue);}
+    const list=$("game-comment-report-list");const {data:reports,error}=await client.from("game_comment_reports").select("id,comment_id,reporter_id,game_id,game_name,comment_content_snapshot,comment_author_username_snapshot,reason,created_at").eq("status","pending").order("created_at",{ascending:false}).limit(100);
+    if(error){list.textContent="Could not load game comment reports: "+error.message;return;}list.replaceChildren();if(!reports?.length){const p=document.createElement("p");p.className="chat-empty";p.textContent="No pending game comment reports.";list.append(p);return;}
+    const ids=[...new Set(reports.map(r=>r.reporter_id))];const {data:people}=await client.from("profiles").select("id,username").in("id",ids);const names=new Map((people||[]).map(p=>[p.id,p.username]));
+    reports.forEach(r=>{const card=document.createElement("article");card.className="community-report-card";const head=document.createElement("div");head.className="community-report-meta";const who=document.createElement("strong");who.textContent="Reported by "+(names.get(r.reporter_id)||"Player");const when=document.createElement("time");when.textContent=new Date(r.created_at).toLocaleString([],{dateStyle:"short",timeStyle:"short"});head.append(who,when);const game=document.createElement("p");game.className="community-report-author";game.textContent="Game: "+r.game_name+" (ID "+r.game_id+")";const author=document.createElement("p");author.className="community-report-author";author.textContent="Comment author: "+r.comment_author_username_snapshot;const content=document.createElement("blockquote");content.className="community-report-content";content.textContent=r.comment_content_snapshot;const reason=document.createElement("p");reason.className="community-report-reason";reason.textContent="Reason: "+r.reason;const actions=document.createElement("div");actions.className="chat-message-actions";
+      if(r.comment_id)actions.append(makeButton("DELETE COMMENT","chat-delete-button",async()=>{if(!confirm("Delete this reported game comment?"))return;const {error:delErr}=await client.from("game_comments").delete().eq("id",r.comment_id);if(delErr)return setChatStatus(delErr.message,true);const {error:upErr}=await client.from("game_comment_reports").update({status:"actioned",reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id}).eq("id",r.id);if(upErr)return setChatStatus(upErr.message,true);await loadGameCommentReportQueue();}));
+      actions.append(makeButton("DISMISS REPORT","chat-report-dismiss-button",async()=>{const {error:upErr}=await client.from("game_comment_reports").update({status:"dismissed",reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id}).eq("id",r.id);if(upErr)return setChatStatus(upErr.message,true);await loadGameCommentReportQueue();}));card.append(head,game,author,content,reason,actions);list.append(card);});
   }
 
   async function sendGlobalMessage(event) {
