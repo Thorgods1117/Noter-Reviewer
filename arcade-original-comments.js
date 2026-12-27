@@ -10,7 +10,7 @@
   const $=id=>document.getElementById(id);
   const form=$("game-comment-form"),input=$("game-comment-input"),submit=$("game-comment-submit");
   const status=$("game-comment-status"),list=$("game-comment-list"),count=$("game-comments-count");
-  let user=null,profileName="ARCADE Player";
+  let user=null;
   const gameName=section.dataset.gameName||root.dataset.gameName||document.querySelector("h1")?.textContent?.trim()||slug;
   function message(text){status.textContent=text;}
   async function load(){
@@ -50,7 +50,7 @@
   async function setUser(next){
     user=next||null;
     if(!user){input.disabled=true;submit.textContent="SIGN IN TO COMMENT";message("Sign in to post a comment. You can still read the discussion.");}
-    else{input.disabled=false;submit.textContent="POST COMMENT";const {data}=await client.from("profiles").select("username").eq("id",user.id).maybeSingle();profileName=data?.username||"ARCADE Player";message("Join the discussion.");}
+    else{input.disabled=false;submit.textContent="POST COMMENT";message("Join the discussion.");}
   }
   form.addEventListener("submit",async event=>{
     event.preventDefault();if(!user){location.href="community.html";return;}
@@ -61,7 +61,7 @@
     else{input.value="";message("Your comment was posted.");await load();}
     submit.disabled=false;
   });
-  client.auth.onAuthStateChange((_event,session)=>{setUser(session?.user||null);});
+  client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(!user){input.disabled=true;submit.textContent="SIGN IN TO COMMENT";message("Sign in to post a comment. You can still read the discussion.");}else{input.disabled=false;submit.textContent="POST COMMENT";message("Join the discussion.");}});
   client.auth.getUser().then(({data})=>setUser(data?.user||null)).catch(()=>setUser(null));
   load();
 })();
