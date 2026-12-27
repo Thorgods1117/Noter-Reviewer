@@ -94,7 +94,7 @@
   virusStyle.id = "arcade-virus-effect-style";
   virusStyle.textContent = `
     html.arcade-virus-active, html.arcade-virus-active body,
-    html.arcade-virus-active body :is(h1,h2,h3,h4,h5,h6,p,span,a,button,label,li,strong,small,summary,dt,dd,th,td,figcaption,legend) { color:#ff3038 !important; }
+    html.arcade-virus-active body * { color:#ff3038 !important; }
     html.arcade-virus-active body :is(input,textarea,select) { color:#ff5960 !important; }
     html.arcade-virus-active body { text-shadow:0 0 1px #ff303855; }
     html.arcade-virus-active body::after { content:"";position:fixed;inset:0;z-index:99990;pointer-events:none;opacity:.10;background:repeating-linear-gradient(0deg,transparent 0 5px,#ff2020 6px,transparent 7px 11px);animation:arcade-virus-scan 5s linear infinite; }
