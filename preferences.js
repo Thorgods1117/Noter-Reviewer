@@ -93,24 +93,27 @@
   const virusStyle = document.createElement("style");
   virusStyle.id = "arcade-virus-effect-style";
   virusStyle.textContent = `
-    /* Keep the virus effect focused on text: preserve page backgrounds, borders,
-       buttons, game art, and other non-text colors. */
+    /* Red base text with brief blue/purple channel-split glitches.
+       Interface surfaces and non-text artwork keep their original colors. */
     html.arcade-virus-active body :is(h1,h2,h3,h4,h5,h6,p,a,button,label,span,li,td,th,strong,em,small,summary,legend,figcaption,blockquote,dt,dd) {
-      color:#ff686e !important;
-      text-shadow:0 0 1px #ff424966;
-      animation:arcade-virus-text-glitch 1.25s steps(1,end) infinite;
+      color:#dc2626 !important;
+      text-shadow:none;
+      animation:arcade-virus-text-glitch 2.4s steps(1,end) infinite;
     }
     html.arcade-virus-active body :is(input,textarea,select) {
-      color:#ff686e !important;
-      caret-color:#ff4249;
-      text-shadow:0 0 1px #ff424966;
-      animation:arcade-virus-text-glitch 1.25s steps(1,end) infinite;
+      color:#dc2626 !important;
+      caret-color:#dc2626;
+      text-shadow:none;
+      animation:arcade-virus-text-glitch 2.4s steps(1,end) infinite;
     }
     @keyframes arcade-virus-text-glitch {
-      0%,69%,73%,100% { text-shadow:0 0 1px #ff424966; }
-      70% { text-shadow:-2px 0 #ff263d,2px 0 #ff9a9e,0 0 5px #ff4249; }
-      71% { text-shadow:2px 0 #ff263d,-2px 0 #ff9a9e; }
-      72% { text-shadow:-1px 1px #ff263d,1px -1px #ff9a9e,0 0 4px #ff4249; }
+      0%,30%,34%,63%,67%,100% { clip-path:inset(0 0 100% 0); transform:translateX(0); text-shadow:none; }
+      31% { clip-path:inset(15% 0 60% 0); transform:translateX(-5px); text-shadow:-2px 0 #3b82f6,2px 0 #a855f7; }
+      32% { clip-path:inset(60% 0 15% 0); transform:translateX(5px); text-shadow:2px 0 #3b82f6,-2px 0 #a855f7; }
+      33% { clip-path:inset(40% 0 30% 0); transform:translateX(-3px); text-shadow:-1px 0 #60a5fa,1px 0 #c084fc; }
+      64% { clip-path:inset(40% 0 30% 0); transform:translateX(4px); text-shadow:2px 0 #3b82f6,-2px 0 #a855f7; }
+      65% { clip-path:inset(20% 0 55% 0); transform:translateX(-4px); text-shadow:-2px 0 #60a5fa,2px 0 #c084fc; }
+      66% { clip-path:inset(55% 0 20% 0); transform:translateX(2px); text-shadow:1px 0 #3b82f6,-1px 0 #a855f7; }
     }
     html.arcade-virus-active body::after {
       content:"";position:fixed;inset:0;z-index:99990;pointer-events:none;opacity:.055;
