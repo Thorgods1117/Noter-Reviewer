@@ -36,5 +36,5 @@
 <script type="module" src="dice-models.js?v=2"></script><script>
 document.addEventListener("DOMContentLoaded",async()=>{try{const cfg=window.SUPABASE_CONFIG||{};if(!window.supabase||!cfg.url||!cfg.anonKey)return;const client=window.supabase.createClient(cfg.url,cfg.anonKey);const {data}=await client.auth.getUser();let visitorId=localStorage.getItem("arcade-original-visitor-id");if(!visitorId){visitorId=crypto.randomUUID();localStorage.setItem("arcade-original-visitor-id",visitorId);}const slug=document.querySelector("[data-game-slug]")?.dataset.gameSlug;const {error}=await client.from("arcade_original_play_events").upsert({game_slug:slug,visitor_id:visitorId,user_id:data?.user?.id||null},{onConflict:"game_slug,visitor_id",ignoreDuplicates:true});if(error)console.warn("Could not record game popularity:",error.message);}catch(error){console.warn("Could not record game popularity:",error);}});
 </script><script defer src="arcade-original-votes.js?v=2"></script>
-<script defer src="arcade-original-comments.js?v=1"></script>
+<script defer src="arcade-original-comments.js?v=comment-avatars-1"></script>
 </body></html>
