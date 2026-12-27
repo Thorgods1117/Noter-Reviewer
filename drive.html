@@ -1644,7 +1644,7 @@ function update(dt){
   }else speed=Math.sign(speed)*Math.min(Math.abs(speed),8);
  }
  playerPos=candidate;
- const virusHouse=started&&Math.abs(speed)>8?virusHouseAt(playerPos):null;
+ const virusHouse=started&&Math.abs(speed)>2?virusHouseAt(playerPos):null;
  if(virusHouse){openVirusBattle(virusHouse);return;}
  if(mode==='rain'){
   const road=projectHighway(playerPos);
