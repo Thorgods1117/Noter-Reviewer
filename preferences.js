@@ -108,9 +108,9 @@
     }
     @keyframes arcade-virus-text-glitch {
       0%,39%,43%,100% { clip-path:inset(0); transform:translateX(0); text-shadow:none; }
-      40% { clip-path:inset(18% 0 62% 0); transform:translateX(-1px); text-shadow:-1px 0 rgba(59,130,246,.48),1px 0 rgba(168,85,247,.48); }
-      41% { clip-path:inset(62% 0 18% 0); transform:translateX(1px); text-shadow:1px 0 rgba(59,130,246,.48),-1px 0 rgba(168,85,247,.48); }
-      42% { clip-path:inset(0); transform:translateX(0); text-shadow:-.5px 0 rgba(96,165,250,.28),.5px 0 rgba(192,132,252,.28); }
+      40% { clip-path:inset(18% 0 62% 0); transform:translateX(-1px); text-shadow:-1px 0 rgba(255,105,112,.36),1px 0 rgba(169,31,50,.36); }
+      41% { clip-path:inset(62% 0 18% 0); transform:translateX(1px); text-shadow:1px 0 rgba(255,105,112,.36),-1px 0 rgba(169,31,50,.36); }
+      42% { clip-path:inset(0); transform:translateX(0); text-shadow:-.5px 0 rgba(255,140,145,.22),.5px 0 rgba(190,55,70,.22); }
     }
     html.arcade-virus-active body::after {
       content:"";position:fixed;inset:0;z-index:99990;pointer-events:none;opacity:.025;
