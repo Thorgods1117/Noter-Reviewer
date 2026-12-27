@@ -14,7 +14,7 @@
     const {data,error}=await client.from("arcade_virus_effects").select("enabled").eq("user_id",user.id).maybeSingle();
     if(error)throw error;
     const active=data?.enabled===true;
-    $("virus-effect-state").textContent=active?"ACTIVE":"INACTIVE";
+    $("virus-effect-state").textContent=staff()?(active?"STAFF · ACTIVE":"STAFF · INACTIVE"):(active?"ACTIVE":"INACTIVE");
     $("virus-player-panel").classList.toggle("hidden",!active);
     $("virus-inactive-panel").classList.toggle("hidden",active||staff());
     if(active) await loadOwnRequests();
