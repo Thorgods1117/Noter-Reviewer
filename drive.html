@@ -70,6 +70,21 @@ body.drive-mobile-fullscreen .stage #rain{width:100%;height:100%}
 #exitMobileFull{display:none;position:absolute;z-index:8;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));background:#142638cc;border:1px solid #ffffff90}
 body.drive-mobile-fullscreen #exitMobileFull{display:block}
 
+
+.virus-battle[hidden]{display:none}.virus-battle{position:fixed;inset:0;z-index:100100;display:grid;place-items:center;padding:16px;background:#070b13eF;color:#eaf1f8}
+.virus-battle-card{width:min(560px,100%);padding:22px;border:1px solid #9b5660;border-radius:15px;background:#171e2b;box-shadow:0 18px 70px #000a}
+.virus-battle-card h2{margin:5px 0 8px;color:#fff}.virus-battle-card p{line-height:1.5;color:#d5dce7}
+.virus-fighters{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.virus-fighters strong{display:block;margin-bottom:7px;color:#fff;font:800 12px var(--mono,monospace)}
+.virus-fighters small{display:block;margin-top:5px;color:#d3d9e3}
+.virus-hp{height:12px;border-radius:99px;overflow:hidden;background:#344052}.virus-hp span{display:block;width:100%;height:100%;background:#5de0a4;transition:width .25s}
+.virus-hp-enemy span{background:#f0525d}
+.virus-script-choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}
+.virus-script-choices button,.virus-battle-card>button{min-height:44px;padding:10px;border:1px solid #a45c66;border-radius:8px;background:#34212a;color:#fff;font-weight:800;cursor:pointer}
+.virus-script-choices button:disabled{opacity:.45;cursor:default}
+.virus-battle-card>button{width:100%;background:#185f55;border-color:#57c7a9}
+@media(max-width:440px){.virus-battle-card{padding:16px}.virus-script-choices{grid-template-columns:1fr}.virus-fighters{gap:9px}}
+
 </style>
 <style id="arcade-original-comments-css">
 .game-comments-section{margin:24px 0;padding:22px;border:1px solid var(--line,#34445a);border-radius:10px;background:var(--panel,#172232);color:var(--text,#e8f0f7)}.game-comments-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.game-comments-heading h2{margin:0 0 6px;font-size:22px}.game-comments-heading p:not(.eyebrow){margin:0;color:var(--muted,#aab8c8)}.game-comments-count{white-space:nowrap;color:var(--muted,#aab8c8);font:10px var(--mono,monospace);padding:7px 9px;border:1px solid var(--line,#34445a);border-radius:6px}.game-comment-form{display:grid;gap:9px;margin:20px 0;padding:15px;border:1px solid var(--line,#34445a);border-radius:8px;background:var(--bg,#101822)}.game-comment-form label{font-size:12px;font-weight:700}.game-comment-form textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:76px;padding:11px;border:1px solid var(--line,#34445a);border-radius:6px;background:var(--panel,#172232);color:var(--text,#e8f0f7);font:inherit}.game-comment-form-footer{display:flex;justify-content:space-between;align-items:center;gap:12px}.game-comment-form-footer span{font-size:11px;color:var(--muted,#aab8c8)}.game-comment-list{display:grid;gap:10px}.game-comment{padding:14px;border:1px solid var(--line,#34445a);border-radius:8px;background:var(--bg,#101822)}.game-comment-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted,#aab8c8);font-size:11px}.game-comment-author{font-weight:700;color:var(--text,#e8f0f7)}.game-comment-content{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.game-comment-actions{display:flex;gap:8px;flex-wrap:wrap}.game-comment-action{padding:6px 9px;border:1px solid var(--line,#34445a);border-radius:5px;background:transparent;color:var(--muted,#aab8c8);font-size:10px;cursor:pointer}.game-comment-action:hover{border-color:var(--accent,#7c9fff);color:var(--text,#e8f0f7)}.game-comments-empty{color:var(--muted,#aab8c8);font-size:13px;padding:10px 0}@media(max-width:600px){.game-comments-section{padding:15px}.game-comment-form-footer,.game-comments-heading{align-items:flex-start;flex-direction:column}}
@@ -132,6 +147,26 @@ body.drive-mobile-fullscreen #exitMobileFull{display:block}
  </div>
 </div>
 </div>
+
+<div id="virusBattle" class="virus-battle" hidden role="dialog" aria-modal="true" aria-labelledby="virusBattleTitle">
+ <div class="virus-battle-card">
+  <p class="eyebrow">ROADLINE 3D · ENCOUNTER</p><h2 id="virusBattleTitle">Alfred vs. the Virus</h2>
+  <p id="virusBattleIntro">A strange house appeared beside the road. A simulated virus challenge has begun.</p>
+  <div class="virus-fighters">
+   <div><strong>ALFRED</strong><div class="virus-hp"><span id="alfredHpBar"></span></div><small id="alfredHpText">100 / 100</small></div>
+   <div><strong>VIRUS</strong><div class="virus-hp virus-hp-enemy"><span id="virusHpBar"></span></div><small id="virusHpText">100 / 100</small></div>
+  </div>
+  <p id="virusBattleLog" aria-live="polite">Choose a script category for Alfred.</p>
+  <div id="virusScriptChoices" class="virus-script-choices">
+   <button type="button" data-script="scan">SCAN SCRIPT</button>
+   <button type="button" data-script="clean">CLEAN SCRIPT</button>
+   <button type="button" data-script="repair">REPAIR SCRIPT</button>
+   <button type="button" data-script="firewall">FIREWALL SCRIPT</button>
+  </div>
+  <button type="button" id="virusBattleContinue" class="primary" hidden>CONTINUE DRIVING</button>
+ </div>
+</div>
+
 <div class="route"><b>Turn signals</b><button data-signal="-1" aria-pressed="false">← Left (Q)</button><button data-signal="1" aria-pressed="false">Right (E) →</button><small id="routeStatus">Steer at the junction.</small></div>
 <p class="help"><b>Controls</b> · W / ↑ gas · Hold S / ↓ to brake, then reverse · A / D or ← / → steer · Q / E toggle signals · C change camera · Hold V to look back · F center view · R return to road · Space pause. On touchscreens, move the translucent joystick to steer and control speed.</p>
 <p class="help" id="status" role="status"></p>
@@ -567,7 +602,7 @@ let world=null,anchorX=Infinity,anchorZ=Infinity,clock=0,last=0,renderTime=0;
 let nodes=[],samples=[],nodeS=[],decisions=new Map();
 let rainRoot=null,rainMeta=new WeakMap();
 let streetCars=[],trafficSeed=0,redStop=false;
-let playerPos=[0,0],playerAngle=0;
+let playerPos=[0,0],playerAngle=0;\nconst virusHouses=[],visitedVirusHouses=new Set(),promptedVirusHouses=new Set();\nlet virusBattleState=null;
 let redRunUntil=0,redRunNode=null,cinematic=null;
 let poles=[],poleKeys=new Set(),poleImpact=null,poleCool=0;
 let railGrid=new Map();
@@ -1188,7 +1223,80 @@ function rainRoad(points,accept,railAllowed){
   if(a.s-lastPost>8)lastPost=a.s;
  }
 }
-function buildRainWorld(){
+
+function drawVirusHouse(x,z,key){
+ const lx=x-anchorX,lz=z-anchorZ;
+ box(lx,.12+1.35,lz,9.5,2.7,8.5,0xb99a78);
+ const roofA=[[lx-5,2.8,lz-4.5],[lx+5,2.8,lz-4.5],[lx,5.3,lz]];
+ const roofB=[[lx+5,2.8,lz+4.5],[lx-5,2.8,lz+4.5],[lx,5.3,lz]];
+ face(roofA,0x75423d);face(roofB,0x8a4c43);
+ face([[lx-5,2.8,lz-4.5],[lx,5.3,lz],[lx,5.3,lz],[lx-5,2.8,lz+4.5]],0x75423d);
+ box(lx,1.0,lz+4.31,1.35,2,.12,0x49342e);
+ box(lx-2.7,1.8,lz+4.34,1.25,1.1,.1,0x8bd0df);
+ box(lx+2.7,1.8,lz+4.34,1.25,1.1,.1,0x8bd0df);
+ virusHouses.push({x,z,key});
+}
+function drawRainVirusHouses(roadPoints){
+ const used=new Set();
+ for(let i=9;i<roadPoints.length;i+=13){
+  const p=roadPoints[i],seed=Math.floor(p[0]*7+p[1]*13);
+  if(hash(seed+911)<.62)continue;
+  const a=roadPoints[Math.max(0,i-1)],b=roadPoints[Math.min(roadPoints.length-1,i+1)];
+  const d=dir(a,b),side=hash(seed+912)>.5?1:-1,r=right(d);
+  const pos=plus(p,r,side*(width()+15+hash(seed+913)*12));
+  const key="r:"+Math.round(pos[0]/4)+":"+Math.round(pos[1]/4);
+  if(used.has(key)||Math.hypot(pos[0]-anchorX,pos[1]-anchorZ)<24)continue;
+  used.add(key);drawVirusHouse(pos[0],pos[1],key);
+ }
+}
+function virusHouseAt(p){
+ return virusHouses.find(h=>!visitedVirusHouses.has(h.key)&&Math.hypot(p[0]-h.x,p[1]-h.z)<8.5);
+}
+function renderVirusBattle(){
+ const s=virusBattleState;if(!s)return;
+ $("alfredHpBar").style.width=s.alfred+"%";$("virusHpBar").style.width=s.virus+"%";
+ $("alfredHpText").textContent=s.alfred+" / 100";$("virusHpText").textContent=s.virus+" / 100";
+}
+function endVirusBattle(won){
+ const s=virusBattleState;if(!s||s.finished)return;
+ s.finished=true;
+ $("virusScriptChoices").hidden=true;
+ $("virusBattleContinue").hidden=false;
+ if(won){$("virusBattleLog").textContent="Alfred won. The simulated virus was cleared; your account will not receive the Virus Effect.";$("virusBattleIntro").textContent="The house is safe again.";}
+ else{
+  $("virusBattleLog").textContent="The Virus won. Applying the account-wide cosmetic Virus Effect...";
+  $("virusBattleIntro").textContent="Alfred ran out of health.";
+  const apply=window.ArcadeVirus?.applyFromDriveBattle;
+  if(typeof apply==="function")apply().then(result=>{
+   $("virusBattleLog").textContent=result?.ok?"The Virus Effect is now active on your ARCADE account.":"The battle was lost, but the effect could not be saved: "+(result?.reason||"Please sign in and try again.");
+  }).catch(()=>{$("virusBattleLog").textContent="The battle was lost, but the effect could not be saved. Sign in and try again.";});
+  else $("virusBattleLog").textContent="The battle was lost. Sign in and reload ARCADE to save the Virus Effect.";
+ }
+}
+function virusTurn(script){
+ const s=virusBattleState;if(!s||s.finished)return;
+ let message="";
+ if(script==="scan"){s.virus=Math.max(0,s.virus-9);s.scan=true;message="Scan Script found a weakness and marked the Virus for the next Clean Script.";}
+ else if(script==="clean"){const damage=s.scan?38:25;s.virus=Math.max(0,s.virus-damage);s.scan=false;message="Clean Script removed "+damage+" points of simulated virus health.";}
+ else if(script==="repair"){const before=s.alfred;s.alfred=Math.min(100,s.alfred+23);message="Repair Script restored "+(s.alfred-before)+" points of Alfred's health.";}
+ else if(script==="firewall"){s.firewall=true;s.virus=Math.max(0,s.virus-7);message="Firewall Script weakened the Virus and prepared a protective barrier.";}
+ renderVirusBattle();
+ if(s.virus<=0){$("virusBattleLog").textContent=message+" Alfred cleared the Virus.";endVirusBattle(true);return;}
+ const raw=11+Math.floor(Math.random()*13),hit=s.firewall?Math.max(3,Math.round(raw*.3)):raw;s.firewall=false;s.alfred=Math.max(0,s.alfred-hit);
+ $("virusBattleLog").textContent=message+" The Virus ran a simulated script and reduced Alfred's health by "+hit+".";
+ renderVirusBattle();
+ if(s.alfred<=0)endVirusBattle(false);
+}
+function openVirusBattle(house){
+ if(!house||virusBattleState)return;
+ visitedVirusHouses.add(house.key);running=false;keys.clear();releaseLook();
+ virusBattleState={alfred:100,virus:100,scan:false,firewall:false,finished:false};
+ $("virusBattle").hidden=false;$("virusScriptChoices").hidden=false;$("virusBattleContinue").hidden=true;
+ $("virusBattleIntro").textContent="You found a house beside the road. A simulated virus has challenged Alfred.";
+ $("virusBattleLog").textContent="Choose a script category. These are fictional game actions and do not run code on your device.";
+ renderVirusBattle();
+}
+\nfunction buildRainWorld(){
  puddlePositions.length=0;
  box(0,-.32,0,720,.3,720,modes.rain.ground);
  const roadPoints=[];
@@ -1780,7 +1888,7 @@ function changeCamera(){
  if(!hood&&document.pointerLockElement===canvas&&document.exitPointerLock)document.exitPointerLock();
  draw();hud();
 }
-$('start').onclick=resume;$('pause').onclick=()=>crashed?resume():running?pause():resume();
+$('start').onclick=resume;$('pause').onclick=()=>crashed?resume():running?pause():resume();\n$('virusScriptChoices').addEventListener('click',e=>{const b=e.target.closest('[data-script]');if(!b||b.disabled)return;virusTurn(b.dataset.script);});\n$('virusBattleContinue').onclick=()=>{$('virusBattle').hidden=true;virusBattleState=null;resume();};
 $('reset').onclick=reset;$('camera').onclick=changeCamera;
 $('recover').onclick=recover;
 $('units').onchange=e=>{units=e.target.value;updateEngines(true);hud()};
