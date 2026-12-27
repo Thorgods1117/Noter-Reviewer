@@ -20,16 +20,16 @@
       ?"Your account has the Virus Effect. It changes text to red and adds a subtle visual glitch across ARCADE. You cannot switch it off in Settings, but you can request staff removal."
       :"Your Virus Effect is currently off. Your previous removal requests are shown below.";
     await loadOwnRequests();
-    const hasRequests=$("virus-player-requests").children.length>0;
+    const hasRequests=$("virus-player-requests").dataset.hasRequests==="yes";
     $("virus-player-panel").classList.toggle("hidden",!active&&!hasRequests);
     $("virus-inactive-panel").classList.toggle("hidden",active||hasRequests||staff());
   }
   async function loadOwnRequests(){
-    const box=$("virus-player-requests");box.replaceChildren();
+    const box=$("virus-player-requests");box.replaceChildren();box.dataset.hasRequests="no";
     const {data,error}=await client.from("arcade_virus_removal_requests").select("id,status,message,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(8);
     if(error){setStatus("virus-player-status","Could not load requests: "+error.message,true);return;}
     if(!data?.length){const p=document.createElement("p");p.className="settings-help";p.textContent="You have not submitted a removal request.";box.append(p);return;}
-    data.forEach(item=>{const el=row("Request: "+item.status.toUpperCase(),(item.message||"No explanation provided.")+" · "+new Date(item.created_at).toLocaleString());box.append(el);});
+    box.dataset.hasRequests="yes";\n    data.forEach(item=>{const el=row("Request: "+item.status.toUpperCase(),(item.message||"No explanation provided.")+" · "+new Date(item.created_at).toLocaleString());box.append(el);});
     const pending=data.some(x=>x.status==="pending");
     $("virus-removal-form").querySelector("button").disabled=pending;
     if(pending)setStatus("virus-player-status","You already have a pending removal request.");
