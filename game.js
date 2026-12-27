@@ -305,6 +305,26 @@
     });
   }
 
+  async function setupGameComments(client, gameId, gameName) {
+    const form=$("game-comment-form"),input=$("game-comment-input"),submit=$("game-comment-submit"),status=$("game-comment-status"),list=$("game-comment-list"),count=$("game-comments-count");
+    if(!form||!input||!submit||!status||!list||!count)return;
+    if(!currentUser){input.disabled=true;submit.textContent="SIGN IN TO COMMENT";status.textContent="Sign in to post a comment. You can still read the discussion.";form.addEventListener("submit",e=>{e.preventDefault();location.href="community.html";});}
+    else form.addEventListener("submit",async e=>{e.preventDefault();const content=input.value.trim();if(!content||submit.disabled)return;submit.disabled=true;status.textContent="Posting...";const {error}=await client.from("game_comments").insert({game_id:String(gameId),user_id:currentUser.id,content});if(error){console.error(error);status.textContent="Couldn't post your comment. Please try again.";}else{input.value="";status.textContent="Your comment was posted.";await loadComments();}submit.disabled=false;});
+    async function loadComments(){
+      list.replaceChildren();const {data,error}=await client.from("game_comments").select("id,user_id,content,created_at").eq("game_id",String(gameId)).eq("is_hidden",false).order("created_at",{ascending:false}).limit(100);
+      if(error){console.warn(error);list.textContent="Comments couldn't be loaded right now.";return;}
+      const comments=data||[];count.textContent=comments.length+(comments.length===1?" COMMENT":" COMMENTS");
+      if(!comments.length){const p=document.createElement("p");p.className="game-comments-empty";p.textContent="No comments yet. Start the discussion!";list.append(p);return;}
+      const ids=[...new Set(comments.map(c=>c.user_id))];const profiles=await client.from("profiles").select("id,username").in("id",ids);const names=new Map((profiles.data||[]).map(p=>[p.id,p.username]));
+      comments.forEach(c=>{const card=document.createElement("article");card.className="game-comment";const meta=document.createElement("div");meta.className="game-comment-meta";const author=document.createElement("span");author.className="game-comment-author";author.textContent=names.get(c.user_id)||"ARCADE Player";const time=document.createElement("time");time.dateTime=c.created_at;time.textContent=new Date(c.created_at).toLocaleString([],{dateStyle:"medium",timeStyle:"short"});meta.append(author,time);const body=document.createElement("p");body.className="game-comment-content";body.textContent=c.content;card.append(meta,body);const actions=document.createElement("div");actions.className="game-comment-actions";
+        if(currentUser&&currentUser.id!==c.user_id){const report=document.createElement("button");report.type="button";report.className="game-comment-action";report.textContent="⚑ REPORT COMMENT";report.addEventListener("click",async()=>{const reason=window.prompt("Why are you reporting this comment? (Maximum 300 characters.)");if(!reason?.trim())return;report.disabled=true;const {error:err}=await client.from("game_comment_reports").insert({comment_id:c.id,reporter_id:currentUser.id,game_id:String(gameId),game_name:String(gameName).slice(0,200),comment_content_snapshot:c.content,comment_author_id:c.user_id,comment_author_username_snapshot:names.get(c.user_id)||"ARCADE Player",reason:reason.trim().slice(0,300)});status.textContent=err?.code==="23505"?"You've already reported this comment.":err?"Couldn't submit the report. Please try again.":"Thanks. Your report was sent to the moderation team.";report.disabled=false;});actions.append(report);}
+        if(currentUser&&currentUser.id===c.user_id){const del=document.createElement("button");del.type="button";del.className="game-comment-action";del.textContent="DELETE MY COMMENT";del.addEventListener("click",async()=>{if(!confirm("Delete your comment?"))return;del.disabled=true;const {error:err}=await client.from("game_comments").delete().eq("id",c.id).eq("user_id",currentUser.id);if(err){status.textContent="Couldn't delete the comment.";del.disabled=false;}else await loadComments();});actions.append(del);}
+        if(actions.children.length)card.append(actions);list.append(card);
+      });
+    }
+    await loadComments();
+  }
+
   function startPlayTimer(client, gameId) {
     const accountKey = currentUser?.id ? "-user-" + currentUser.id : "";
     const visitorKey = "arcade-visitor-id" + accountKey;
@@ -717,6 +737,7 @@
       await setupFavorites(client, id);
       await setupGameVotes(client, id);
       setupGameReport(client, id, name);
+      await setupGameComments(client, id, name);
       startPlayTimer(client, id);
       startAccountActivityTracking(client);
       loadGame(data);
