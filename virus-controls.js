@@ -39,7 +39,7 @@
     if(error){setStatus("virus-staff-status",error.message,true);return;}
     if(!data?.length){const p=document.createElement("p");p.className="settings-help";p.textContent="No matching players found.";box.append(p);setStatus("virus-staff-status","");return;}
     const ids=data.map(p=>p.id);
-    const {data:effects,effectError}=await client.from("arcade_virus_effects").select("user_id,enabled").in("user_id",ids);
+    const {data:effects,error:effectError}=await client.from("arcade_virus_effects").select("user_id,enabled").in("user_id",ids);
     if(effectError){setStatus("virus-staff-status",effectError.message,true);return;}
     const active=new Map((effects||[]).map(e=>[e.user_id,e.enabled]));
     data.forEach(profile=>{
