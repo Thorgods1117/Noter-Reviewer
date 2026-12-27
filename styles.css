@@ -1768,3 +1768,47 @@ html[data-theme="light"] .random-game-field select#dice-sides{color-scheme:light
 .arcade-original-vote-button:disabled{opacity:.68;cursor:not-allowed}
 .arcade-original-vote-status{grid-column:1/-1;min-height:16px;margin:0;color:var(--muted);font-size:11px}
 @media(max-width:600px){.arcade-original-votes{grid-template-columns:1fr;padding:15px}.arcade-original-vote-actions{width:100%}.arcade-original-vote-button{flex:1;min-width:0}}
+
+
+/* Virus Effect: remap the site's blue and purple accents into a red palette. */
+html.arcade-virus-active body {
+  --accent:#e0444b;
+  --cyan:#ff666d;
+  --line:#51272f;
+  background-image:
+    radial-gradient(ellipse at 78% 8%,rgba(190,42,58,.13),transparent 34%),
+    radial-gradient(ellipse at 5% 45%,rgba(125,28,43,.08),transparent 32%);
+}
+html.arcade-virus-active body :is(.hero-button,.robot-character,.art-controller) {
+  background:linear-gradient(145deg,#ff777d,#a91f32) !important;
+}
+html.arcade-virus-active body :is(.art-ring,.ring-two) {
+  border-color:rgba(235,75,87,.24) !important;
+}
+html.arcade-virus-active body .art-glow {
+  background:rgba(190,42,58,.22) !important;
+}
+html.arcade-virus-active body :is(.art-spark,.art-cross,.brand-mark,.brand-dot,.eyebrow,.eyebrow-line,.count,.genre-tag,.loader,.footer-credits-link,.credit-icon,.credit-label,.robot-heading,.robot-eyes i,.robot-antenna,.robot-name-tag) {
+  color:#ff666d !important;
+  border-color:#b93645 !important;
+}
+html.arcade-virus-active body :is(.robot-bubble,.robot-character,.robot-name-tag) {
+  border-color:#d34a57 !important;
+}
+html.arcade-virus-active body .robot-face {
+  border-color:#d34a57 !important;
+  box-shadow:inset 0 0 8px rgba(220,38,58,.22) !important;
+}
+html.arcade-virus-active body .robot-eyes i,
+html.arcade-virus-active body .robot-antenna,
+html.arcade-virus-active body .robot-antenna::before {
+  background:#ff666d !important;
+  box-shadow:0 0 7px rgba(255,75,90,.55) !important;
+}
+html.arcade-virus-active body :is(.tile-purple,.tile-blue) {
+  background:linear-gradient(135deg,#57202c,#c43b4b) !important;
+}
+html.arcade-virus-active body .genre-tag {
+  background:rgba(220,38,58,.08) !important;
+  border-color:rgba(220,38,58,.22) !important;
+}
