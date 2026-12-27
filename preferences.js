@@ -111,8 +111,18 @@
     const cfg=window.SUPABASE_CONFIG||{};
     if(!window.supabase||!cfg.url||!cfg.anonKey)return;
     const client=window.supabase.createClient(cfg.url,cfg.anonKey);
-    client.auth.getSession().then(({data})=>loadVirusState(client,data?.session||null));
-    client.auth.onAuthStateChange((_event,session)=>loadVirusState(client,session));
+    let virusChannel=null;
+    const connectVirusUpdates=async session=>{
+      if(virusChannel){await client.removeChannel(virusChannel);virusChannel=null;}
+      await loadVirusState(client,session);
+      if(!session?.user)return;
+      virusChannel=client.channel("arcade-virus-"+session.user.id)
+        .on("postgres_changes",{event:"*",schema:"public",table:"arcade_virus_effects",filter:"user_id=eq."+session.user.id},payload=>{
+          setVirusActive(payload.new?.enabled===true);
+        }).subscribe();
+    };
+    client.auth.getSession().then(({data})=>connectVirusUpdates(data?.session||null));
+    client.auth.onAuthStateChange((_event,session)=>connectVirusUpdates(session));
     window.ArcadeVirus={
       refresh:async()=>{const {data}=await client.auth.getSession();await loadVirusState(client,data?.session||null);},
       applyFromDriveBattle:async()=>{
