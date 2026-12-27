@@ -15,10 +15,14 @@
     if(error)throw error;
     const active=data?.enabled===true;
     $("virus-effect-state").textContent=staff()?(active?"STAFF · ACTIVE":"STAFF · INACTIVE"):(active?"ACTIVE":"INACTIVE");
-    $("virus-player-panel").classList.toggle("hidden",!active);
-    $("virus-inactive-panel").classList.toggle("hidden",active||staff());
-    if(active) await loadOwnRequests();
-    else $("virus-player-requests").replaceChildren();
+    $("virus-removal-form").classList.toggle("hidden",!active);
+    $("virus-player-explanation").textContent=active
+      ?"Your account has the Virus Effect. It changes text to red and adds a subtle visual glitch across ARCADE. You cannot switch it off in Settings, but you can request staff removal."
+      :"Your Virus Effect is currently off. Your previous removal requests are shown below.";
+    await loadOwnRequests();
+    const hasRequests=$("virus-player-requests").children.length>0;
+    $("virus-player-panel").classList.toggle("hidden",!active&&!hasRequests);
+    $("virus-inactive-panel").classList.toggle("hidden",active||hasRequests||staff());
   }
   async function loadOwnRequests(){
     const box=$("virus-player-requests");box.replaceChildren();
