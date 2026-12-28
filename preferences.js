@@ -179,7 +179,7 @@
     .arcade-guide-virus-core { position:relative; width:78%; height:78%; display:grid; place-items:center; border-radius:50%; background:radial-gradient(circle,#ff233d 0 20%,#c5092d 38%,#641024 62%,#240d1b 73%); box-shadow:0 0 14px #ff1b3c,0 0 32px #e00035,0 0 54px #8e002a,inset 0 0 18px #ff6b72; animation:arcade-guide-virus-pulse 1s ease-in-out infinite; }
     .arcade-guide-virus-core:before,.arcade-guide-virus-core:after { content:"";position:absolute;inset:-7px;border:2px solid #ff3b52;border-radius:50%;opacity:.55;animation:arcade-guide-virus-ring 1.2s linear infinite; }
     .arcade-guide-virus-core:after { inset:-13px;animation-delay:-.6s;opacity:.28; }
-    .arcade-guide-virus-symbol { color:#fff!important;font:900 27px/1 ui-monospace,monospace!important;text-shadow:0 0 8px #fff,0 0 16px #ff233d!important; }
+    .arcade-guide-virus-symbol { display:inline-block; writing-mode:horizontal-tb; color:#fff!important;font:900 27px/1 ui-monospace,monospace!important;letter-spacing:0!important;padding:0!important;text-shadow:0 0 8px #fff,0 0 16px #ff233d!important;transform:rotate(0deg)!important;animation:none!important; }
     @keyframes arcade-guide-virus-pulse { 50%{transform:scale(1.09);filter:brightness(1.3)} }
     @keyframes arcade-guide-virus-ring { to{transform:rotate(360deg) scale(1.12);opacity:0} }
     @keyframes arcade-guide-virus-flicker { 0%,100%{opacity:1;filter:none} 50%{opacity:.78;filter:hue-rotate(18deg)} }
@@ -202,7 +202,7 @@
     }});
     const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);if(!nodes.length)return;
     const available=nodes.filter(node=>!virusTextActive.has(node));
-    const count=Math.min(available.length,2+Math.floor(Math.random()*5));
+    const count=Math.min(available.length,1+Math.floor(Math.random()*2));
     for(let n=0;n<count;n++){
       const node=available.splice(Math.floor(Math.random()*available.length),1)[0];if(!node)continue;
       if(!virusTextOriginals.has(node))virusTextOriginals.set(node,node.nodeValue);
@@ -212,15 +212,15 @@
         if(!node.isConnected||!document.documentElement.classList.contains("arcade-virus-active")){
           if(node.isConnected)node.nodeValue=original;virusTextActive.delete(node);return;
         }
-        if(phase>=4){node.nodeValue=original;virusTextActive.delete(node);return;}
+        if(phase>=3){node.nodeValue=original;virusTextActive.delete(node);return;}
         const scrambled=Array.from(original).map(ch=>/[\\s.,:;!?]/.test(ch)?ch:(Math.random()<.48?virusGlyphs[Math.floor(Math.random()*virusGlyphs.length)]:ch)).join("");
         const extra=Math.random()<.65?Array.from({length:1+Math.floor(Math.random()*5)},()=>virusGlyphs[Math.floor(Math.random()*virusGlyphs.length)]).join(""):"";
-        node.nodeValue=scrambled+extra;phase++;setTimeout(cycle,95+Math.floor(Math.random()*45));
+        node.nodeValue=scrambled+extra;phase++;setTimeout(cycle,140+Math.floor(Math.random()*60));
       };
       cycle();
     }
   }
-  function startVirusTextScramble(){if(!virusScrambleTimer)virusScrambleTimer=setInterval(scrambleVirusText,520);}
+  function startVirusTextScramble(){if(!virusScrambleTimer)virusScrambleTimer=setInterval(scrambleVirusText,1250);}
   function stopVirusTextScramble(){
     if(virusScrambleTimer)clearInterval(virusScrambleTimer);virusScrambleTimer=null;
     const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
