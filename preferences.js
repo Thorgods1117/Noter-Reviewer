@@ -184,11 +184,17 @@
   document.head.append(virusStyle, virusExtraStyle);
   document.body.append(virusCodeLayer);
   function updateVirusGuideLabels() {
-    if (!document.documentElement.classList.contains("arcade-virus-active")) return;
+    const active = document.documentElement.classList.contains("arcade-virus-active");
     document.querySelectorAll(".robot-character").forEach(robot => {
-      robot.setAttribute("aria-label", "The Virus");
+      if (!robot.dataset.originalAriaLabel) robot.dataset.originalAriaLabel = robot.getAttribute("aria-label") || "Alfred the game guide";
       const tag = robot.querySelector(".robot-name-tag");
-      if (tag && tag.textContent !== "VIRUS") tag.textContent = "VIRUS";
+      if (tag && !tag.dataset.originalName) tag.dataset.originalName = tag.textContent || "ALFRED";
+      const ariaLabel = active ? "The Virus" : robot.dataset.originalAriaLabel;
+      if (robot.getAttribute("aria-label") !== ariaLabel) robot.setAttribute("aria-label", ariaLabel);
+      if (tag) {
+        const name = active ? "VIRUS" : tag.dataset.originalName;
+        if (tag.textContent !== name) tag.textContent = name;
+      }
     });
   }
   const virusGuideObserver = new MutationObserver(updateVirusGuideLabels);
