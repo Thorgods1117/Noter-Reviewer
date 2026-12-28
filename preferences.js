@@ -173,6 +173,27 @@
     .arcade-virus-code-row:nth-child(1){top:8%;animation-delay:-1s}.arcade-virus-code-row:nth-child(2){top:17%;animation-delay:-5s}.arcade-virus-code-row:nth-child(3){top:26%;animation-delay:-2.5s}.arcade-virus-code-row:nth-child(4){top:35%;animation-delay:-6s}.arcade-virus-code-row:nth-child(5){top:44%;animation-delay:-3s}.arcade-virus-code-row:nth-child(6){top:53%;animation-delay:-1.8s}.arcade-virus-code-row:nth-child(7){top:62%;animation-delay:-4.4s}.arcade-virus-code-row:nth-child(8){top:71%;animation-delay:-2s}.arcade-virus-code-row:nth-child(9){top:80%;animation-delay:-5.5s}.arcade-virus-code-row:nth-child(10){top:89%;animation-delay:-3.6s}.arcade-virus-code-row:nth-child(11){top:95%;animation-delay:-.8s}.arcade-virus-code-row:nth-child(12){top:4%;animation-delay:-4.9s}
     @keyframes arcade-virus-code-drift { 0%{transform:translateX(-18%);opacity:0} 12%{opacity:.75} 88%{opacity:.5} 100%{transform:translateX(18%);opacity:0} }
   `;
+  // Rare display-dropout chips: brief irregular pieces of the page vanish, then return.
+  const virusChipLayer=document.createElement("div");
+  virusChipLayer.id="arcade-virus-chip-layer";
+  virusChipLayer.setAttribute("aria-hidden","true");
+  virusChipLayer.innerHTML=Array.from({length:5},(_,i)=>{
+    const left=5+Math.random()*82,top=7+Math.random()*78;
+    const width=7+Math.random()*10,height=5+Math.random()*8;
+    const duration=24+Math.random()*18,delay=-(Math.random()*duration);
+    return '<i class="arcade-virus-chip" style="left:'+left+'%;top:'+top+'%;width:'+width+'vw;height:'+height+'vh;animation-duration:'+duration+'s;animation-delay:'+delay+'s"></i>';
+  }).join("");
+  const virusChipStyle=document.createElement("style");
+  virusChipStyle.textContent=`
+    #arcade-virus-chip-layer{position:fixed;inset:0;z-index:99991;pointer-events:none;overflow:hidden;visibility:hidden}
+    html.arcade-virus-active #arcade-virus-chip-layer{visibility:visible}
+    .arcade-virus-chip{position:absolute;display:block;opacity:0;background:rgba(5,7,10,.94);clip-path:polygon(0 8%,72% 0,100% 28%,87% 61%,96% 100%,25% 88%,8% 100%);box-shadow:0 0 3px rgba(255,45,70,.75);animation-name:arcade-virus-chip-drop;animation-timing-function:steps(1,end);animation-iteration-count:infinite}
+    @keyframes arcade-virus-chip-drop{0%,.7%,100%{opacity:0;transform:translate(0,0)}.25%,.55%{opacity:.96;transform:translate(2px,-1px)}}
+    @media(prefers-reduced-motion:reduce){.arcade-virus-chip{animation:none!important;opacity:0!important}}
+  `;
+  document.head.append(virusChipStyle);
+  document.body.append(virusChipLayer);
+
   const virusGuideStyle = document.createElement("style");
   virusGuideStyle.textContent = `
     .robot-character.arcade-guide-virus-form { position:relative; display:grid!important; place-items:center; overflow:visible; background:transparent!important; border:0!important; box-shadow:none!important; animation:arcade-guide-virus-flicker .24s steps(2,end) infinite!important; }
