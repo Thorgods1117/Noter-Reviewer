@@ -202,7 +202,7 @@
     }});
     const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);if(!nodes.length)return;
     const available=nodes.filter(node=>!virusTextActive.has(node));
-    const count=Math.min(available.length,4+Math.floor(Math.random()*4));
+    const count=Math.min(available.length,2+Math.floor(Math.random()*2));
     for(let n=0;n<count;n++){
       const node=available.splice(Math.floor(Math.random()*available.length),1)[0];if(!node)continue;
       if(!virusTextOriginals.has(node))virusTextOriginals.set(node,node.nodeValue);
@@ -212,15 +212,15 @@
         if(!node.isConnected||!document.documentElement.classList.contains("arcade-virus-active")){
           if(node.isConnected)node.nodeValue=original;virusTextActive.delete(node);return;
         }
-        if(phase>=4){node.nodeValue=original;virusTextActive.delete(node);return;}
+        if(phase>=3){node.nodeValue=original;virusTextActive.delete(node);return;}
         const scrambled=Array.from(original).map(ch=>/[\\s.,:;!?]/.test(ch)?ch:(Math.random()<.48?virusGlyphs[Math.floor(Math.random()*virusGlyphs.length)]:ch)).join("");
         const extra=Math.random()<.65?Array.from({length:1+Math.floor(Math.random()*5)},()=>virusGlyphs[Math.floor(Math.random()*virusGlyphs.length)]).join(""):"";
-        node.nodeValue=scrambled+extra;phase++;setTimeout(cycle,85+Math.floor(Math.random()*55));
+        node.nodeValue=scrambled+extra;phase++;setTimeout(cycle,110+Math.floor(Math.random()*50));
       };
       cycle();
     }
   }
-  function startVirusTextScramble(){if(!virusScrambleTimer)virusScrambleTimer=setInterval(scrambleVirusText,500);}
+  function startVirusTextScramble(){if(!virusScrambleTimer)virusScrambleTimer=setInterval(scrambleVirusText,1400);}
   function stopVirusTextScramble(){
     if(virusScrambleTimer)clearInterval(virusScrambleTimer);virusScrambleTimer=null;
     const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
