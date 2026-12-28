@@ -186,52 +186,10 @@
   `;
   document.head.append(virusStyle, virusExtraStyle, virusGuideStyle);
   document.body.append(virusCodeLayer);
-  // During the account-wide effect, Alfred briefly flickers into the same
-  // red-core Virus design used by the Roadline boss encounter, then returns.
-  const virusGuideOriginals = new WeakMap();
-  let virusGuideTimer = null;
-  let virusGuideCycle = 0;
-  function setGuideVirusLook(character, infected) {
-    if (!character || character.closest(".virus-battle-card,.virus-battle-overlay,.virus-battle-modal")) return;
-    if (!virusGuideOriginals.has(character)) virusGuideOriginals.set(character, character.innerHTML);
-    if (infected) {
-      character.classList.add("arcade-guide-virus-form");
-      character.innerHTML = '<span class="arcade-guide-virus-core"><span class="arcade-guide-virus-symbol">:)</span></span>';
-      character.setAttribute("aria-label", "The Virus");
-    } else {
-      character.classList.remove("arcade-guide-virus-form");
-      character.innerHTML = virusGuideOriginals.get(character);
-      character.setAttribute("aria-label", "Alfred the game guide");
-    }
-  }
-  function updateVirusGuideLabels() {
-    const active = document.documentElement.classList.contains("arcade-virus-active");
-    const guides = document.querySelectorAll(".robot-character");
-    guides.forEach(character => {
-      if (character.closest(".virus-battle-card,.virus-battle-overlay,.virus-battle-modal")) return;
-      if (!active) setGuideVirusLook(character, false);
-      else if (!virusGuideOriginals.has(character)) virusGuideOriginals.set(character, character.innerHTML);
-    });
-    if (!active && virusGuideTimer) { clearInterval(virusGuideTimer); virusGuideTimer = null; virusGuideCycle = 0; }
-    if (active && !virusGuideTimer) {
-      virusGuideCycle = 0;
-      let phase = 0;
-      virusGuideTimer = setInterval(() => {
-        if (!document.documentElement.classList.contains("arcade-virus-active")) return;
-        const current = document.querySelectorAll(".robot-character");
-        // Four quick transformations per burst, with a clear return to Alfred.
-        const infected = phase % 2 === 0 && phase < 8;
-        current.forEach(character => setGuideVirusLook(character, infected));
-        phase++;
-        if (phase >= 9) {
-          current.forEach(character => setGuideVirusLook(character, false));
-          phase = 0;
-        }
-      }, 520);
-    }
-  }
+  // The regular site guide remains Alfred; game-tip popups use the Virus directly in game.js.
 
   const virusTextOriginals=new WeakMap();
+  const virusTextActive=new WeakSet();
   const virusGlyphs="▓▒░╳╱╲<>!?$%#01ABCDEFЖЯШ";
   let virusScrambleTimer=null;
   function scrambleVirusText(){
@@ -243,32 +201,36 @@
       return NodeFilter.FILTER_ACCEPT;
     }});
     const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);if(!nodes.length)return;
-    const count=Math.min(nodes.length,2+Math.floor(Math.random()*5));
+    const available=nodes.filter(node=>!virusTextActive.has(node));
+    const count=Math.min(available.length,2+Math.floor(Math.random()*5));
     for(let n=0;n<count;n++){
-      const node=nodes[Math.floor(Math.random()*nodes.length)];
+      const node=available.splice(Math.floor(Math.random()*available.length),1)[0];if(!node)continue;
       if(!virusTextOriginals.has(node))virusTextOriginals.set(node,node.nodeValue);
       const original=virusTextOriginals.get(node);if(!original)continue;
-      const chars=Array.from(original);
-      const scrambled=chars.map(ch=>/[\s.,:;!?]/.test(ch)?ch:(Math.random()<.38?virusGlyphs[Math.floor(Math.random()*virusGlyphs.length)]:ch)).join("");
-      const extra=Math.random()<.5?virusGlyphs.slice(0,1+Math.floor(Math.random()*5)):"";
-      node.nodeValue=scrambled+extra;
-      setTimeout(()=>{if(node.isConnected&&virusTextOriginals.has(node))node.nodeValue=virusTextOriginals.get(node);},180+Math.floor(Math.random()*220));
+      virusTextActive.add(node);let phase=0;
+      const cycle=()=>{
+        if(!node.isConnected||!document.documentElement.classList.contains("arcade-virus-active")){
+          if(node.isConnected)node.nodeValue=original;virusTextActive.delete(node);return;
+        }
+        if(phase>=4){node.nodeValue=original;virusTextActive.delete(node);return;}
+        const scrambled=Array.from(original).map(ch=>/[\\s.,:;!?]/.test(ch)?ch:(Math.random()<.48?virusGlyphs[Math.floor(Math.random()*virusGlyphs.length)]:ch)).join("");
+        const extra=Math.random()<.65?Array.from({length:1+Math.floor(Math.random()*5)},()=>virusGlyphs[Math.floor(Math.random()*virusGlyphs.length)]).join(""):"";
+        node.nodeValue=scrambled+extra;phase++;setTimeout(cycle,95+Math.floor(Math.random()*45));
+      };
+      cycle();
     }
   }
-  function startVirusTextScramble(){if(!virusScrambleTimer)virusScrambleTimer=setInterval(scrambleVirusText,360);}
+  function startVirusTextScramble(){if(!virusScrambleTimer)virusScrambleTimer=setInterval(scrambleVirusText,520);}
   function stopVirusTextScramble(){
     if(virusScrambleTimer)clearInterval(virusScrambleTimer);virusScrambleTimer=null;
     const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     while(walker.nextNode()){const node=walker.currentNode;if(virusTextOriginals.has(node))node.nodeValue=virusTextOriginals.get(node);}
   }
-
-  const virusGuideObserver = new MutationObserver(updateVirusGuideLabels);
-  virusGuideObserver.observe(document.body, {childList:true,subtree:true});
   function setVirusActive(active) {
     document.documentElement.classList.toggle("arcade-virus-active",!!active);
     if(active)startVirusTextScramble();else stopVirusTextScramble();
-    updateVirusGuideLabels();
   }
+
   async function loadVirusState(client,session) {
     if(!session?.user){setVirusActive(false);return;}
     try { const {data,error}=await client.from("arcade_virus_effects").select("enabled").eq("user_id",session.user.id).maybeSingle(); if(!error)setVirusActive(data?.enabled===true); } catch(_){}
