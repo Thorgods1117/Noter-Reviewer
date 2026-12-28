@@ -151,7 +151,7 @@ body.drive-mobile-fullscreen #exitMobileFull{display:block}
 <small>Choose any combination. Starting a setup restarts the drive and keeps your map unlocks.</small>
 </section>
 <div class="bar">
-<label>Units <select id="units"><option value="metric">km/h · km</option><option value="imperial">mph · mi</option></select></label>
+<label>Units <select id="units"><option value="metric">km/h · km</option><option value="imperial" selected>mph · mi</option></select></label>
 <label>Engine <select id="engine" aria-label="Choose an unlocked engine upgrade"></select></label>
 <button id="reset">Restart</button><button id="full">Fullscreen</button>
 </div>
@@ -168,7 +168,7 @@ body.drive-mobile-fullscreen #exitMobileFull{display:block}
 <div class="signals" id="signalDisplay" aria-live="polite"></div>
 <div class="traffic-status" id="trafficStatus" hidden></div>
 <div class="hud">
-<div class="meter">SPEED<b id="speed">0 km/h</b></div>
+<div class="meter">SPEED<b id="speed">0 mph</b></div>
 <div class="meter">DISTANCE<b id="distance">0.00 km</b></div>
 <div class="meter">CAR HEALTH<b id="health">100%</b></div>
 </div>
@@ -539,7 +539,7 @@ function applyTheme(){
  stage.style.background=`linear-gradient(${t.top},${t.horizon} 75%)`;
  stage.dataset.time=timeOfDay;stage.dataset.weather=weather;
 }
-let running=false,started=false,hood=false,units='metric',crashed=false;
+let running=false,started=false,hood=false,units='imperial',crashed=false;
 let lateralSlip=0,reverseDelay=0;
 const engines=[
  {name:'Stock',meters:0,bonus:0,accel:1},
