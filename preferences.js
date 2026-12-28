@@ -172,40 +172,13 @@
     .arcade-virus-code-row { position:absolute; left:0; white-space:nowrap; color:#4bbcff; font:600 10px/1.4 ui-monospace,monospace; letter-spacing:3px; text-shadow:0 0 7px #ff4fa3; opacity:0; animation:arcade-virus-code-drift 7s linear infinite; }
     .arcade-virus-code-row:nth-child(1){top:8%;animation-delay:-1s}.arcade-virus-code-row:nth-child(2){top:17%;animation-delay:-5s}.arcade-virus-code-row:nth-child(3){top:26%;animation-delay:-2.5s}.arcade-virus-code-row:nth-child(4){top:35%;animation-delay:-6s}.arcade-virus-code-row:nth-child(5){top:44%;animation-delay:-3s}.arcade-virus-code-row:nth-child(6){top:53%;animation-delay:-1.8s}.arcade-virus-code-row:nth-child(7){top:62%;animation-delay:-4.4s}.arcade-virus-code-row:nth-child(8){top:71%;animation-delay:-2s}.arcade-virus-code-row:nth-child(9){top:80%;animation-delay:-5.5s}.arcade-virus-code-row:nth-child(10){top:89%;animation-delay:-3.6s}.arcade-virus-code-row:nth-child(11){top:95%;animation-delay:-.8s}.arcade-virus-code-row:nth-child(12){top:4%;animation-delay:-4.9s}
     @keyframes arcade-virus-code-drift { 0%{transform:translateX(-18%);opacity:0} 12%{opacity:.75} 88%{opacity:.5} 100%{transform:translateX(18%);opacity:0} }
-    html.arcade-virus-active body :is(.robot-character,.robot-character *) { transition:filter .2s ease; }
-    html.arcade-virus-active body .robot-character { filter:hue-rotate(12deg) saturate(1.8); }
-    html.arcade-virus-active body .robot-character::before { content:"☣"; position:absolute; inset:5px 0 auto; z-index:8; display:grid; place-items:center; color:#ff5ca8; font:900 43px/1 ui-monospace,monospace; text-shadow:0 0 7px #ff4fa3,0 0 18px #238dff; pointer-events:none; }
-    html.arcade-virus-active body .robot-character .robot-face,
-    html.arcade-virus-active body .robot-character .robot-antenna { opacity:.12 !important; }
-    html.arcade-virus-active body .robot-character .robot-name-tag { font-size:0 !important; }
-    html.arcade-virus-active body .robot-character .robot-name-tag::after { content:"VIRUS"; font-size:10px; }
-    html.arcade-virus-active body .alfred-static-avatar-art svg { display:none !important; }
-    html.arcade-virus-active body .alfred-static-avatar-art { position:relative; }
-    html.arcade-virus-active body .alfred-static-avatar-art::after { content:"☣"; display:grid; place-items:center; width:100%; height:100%; color:#ff5ca8; font:900 1.8em/1 ui-monospace,monospace; text-shadow:0 0 7px #ff4fa3,0 0 18px #238dff; }
-    @media(prefers-reduced-motion:reduce) { .arcade-virus-code-row { animation:none; opacity:.35; } }
   `;
   document.head.append(virusStyle, virusExtraStyle);
   document.body.append(virusCodeLayer);
-  function updateVirusGuideLabels() {
-    const active = document.documentElement.classList.contains("arcade-virus-active");
-    document.querySelectorAll(".robot-character").forEach(robot => {
-      if (!robot.dataset.originalAriaLabel) robot.dataset.originalAriaLabel = robot.getAttribute("aria-label") || "Alfred the game guide";
-      const tag = robot.querySelector(".robot-name-tag");
-      if (tag && !tag.dataset.originalName) tag.dataset.originalName = tag.textContent || "ALFRED";
-      const ariaLabel = active ? "The Virus" : robot.dataset.originalAriaLabel;
-      if (robot.getAttribute("aria-label") !== ariaLabel) robot.setAttribute("aria-label", ariaLabel);
-      if (tag) {
-        const name = active ? "VIRUS" : tag.dataset.originalName;
-        if (tag.textContent !== name) tag.textContent = name;
-      }
-    });
-    document.querySelectorAll(".alfred-chat-heading h2, #alfred-auth-gate h2").forEach(heading => {
-      if (!heading.dataset.originalText) heading.dataset.originalText = heading.textContent;
-      let replacement = heading.dataset.originalText;
-      if (active) replacement = replacement.replace(/Alfred/gi, "the Virus").replace(/^the Virus$/i, "Virus");
-      if (heading.textContent !== replacement) heading.textContent = replacement;
-    });
-  }
+  // Alfred remains Alfred while the account-wide Virus Effect is active.
+  // The effect changes the site visuals only; it never renames or replaces the guide.
+  function updateVirusGuideLabels() {}
+
 
   const virusTextOriginals=new WeakMap();
   const virusGlyphs="▓▒░╳╱╲<>!?$%#01ABCDEFЖЯШ";
