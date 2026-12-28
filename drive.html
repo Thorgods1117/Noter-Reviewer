@@ -83,6 +83,34 @@ body.drive-mobile-fullscreen #exitMobileFull{display:block}
 .virus-script-choices button,.virus-battle-card>button{min-height:44px;padding:10px;border:1px solid #a45c66;border-radius:8px;background:#34212a;color:#fff;font-weight:800;cursor:pointer}
 .virus-script-choices button:disabled{opacity:.45;cursor:default}
 .virus-battle-card>button{width:100%;background:#185f55;border-color:#57c7a9}
+.virus-arena{height:166px;position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;margin:12px 0 16px;padding:8px 28px;border:1px solid #46546b;border-radius:12px;background:radial-gradient(ellipse at 22% 60%,#1b536a55,transparent 42%),radial-gradient(ellipse at 80% 55%,#9d243855,transparent 44%),linear-gradient(135deg,#101a29,#1b2638);isolation:isolate}
+.virus-arena:before{content:"";position:absolute;inset:0;opacity:.22;background:repeating-linear-gradient(0deg,transparent 0 13px,#9bb5d422 14px),linear-gradient(90deg,transparent 49.8%,#b9d0e522 50%,transparent 50.2%);pointer-events:none}
+.virus-fighter{position:relative;z-index:2;width:92px;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;filter:drop-shadow(0 0 12px #4acfff55)}
+.virus-fighter strong{font:900 11px ui-monospace,monospace;letter-spacing:2px;color:#fff}
+.virus-fighter-face{position:relative;width:72px;height:66px;border:3px solid #9beaff;border-radius:18px 18px 22px 22px;background:linear-gradient(145deg,#5d9dbb,#1b354c);box-shadow:inset 0 0 0 4px #13283b,0 0 20px #40cfff66}
+.virus-fighter-face i{position:absolute;top:21px;width:9px;height:9px;border-radius:50%;background:#a9f4ff;box-shadow:0 0 9px #65eaff}.virus-fighter-face i:first-child{left:17px}.virus-fighter-face i:nth-child(2){right:17px}
+.virus-fighter-face b{position:absolute;left:25px;bottom:13px;width:17px;height:3px;border-radius:5px;background:#ffd28c}
+.virus-fighter-enemy{filter:drop-shadow(0 0 15px #ff304c88)}
+.virus-symbol{width:76px;height:76px;display:grid;place-items:center;border:2px solid #ff6c7a;border-radius:23px;background:radial-gradient(circle,#7e1f36,#241522 72%);color:#ff6374;font:900 54px/1 sans-serif;text-shadow:0 0 10px #ff1c42,0 0 25px #ff1c42;box-shadow:0 0 24px #ff244755,inset 0 0 18px #ff334455}
+.virus-code-packet{position:absolute;z-index:5;left:24%;top:13px;width:190px;min-height:52px;padding:7px 9px;border:1px solid #65d9ff;border-radius:7px;background:#071725ed;box-shadow:0 0 15px #20cfff88;opacity:0;transform:scale(.7);pointer-events:none}
+.virus-code-packet small{display:block;color:#8beaff;font:800 9px ui-monospace,monospace;letter-spacing:1px}
+.virus-code-packet code{display:block;margin-top:4px;color:#d5fbff;font:10px/1.35 ui-monospace,monospace;overflow-wrap:anywhere}
+.virus-code-packet.is-typing{opacity:1;transform:scale(1);animation:virus-code-materialize .28s ease-out}
+.virus-code-packet.is-flying{opacity:1;transform:scale(1);animation:virus-code-throw .72s cubic-bezier(.2,.8,.2,1) forwards}
+.virus-fighter-alfred.is-casting{animation:virus-alfred-cast .72s ease-in-out}
+.virus-fighter-enemy.is-hit{animation:virus-enemy-hit .58s ease-out}
+.virus-fighter-enemy.is-attacking{animation:virus-enemy-lunge .62s ease-in-out}
+.virus-fighter-alfred.is-hit{animation:virus-alfred-hit .58s ease-out}
+.virus-arena-flash{position:absolute;z-index:4;left:73%;top:50%;width:12px;height:12px;border-radius:50%;background:#aaf4ff;opacity:0;transform:translate(-50%,-50%);pointer-events:none}
+.virus-arena-flash.is-active{animation:virus-impact-flash .48s ease-out}
+@keyframes virus-code-materialize{0%{opacity:0;transform:translate(-10px,12px) scale(.55)}100%{opacity:1;transform:translate(0,0) scale(1)}}
+@keyframes virus-code-throw{0%{left:24%;top:13px;transform:rotate(-8deg) scale(1);opacity:1}65%{opacity:1}100%{left:70%;top:38px;transform:rotate(13deg) scale(.55);opacity:0}}
+@keyframes virus-alfred-cast{0%,100%{transform:translateX(0) rotate(0)}35%{transform:translateX(13px) rotate(-9deg)}65%{transform:translateX(-3px) rotate(4deg)}}
+@keyframes virus-enemy-hit{0%,100%{transform:translateX(0);filter:brightness(1)}25%{transform:translateX(13px) rotate(8deg);filter:brightness(2)}60%{transform:translateX(-7px) rotate(-5deg);filter:brightness(1.5)}}
+@keyframes virus-enemy-lunge{0%,100%{transform:translateX(0)}45%{transform:translateX(-27px) scale(1.08)}}
+@keyframes virus-alfred-hit{0%,100%{transform:translateX(0);filter:brightness(1)}25%{transform:translateX(-14px) rotate(-9deg);filter:brightness(1.8)}60%{transform:translateX(7px) rotate(5deg)}}
+@keyframes virus-impact-flash{0%{opacity:1;transform:translate(-50%,-50%) scale(.2);box-shadow:0 0 0 0 #aaf4ff}100%{opacity:0;transform:translate(-50%,-50%) scale(8);box-shadow:0 0 0 12px #aaf4ff00}}
+@media(prefers-reduced-motion:reduce){.virus-code-packet,.virus-fighter{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 @media(max-width:440px){.virus-battle-card{padding:16px}.virus-script-choices{grid-template-columns:1fr}.virus-fighters{gap:9px}}
 
 </style>
@@ -152,6 +180,12 @@ body.drive-mobile-fullscreen #exitMobileFull{display:block}
  <div class="virus-battle-card">
   <p class="eyebrow">ROADLINE 3D · ENCOUNTER</p><h2 id="virusBattleTitle">Alfred vs. the Virus</h2>
   <p id="virusBattleIntro">A strange house appeared beside the road. A simulated virus challenge has begun.</p>
+  <div class="virus-arena" id="virusArena" aria-label="Animated Alfred versus Virus battle">
+   <div class="virus-fighter virus-fighter-alfred" id="virusAlfredFighter"><div class="virus-fighter-glow"></div><div class="virus-fighter-face"><i></i><i></i><b></b></div><strong>ALFRED</strong></div>
+   <div class="virus-code-packet" id="virusCodePacket"><small id="virusCodeLabel">SCAN SCRIPT</small><code id="virusCodeText"></code></div>
+   <div class="virus-fighter virus-fighter-enemy" id="virusEnemyFighter"><div class="virus-fighter-glow"></div><div class="virus-symbol">☣</div><strong>VIRUS</strong></div>
+   <div class="virus-arena-flash" id="virusArenaFlash"></div>
+  </div>
   <div class="virus-fighters">
    <div><strong>ALFRED</strong><div class="virus-hp"><span id="alfredHpBar"></span></div><small id="alfredHpText">100 / 100</small></div>
    <div><strong>VIRUS</strong><div class="virus-hp virus-hp-enemy"><span id="virusHpBar"></span></div><small id="virusHpText">100 / 100</small></div>
@@ -1258,6 +1292,34 @@ function renderVirusBattle(){
  $("alfredHpBar").style.width=s.alfred+"%";$("virusHpBar").style.width=s.virus+"%";
  $("alfredHpText").textContent=s.alfred+" / 100";$("virusHpText").textContent=s.virus+" / 100";
 }
+const virusWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function playVirusScriptAnimation(script){
+ const packet=$("virusCodePacket"),alfred=$("virusAlfredFighter"),enemy=$("virusEnemyFighter");
+ const flash=$("virusArenaFlash"),label=$("virusCodeLabel"),code=$("virusCodeText");
+ const samples={
+  scan:["SCAN SCRIPT","const target = detectVirus();","if(target) markWeakPoint();"],
+  clean:["CLEAN SCRIPT","sanitize(target);","removeThreat(target);"],
+  repair:["REPAIR SCRIPT","restore(alfred.health);","verifySystem();"],
+  firewall:["FIREWALL SCRIPT","firewall.enable();","blockIncomingThreat();"]
+ }[script]||["SCRIPT","runProtocol();","return success;"];
+ packet.className="virus-code-packet is-typing";label.textContent=samples[0];code.textContent="";
+ alfred.classList.add("is-casting");
+ const full=samples.slice(1).join("\n"); 
+ for(let i=1;i<=full.length;i+=3){code.textContent=full.slice(0,i);await virusWait(24);}
+ await virusWait(140);
+ packet.classList.remove("is-typing");packet.classList.add("is-flying");
+ await virusWait(720);
+ packet.className="virus-code-packet";enemy.classList.add("is-hit");flash.classList.remove("is-active");void flash.offsetWidth;flash.classList.add("is-active");
+ await virusWait(590);
+ alfred.classList.remove("is-casting");enemy.classList.remove("is-hit");flash.classList.remove("is-active");
+}
+async function playVirusCounterAnimation(){
+ const enemy=$("virusEnemyFighter"),alfred=$("virusAlfredFighter"),flash=$("virusArenaFlash");
+ enemy.classList.add("is-attacking");await virusWait(320);
+ alfred.classList.add("is-hit");flash.style.left="27%";flash.classList.remove("is-active");void flash.offsetWidth;flash.classList.add("is-active");
+ await virusWait(560);
+ enemy.classList.remove("is-attacking");alfred.classList.remove("is-hit");flash.classList.remove("is-active");flash.style.left="73%";
+}
 function endVirusBattle(won){
  const s=virusBattleState;if(!s||s.finished)return;
  s.finished=true;
@@ -1274,27 +1336,37 @@ function endVirusBattle(won){
   else $("virusBattleLog").textContent="The battle was lost. Sign in and reload ARCADE to save the Virus Effect.";
  }
 }
-function virusTurn(script){
- const s=virusBattleState;if(!s||s.finished)return;
+async function virusTurn(script){
+ const s=virusBattleState;if(!s||s.finished||s.busy)return;
+ if(script==="repair"&&s.repairUses>=2){$("virusBattleLog").textContent="Repair Script limit reached. Choose another script category.";return;}
+ s.busy=true;
+ const choices=[...$("virusScriptChoices").querySelectorAll("button")];choices.forEach(b=>b.disabled=true);
  let message="";
  if(script==="scan"){s.virus=Math.max(0,s.virus-9);s.scan=true;message="Scan Script found a weakness and marked the Virus for the next Clean Script.";}
  else if(script==="clean"){const damage=s.scan?38:25;s.virus=Math.max(0,s.virus-damage);s.scan=false;message="Clean Script removed "+damage+" points of simulated virus health.";}
- else if(script==="repair"){if(s.repairUses>=2){message="Repair Script limit reached. Choose another script category.";}else{const before=s.alfred;s.alfred=Math.min(100,s.alfred+23);s.repairUses++;message="Repair Script restored "+(s.alfred-before)+" points of Alfred health.";}}
+ else if(script==="repair"){const before=s.alfred;s.alfred=Math.min(100,s.alfred+23);s.repairUses++;message="Repair Script restored "+(s.alfred-before)+" points of Alfred health.";}
  else if(script==="firewall"){s.firewall=true;s.virus=Math.max(0,s.virus-7);message="Firewall Script weakened the Virus and prepared a protective barrier.";}
+ await playVirusScriptAnimation(script);
  renderVirusBattle();
- if(s.virus<=0){$("virusBattleLog").textContent=message+" Alfred cleared the Virus.";endVirusBattle(true);return;}
+ if(s.virus<=0){$("virusBattleLog").textContent=message+" Alfred cleared the Virus.";s.busy=false;endVirusBattle(true);return;}
+ $("virusBattleLog").textContent=message+" The Virus is preparing a counter-script...";
+ await playVirusCounterAnimation();
  const raw=11+Math.floor(Math.random()*13),hit=s.firewall?Math.max(3,Math.round(raw*.3)):raw;s.firewall=false;s.alfred=Math.max(0,s.alfred-hit);
- $("virusBattleLog").textContent=message+" The Virus ran a simulated script and reduced Alfred's health by "+hit+".";
- renderVirusBattle();
+ $("virusBattleLog").textContent=message+" The Virus launched a counter-script and reduced Alfred's health by "+hit+".";
+ renderVirusBattle();s.busy=false;
  if(s.alfred<=0)endVirusBattle(false);
+ else choices.forEach(b=>b.disabled=false);
 }
 function openVirusBattle(house){
  if(!house||virusBattleState)return;
  visitedVirusHouses.add(house.key);running=false;keys.clear();releaseLook();
- virusBattleState={alfred:100,virus:100,scan:false,firewall:false,repairUses:0,finished:false};
+ virusBattleState={alfred:100,virus:100,scan:false,firewall:false,repairUses:0,finished:false,busy:false};
  $("virusBattle").hidden=false;$("virusScriptChoices").hidden=false;$("virusBattleContinue").hidden=true;
+ $("virusCodePacket").className="virus-code-packet";$("virusCodeText").textContent="";
+ $("virusAlfredFighter").className="virus-fighter virus-fighter-alfred";
+ $("virusEnemyFighter").className="virus-fighter virus-fighter-enemy";
  $("virusBattleIntro").textContent="You found a house beside the road. A simulated virus has challenged Alfred.";
- $("virusBattleLog").textContent="Choose a script category. These are fictional game actions and do not run code on your device.";
+ $("virusBattleLog").textContent="Pick a script. Alfred will compile it into a glowing code packet and throw it at the Virus. These are visual game effects only.";
  renderVirusBattle();
 }
 
