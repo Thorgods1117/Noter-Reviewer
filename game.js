@@ -92,12 +92,23 @@
     }
 
     const character = document.createElement("div");
-    character.className = "robot-character is-talking arcade-guide-virus-form";
-    character.setAttribute("aria-label", "The Virus from the Roadline boss fight");
-    character.innerHTML = `
-      <span class="arcade-guide-virus-core"><span class="arcade-guide-virus-symbol">:)</span></span>
-      <span class="robot-name-tag">VIRUS</span>
-    `;
+    character.className = "robot-character is-talking";
+    function syncGameGuideIdentity() {
+      const infected = document.documentElement.classList.contains("arcade-virus-active");
+      character.classList.toggle("arcade-guide-virus-form", infected);
+      character.replaceChildren();
+      if (infected) {
+        character.setAttribute("aria-label", "The Virus from the Roadline boss fight");
+        character.innerHTML = '<span class="arcade-guide-virus-core"><span class="arcade-guide-virus-symbol">:)</span></span><span class="robot-name-tag">VIRUS</span>';
+      } else {
+        character.setAttribute("aria-label", "Alfred, the ARCADE game guide");
+        character.innerHTML = '<span class="robot-antenna"></span><span class="robot-face"><span class="robot-eyes"><i></i><i></i></span><span class="robot-mouth"></span></span><span class="robot-name-tag">ALFRED</span>';
+      }
+    }
+    syncGameGuideIdentity();
+    const guideIdentityObserver = new MutationObserver(syncGameGuideIdentity);
+    guideIdentityObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
 
     robot.append(character);
     document.body.append(robot);
@@ -107,7 +118,7 @@
     window.setTimeout(() => {
       robot.classList.remove("robot-fly-in");
       robot.classList.add("robot-fly-out");
-      window.setTimeout(() => robot.remove(), 950);
+      window.setTimeout(() => { guideIdentityObserver.disconnect(); robot.remove(); }, 950);
     }, 10500);
   }
 
