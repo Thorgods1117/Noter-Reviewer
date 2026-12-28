@@ -117,6 +117,8 @@ body.drive-mobile-fullscreen #exitMobileFull{display:block}
 @keyframes virus-impact-flash{0%{opacity:1;transform:translate(-50%,-50%) scale(.2);box-shadow:0 0 0 0 #aaf4ff}100%{opacity:0;transform:translate(-50%,-50%) scale(8);box-shadow:0 0 0 12px #aaf4ff00}}
 @media(prefers-reduced-motion:reduce){.virus-code-packet,.virus-fighter{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 .virus-glitch-slice{position:absolute;z-index:3;pointer-events:none;height:3px;opacity:.72;filter:drop-shadow(0 0 5px currentColor)}
+.stage.virus-house-near #view{animation:virus-house-visual-glitch .42s steps(2,end) infinite}
+@keyframes virus-house-visual-glitch{0%,100%{filter:none}18%{filter:hue-rotate(28deg) saturate(1.8) contrast(1.15)}36%{filter:brightness(1.28) saturate(1.5)}54%{filter:hue-rotate(-24deg) contrast(1.2)}72%{filter:brightness(.88) saturate(1.9)}}
 @media(max-width:440px){.virus-battle-card{padding:16px}.virus-script-choices{grid-template-columns:1fr}.virus-fighters{gap:9px}.virus-code-packet{width:58%;font-size:8px}}
 
 </style>
@@ -1737,8 +1739,10 @@ function update(dt){
   }else speed=Math.sign(speed)*Math.min(Math.abs(speed),8);
  }
  playerPos=candidate;
- const virusHouse=started&&Math.abs(speed)>2?virusHouseAt(playerPos):null;
- if(virusHouse){openVirusBattle(virusHouse);return;}
+ const nearestVirusHouse=virusHouses.reduce((best,h)=>Math.min(best,Math.hypot(playerPos[0]-h.x,playerPos[1]-h.z)),Infinity);
+ $("stage").classList.toggle("virus-house-near",mode==="rain"&&nearestVirusHouse<82);
+ const virusHouse=mode==="rain"&&started&&Math.abs(speed)>2?virusHouseAt(playerPos):null;
+ if(virusHouse){$("stage").classList.remove("virus-house-near");openVirusBattle(virusHouse);return;}
  if(mode==='rain'){
   const road=projectHighway(playerPos);
   progress=road.s;offset=road.offset;
