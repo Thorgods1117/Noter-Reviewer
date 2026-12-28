@@ -92,15 +92,11 @@
     }
 
     const character = document.createElement("div");
-    character.className = "robot-character is-talking";
-    character.setAttribute("aria-label", "Alfred the game guide");
+    character.className = "robot-character is-talking arcade-guide-virus-form";
+    character.setAttribute("aria-label", "The Virus from the Roadline boss fight");
     character.innerHTML = `
-      <span class="robot-antenna"></span>
-      <span class="robot-face" aria-hidden="true">
-        <span class="robot-eyes"><i></i><i></i></span>
-        <span class="robot-mouth"></span>
-      </span>
-      <span class="robot-name-tag">ALFRED</span>
+      <span class="arcade-guide-virus-core"><span class="arcade-guide-virus-symbol">:)</span></span>
+      <span class="robot-name-tag">VIRUS</span>
     `;
 
     robot.append(character);
