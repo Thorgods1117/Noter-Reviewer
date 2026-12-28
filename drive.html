@@ -24,7 +24,7 @@ header{justify-content:space-between}h1{font-size:25px;letter-spacing:.12em;marg
 button,select{font:inherit;color:inherit;background:#243449;border:1px solid #476078;border-radius:8px;padding:9px 12px}
 button{cursor:pointer}button:hover,button:focus-visible,select:focus-visible{border-color:#73d6ff}
 button[aria-pressed=true],.primary{background:#125d7c;border-color:#65c9ee}.bar{margin:10px 0}
-label{display:flex;align-items:center;gap:6px}.stage{position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(#16243a,#536982 68%);border:1px solid #405269}#virusHouseGlitchCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}.stage.virus-house-near #view{animation:none}
+label{display:flex;align-items:center;gap:6px}.stage{position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(#16243a,#536982 68%);border:1px solid #405269}#virusHouseGlitchCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}.stage #rain{z-index:2}.stage .hud,.stage .signals,.stage .traffic-status{z-index:3}.stage .overlay{z-index:5}.stage.virus-house-near #view{animation:none}
 .environment{border:1px solid #405269;border-radius:10px;padding:10px;margin:10px 0}
 .environment label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #view{display:block;width:100%;aspect-ratio:16/9}#rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -1941,7 +1941,10 @@ function drawVirusHouseGlitches(cam){
   const corners=[];for(const x of [-5.2,5.2])for(const z of [-4.8,4.8])for(const y of [0,5.5]){const q=project(h.x+x,y,h.z+z);if(q)corners.push(q);}
   if(corners.length<4)continue;const xs=corners.map(q=>q[0]),ys=corners.map(q=>q[1]);
   const left=Math.max(0,Math.min(...xs)),right=Math.min(layer.width,Math.max(...xs)),top=Math.max(0,Math.min(...ys)),bottom=Math.min(layer.height,Math.max(...ys));
-  if(right-left<5||bottom-top<5)continue;ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
+  if(right-left<5||bottom-top<5)continue;
+  const outline=[project(h.x-5.2,0,h.z-4.8),project(h.x+5.2,0,h.z-4.8),project(h.x+5.2,2.8,h.z+4.8),project(h.x,5.3,h.z),project(h.x-5.2,2.8,h.z+4.8)].filter(Boolean);
+  if(outline.length<4)continue;
+  ctx.save();ctx.beginPath();ctx.moveTo(outline[0][0],outline[0][1]);for(let q=1;q<outline.length;q++)ctx.lineTo(outline[q][0],outline[q][1]);ctx.closePath();ctx.clip();
   const pulse=Math.floor(now/85+h.x*3+h.z*2)%4;
   for(let n=0;n<5+pulse;n++){const y=top+((n*19+Math.floor(now/37+n*7))%Math.max(1,bottom-top));const shift=(n%2?1:-1)*(4+pulse*2);ctx.globalAlpha=.45+((n+pulse)%3)*.16;ctx.fillStyle=n%2?"#ff4f9a":"#4bbcff";ctx.fillRect(left+shift,y,right-left-(n%3)*9,1.5+(n%2)*2);}
   ctx.restore();
