@@ -26,12 +26,13 @@
     document.title = name + " AI — ARCADE";
     document.querySelectorAll(".alfred-intro h1").forEach(el => { el.innerHTML = 'Talk with <span>' + name + '.</span>'; });
     document.querySelectorAll(".alfred-intro p:not(.eyebrow)").forEach(el => { el.textContent = "Ask questions and get help with games using " + name + "’s cloud-powered AI assistant."; });
+    document.querySelectorAll(".topbar-label").forEach(el => { el.textContent = name.toUpperCase() + " AI"; });
     const authTitle = document.querySelector("#alfred-auth-gate h2");
     if (authTitle) authTitle.textContent = "Sign in to talk with " + name;
     document.querySelectorAll(".alfred-chat-heading h2").forEach(el => { el.textContent = name; });
     document.querySelectorAll(".alfred-welcome h3").forEach(el => { el.textContent = "Hey! I'm " + name + "."; });
     document.querySelectorAll(".alfred-tour-style-avatar").forEach(el => {
-      if (isVirusIdentity()) { el.replaceChildren(createAssistantCharacter()); el.classList.add("alfred-chat-virus-avatar-wrap"); }
+      if (isVirusIdentity()) { el.replaceChildren(createAssistantCharacter()); el.classList.add("alfred-chat-virus-avatar-wrap"); } else if (el.classList.contains("alfred-chat-virus-avatar-wrap")) { el.replaceChildren(createAlfredCharacter()); el.classList.remove("alfred-chat-virus-avatar-wrap"); }
     });
     document.querySelectorAll(".alfred-message-assistant .alfred-message-name").forEach(el => { el.textContent = name; });
     document.querySelectorAll(".alfred-message-assistant .alfred-message-avatar").forEach(el => {
