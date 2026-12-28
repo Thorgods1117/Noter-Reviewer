@@ -187,7 +187,7 @@
   virusChipStyle.textContent=`
     #arcade-virus-chip-layer{position:fixed;inset:0;z-index:99991;pointer-events:none;overflow:hidden;visibility:hidden}
     html.arcade-virus-active #arcade-virus-chip-layer{visibility:visible}
-    .arcade-virus-chip{position:absolute;display:block;opacity:0;background:rgba(5,7,10,.94);clip-path:polygon(0 8%,72% 0,100% 28%,87% 61%,96% 100%,25% 88%,8% 100%);box-shadow:0 0 3px rgba(255,45,70,.75);animation-name:arcade-virus-chip-drop;animation-timing-function:steps(1,end);animation-iteration-count:infinite}
+    .arcade-virus-chip{position:absolute;display:block;opacity:0;background:rgba(5,7,10,.94);clip-path:polygon(0 8%,72% 0,100% 28%,87% 61%,96% 100%,25% 88%,8% 100%);filter:drop-shadow(1px 0 #ff304f) drop-shadow(-1px 0 #42bfff) drop-shadow(0 0 4px rgba(255,45,70,.9));animation-name:arcade-virus-chip-drop;animation-timing-function:steps(1,end);animation-iteration-count:infinite}
     @keyframes arcade-virus-chip-drop{0%,.7%,100%{opacity:0;transform:translate(0,0)}.25%,.55%{opacity:.96;transform:translate(2px,-1px)}}
     @media(prefers-reduced-motion:reduce){.arcade-virus-chip{animation:none!important;opacity:0!important}}
   `;
