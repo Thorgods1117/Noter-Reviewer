@@ -25,13 +25,19 @@
     (data || []).forEach(row => virusAvatarUsers.add(typeof row === "string" ? row : row.user_id));
     document.querySelectorAll("img[data-arcade-avatar-user]").forEach(img => {
       const id = img.dataset.arcadeAvatarUser;
-      img.src = virusAvatarUsers.has(id) ? virusAvatar : (avatarCache.get(id) || defaultAvatar());
+      img.src = virusAvatarUsers.has(id) ? virusAvatar : (img.dataset.arcadeAvatarOriginal || avatarCache.get(id) || defaultAvatar());
+    });
+    document.querySelectorAll("[data-arcade-infected-user]").forEach(el => {
+      const infected = virusAvatarUsers.has(el.dataset.arcadeInfectedUser);
+      if (el.dataset.arcadeInfectedKind === "description") el.textContent = infected ? "You're next." : (el.dataset.arcadeOriginalDescription || "This player hasn't added a description yet.");
+      else el.classList.toggle("hidden", !infected);
     });
   }
   client.channel("arcade-virus-public-avatars")
     .on("postgres_changes", {event:"*",schema:"public",table:"arcade_virus_effects"}, () => refreshVirusAvatarUsers())
     .subscribe();
   refreshVirusAvatarUsers();
+  const infectedTagStyle=document.createElement("style");infectedTagStyle.textContent=".arcade-infected-role-tag{display:inline-flex;align-items:center;vertical-align:middle;margin-left:6px;padding:2px 7px;border:1px solid #e43b50;border-radius:999px;background:rgba(160,0,24,.2);color:#ff5368;font:800 9px/1.4 var(--mono,monospace);letter-spacing:.08em}.arcade-infected-role-tag.hidden{display:none}";document.head.append(infectedTagStyle);
   const callEventStyle=document.createElement("style");
   callEventStyle.textContent=".chat-call-event{display:flex;align-items:center;gap:10px;align-self:center;max-width:90%;padding:9px 14px;border:1px solid var(--line,#29364b);border-radius:8px;background:var(--panel2,#151f30);color:var(--muted,#9aa8bb);font-size:12px}.chat-call-event-icon{font-size:16px;color:var(--accent,#9b7cff)}.chat-call-event-label{color:var(--text,#fff);font-weight:600}.chat-call-event-time{font-size:10px;margin-left:4px}";
   document.head.append(callEventStyle);
@@ -398,7 +404,7 @@
     const name = document.createElement("button"); name.type="button"; name.className="chat-profile-link"; name.textContent = username || "ARCADE Player"; applyRoleStyle(name, role); name.addEventListener("click",()=>openPublicProfile(message.sender_id));
     const time = document.createElement("time"); const date = new Date(message.created_at);
     time.dateTime = message.created_at; time.textContent = date.toLocaleString([], {dateStyle:"short",timeStyle:"short"});
-    meta.append(name,time);main.append(meta);
+    const infectedTag=document.createElement("span");infectedTag.className="arcade-infected-role-tag";infectedTag.textContent="INFECTED";infectedTag.dataset.arcadeInfectedUser=message.sender_id;infectedTag.dataset.arcadeInfectedKind="tag";infectedTag.classList.toggle("hidden",!virusAvatarUsers.has(message.sender_id));meta.append(name,infectedTag,time);main.append(meta);
     if(message.reply_to_id){const quote=document.createElement("div");quote.className="chat-reply-quote";quote.textContent=message.reply_preview||"Replying to an earlier message";main.append(quote);}
     if(message.content){const body=document.createElement("p");body.className="chat-message-content";appendChatContent(body,message.content);main.append(body);}
     const actions=document.createElement("div");actions.className="chat-message-actions";
@@ -572,8 +578,10 @@
     });
     usernameRow.append(heading,copyUsernameButton);
     const role=document.createElement("p"); role.className="profile-view-role"; role.textContent=(profile.role||"member").replace("-"," ").toUpperCase();
+    const infectedTag=document.createElement("span");infectedTag.className="arcade-infected-role-tag";infectedTag.textContent="INFECTED";infectedTag.dataset.arcadeInfectedUser=userId;infectedTag.dataset.arcadeInfectedKind="tag";infectedTag.classList.toggle("hidden",!virusAvatarUsers.has(userId));role.append(" ",infectedTag);
     const joined=document.createElement("p"); joined.className="profile-view-joined"; joined.textContent="ARCADE member since "+new Date(profile.created_at).toLocaleDateString();
-    const description=document.createElement("p"); description.className="profile-view-description"; description.textContent=profile.profile_description?.trim()||"This player hasn't added a description yet.";
+    const originalDescription=profile.profile_description?.trim()||"This player hasn't added a description yet.";
+    const description=document.createElement("p"); description.className="profile-view-description"; description.dataset.arcadeInfectedUser=userId;description.dataset.arcadeInfectedKind="description";description.dataset.arcadeOriginalDescription=originalDescription;description.textContent=virusAvatarUsers.has(userId)?"You're next.":originalDescription;
     card.append(avatar,usernameRow,role,joined,description);
     if(profile.show_play_activity){
       const playSection=document.createElement("section"); playSection.className="profile-play-section";
@@ -704,7 +712,7 @@
     const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const name = document.createElement("button"); name.type="button"; name.className="chat-profile-link"; name.textContent = profile.username || "ARCADE Player"; applyRoleStyle(name, profile.role); name.addEventListener("click",()=>openPublicProfile(message.sender_id));
     const time = document.createElement("time"); time.textContent = new Date(message.created_at).toLocaleString([], {dateStyle:"short",timeStyle:"short"});
-    meta.append(name,time);main.append(meta);
+    const infectedTag=document.createElement("span");infectedTag.className="arcade-infected-role-tag";infectedTag.textContent="INFECTED";infectedTag.dataset.arcadeInfectedUser=message.sender_id;infectedTag.dataset.arcadeInfectedKind="tag";infectedTag.classList.toggle("hidden",!virusAvatarUsers.has(message.sender_id));meta.append(name,infectedTag,time);main.append(meta);
     if(message.reply_to_id){const quote=document.createElement("div");quote.className="chat-reply-quote";quote.textContent=message.reply_preview||"Replying to an earlier message";main.append(quote);}
     if (message.content) { const body=document.createElement("p"); body.className="chat-message-content"; appendChatContent(body,message.content); main.append(body); }
     const actions = document.createElement("div"); actions.className = "chat-message-actions";
