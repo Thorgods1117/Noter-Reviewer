@@ -106,13 +106,13 @@
       animation:arcade-virus-text-glitch 2.6s steps(1,end) infinite;
     }
     @keyframes arcade-virus-text-glitch {
-      0%,48%,76%,100% { transform:translateX(0); text-shadow:none; }
-      49% { transform:translateX(-1px); text-shadow:-2px 0 #ff354f,2px 0 #ff9aa2; }
-      52% { transform:translateX(1px); text-shadow:2px 0 #ff354f,-2px 0 #ff9aa2; }
-      55% { transform:translateX(-1px); text-shadow:-2px 0 #ff6675,2px 0 #ffb4ba; }
-      59% { transform:translateX(1px); text-shadow:2px 0 #ff354f,-2px 0 #ff9aa2; }
-      63% { transform:translateX(-.5px); text-shadow:-1px 0 #ff8290,1px 0 #ffd0d4; }
-      68%,75% { transform:translateX(0); text-shadow:none; }
+      0%,48%,76%,100% { transform:translate(0,0) skew(0deg); text-shadow:none; }
+      49% { transform:translate(-1px,-.5px) skew(-1deg); text-shadow:-2px 1px #ff354f,2px -1px #ff9aa2; }
+      52% { transform:translate(1px,.5px) skew(1deg); text-shadow:2px -1px #ff354f,-2px 1px #ff9aa2; }
+      55% { transform:translate(-.5px,1px) skew(-1.5deg); text-shadow:-2px 1px #ff6675,2px -1px #ffb4ba; }
+      59% { transform:translate(1px,-.5px) skew(1deg); text-shadow:2px -1px #ff354f,-2px 1px #ff9aa2; }
+      63% { transform:translate(-.5px,.5px) skew(-.5deg); text-shadow:-1px 1px #ff8290,1px -1px #ffd0d4; }
+      68%,75% { transform:translate(0,0) skew(0deg); text-shadow:none; }
     }
     /* Full-width horizontal red scanlines, like the reference site's sweeping interface lines. */
     html.arcade-virus-active body::before {
