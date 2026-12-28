@@ -1551,6 +1551,7 @@ function buildWorld(){
  world=upload();
 }
 function reset(){
+ $("stage").dataset.offRoad="false";
  releaseLook();
  running=false;started=false;crashed=false;progress=mode==='rain'?80:40;speed=steer=cool=clock=0;offset=1.8;health=100;keys.clear();
  lateralSlip=reverseDelay=0;
@@ -1712,8 +1713,11 @@ function update(dt){
   }
   const roadDist=Math.min(Math.abs(candidate[0]-Math.round(candidate[0]/GRID)*GRID),
    Math.abs(candidate[1]-Math.round(candidate[1]/GRID)*GRID));
-  // Allow the vehicle body to extend slightly beyond the painted edge.
-  if(roadDist>w+2.4&&speed>25)speed=Math.max(25,speed-35*dt);
+  // Classify the car against the actual road width each frame so leaving and
+  // re-entering the grass cannot leave a stale on-road state behind.
+  const offRoad=roadDist>w+.3;
+  $("stage").dataset.offRoad=String(offRoad);
+  if(offRoad&&speed>25)speed=Math.max(18,speed-48*dt);
  }else{
   const rail=resolveRails(old,candidate,f);candidate=rail.p;
   if(rail.hit){
@@ -1728,7 +1732,9 @@ function update(dt){
    lateralSlip*=.3;
   }
   const after=projectHighway(candidate);
-  if(after.dist>(w-.45)**2&&speed>25)speed=Math.max(25,speed-35*dt);
+  const offRoad=after.dist>(w-.45)**2;
+  $("stage").dataset.offRoad=String(offRoad);
+  if(offRoad&&speed>25)speed=Math.max(18,speed-48*dt);
  }
  const poleHit=sweepPoles(old,candidate,f);
  if(poleHit){
