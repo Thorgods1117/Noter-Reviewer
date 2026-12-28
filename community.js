@@ -12,6 +12,26 @@
   const client = window.supabase.createClient(cfg.url, cfg.anonKey);
   let currentUser = null, currentProfile = null, realtimeChannel = null, globalRealtime = null;
   const avatarCache = new Map();
+  const virusAvatarUsers = new Set();
+  const virusAvatar = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="v"><stop stop-color="#ffb0b0"/><stop offset=".62" stop-color="#e51d35"/><stop offset="1" stop-color="#650015"/></radialGradient></defs><circle cx="32" cy="32" r="17" fill="url(#v)" stroke="#ff6b78" stroke-width="2"/><g stroke="#e51d35" stroke-width="4" stroke-linecap="round"><path d="M32 5v10M32 49v10M5 32h10M49 32h10M13 13l8 8M43 43l8 8M51 13l-8 8M21 43l-8 8"/></g><g fill="#fff"><circle cx="25" cy="28" r="3"/><circle cx="39" cy="28" r="3"/></g><path d="M23 39q9 7 18 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>');
+  function avatarUrl(profile) {
+    const id = profile?.id || profile?.user_id;
+    return id && virusAvatarUsers.has(id) ? virusAvatar : (profile?.avatar_url || defaultAvatar());
+  }
+  async function refreshVirusAvatarUsers() {
+    const { data, error } = await client.rpc("get_active_virus_user_ids");
+    if (error) { console.warn("Virus avatar status unavailable:", error.message); return; }
+    virusAvatarUsers.clear();
+    (data || []).forEach(row => virusAvatarUsers.add(typeof row === "string" ? row : row.user_id));
+    document.querySelectorAll("img[data-arcade-avatar-user]").forEach(img => {
+      const id = img.dataset.arcadeAvatarUser;
+      img.src = virusAvatarUsers.has(id) ? virusAvatar : (avatarCache.get(id) || defaultAvatar());
+    });
+  }
+  client.channel("arcade-virus-public-avatars")
+    .on("postgres_changes", {event:"*",schema:"public",table:"arcade_virus_effects"}, () => refreshVirusAvatarUsers())
+    .subscribe();
+  refreshVirusAvatarUsers();
   const callEventStyle=document.createElement("style");
   callEventStyle.textContent=".chat-call-event{display:flex;align-items:center;gap:10px;align-self:center;max-width:90%;padding:9px 14px;border:1px solid var(--line,#29364b);border-radius:8px;background:var(--panel2,#151f30);color:var(--muted,#9aa8bb);font-size:12px}.chat-call-event-icon{font-size:16px;color:var(--accent,#9b7cff)}.chat-call-event-label{color:var(--text,#fff);font-weight:600}.chat-call-event-time{font-size:10px;margin-left:4px}";
   document.head.append(callEventStyle);
@@ -134,7 +154,7 @@
     }
     data.forEach(profile => {
       const button = document.createElement("button"); button.type = "button"; button.className = "community-user-result";
-      const avatar = document.createElement("img"); avatar.alt = ""; avatar.src = profile.avatar_url || defaultAvatar();
+      const avatar = document.createElement("img"); avatar.alt = ""; avatar.dataset.arcadeAvatarUser = profile.id; avatar.src = avatarUrl(profile);
       const name = document.createElement("span"); name.textContent = profile.username || "ARCADE Player";
       button.append(avatar, name);
       button.addEventListener("click", () => {
@@ -166,7 +186,7 @@
     }
     (data||[]).filter(p=>p.id!==currentUser.id).forEach(profile=>{
       const b=document.createElement("button");b.type="button";b.className="community-user-result";
-      const img=document.createElement("img");img.alt="";img.src=profile.avatar_url||defaultAvatar();
+      const img=document.createElement("img");img.alt="";img.dataset.arcadeAvatarUser=profile.id;img.src=avatarUrl(profile);
       const name=document.createElement("span");name.textContent=profile.username||"ARCADE Player";
       b.append(img,name);b.addEventListener("click",()=>openPublicProfile(profile.id));results.append(b);
     });
@@ -251,7 +271,7 @@
       const displayName = conversation.is_group ? conversation.name : (otherNames[0] || "Direct chat");
       conversationCache.set(conversation.id, { ...conversation, displayName, otherProfile });
       const button = makeButton("", "conversation-item" + (conversation.id === (selectId || activeConversationId) ? " is-active" : ""),()=>openConversation(conversation.id));
-      const picture=document.createElement("img");picture.className="conversation-avatar";picture.alt="";picture.src=conversation.is_group?(conversation.avatar_url||defaultAvatar()):(otherProfile?.avatar_url||defaultAvatar());
+      const picture=document.createElement("img");picture.className="conversation-avatar";picture.alt="";picture.src=conversation.is_group?(conversation.avatar_url||defaultAvatar()):avatarUrl(otherProfile); if(!conversation.is_group&&otherProfile?.id)picture.dataset.arcadeAvatarUser=otherProfile.id;
       const textWrap=document.createElement("span");textWrap.className="conversation-item-text";
       const title=document.createElement("strong");title.textContent=displayName;
       const sub=document.createElement("small");sub.textContent=conversation.is_group?"GROUP CHAT":"DIRECT MESSAGE";
@@ -372,7 +392,7 @@
     seenMessages.add(message.id);
     const row = document.createElement("article"); row.className = "chat-message"; row.dataset.messageId=message.id;
     const avatar = document.createElement("img"); avatar.className = "chat-avatar";
-    avatar.alt = ""; avatar.src = profile.avatar_url || avatarCache.get(message.sender_id) || defaultAvatar();
+    avatar.alt = ""; avatar.dataset.arcadeAvatarUser = message.sender_id; avatar.src = avatarUrl({...profile,id:message.sender_id,avatar_url:profile.avatar_url||avatarCache.get(message.sender_id)});
     const main = document.createElement("div"); main.className = "chat-message-main";
     const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const name = document.createElement("button"); name.type="button"; name.className="chat-profile-link"; name.textContent = username || "ARCADE Player"; applyRoleStyle(name, role); name.addEventListener("click",()=>openPublicProfile(message.sender_id));
@@ -526,7 +546,7 @@
     let friendRequest=requestRows?.[0]||null;
     const dialog = document.createElement("dialog"); dialog.className="profile-view-dialog";
     const card=document.createElement("div"); card.className="profile-view-card";
-    const avatar=document.createElement("img"); avatar.className="profile-view-avatar"; avatar.alt=""; avatar.src=profile.avatar_url||defaultAvatar();
+    const avatar=document.createElement("img"); avatar.className="profile-view-avatar"; avatar.alt=""; avatar.dataset.arcadeAvatarUser=profile.id;avatar.src=avatarUrl(profile);
     const usernameRow=document.createElement("div"); usernameRow.className="profile-view-username-row";
     const heading=document.createElement("h3"); heading.textContent=profile.username;
     const copyUsernameButton=document.createElement("button");
@@ -679,7 +699,7 @@
     const box = $("global-chat-messages"); if (!box || !message) return;
     const row = document.createElement("article"); row.className = "chat-message";
     row.dataset.globalMessage = message.id;
-    const avatar = document.createElement("img"); avatar.className = "chat-avatar"; avatar.alt = ""; avatar.src = profile.avatar_url || defaultAvatar();
+    const avatar = document.createElement("img"); avatar.className = "chat-avatar"; avatar.alt = ""; avatar.dataset.arcadeAvatarUser = profile.id; avatar.src = avatarUrl(profile);
     const main = document.createElement("div"); main.className = "chat-message-main";
     const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const name = document.createElement("button"); name.type="button"; name.className="chat-profile-link"; name.textContent = profile.username || "ARCADE Player"; applyRoleStyle(name, profile.role); name.addEventListener("click",()=>openPublicProfile(message.sender_id));
