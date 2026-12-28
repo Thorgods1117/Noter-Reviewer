@@ -114,20 +114,19 @@
       63% { transform:translateX(-.5px); text-shadow:-1px 0 #ff8290,1px 0 #ffd0d4; }
       68%,75% { transform:translateX(0); text-shadow:none; }
     }
-    /* Soft radar rings and a rotating sweep, in the same red palette. */
+    /* Full-width horizontal red scanlines, like the reference site's sweeping interface lines. */
     html.arcade-virus-active body::before {
-      content:"";position:fixed;z-index:99989;pointer-events:none;
-      width:min(88vw,720px);aspect-ratio:1;left:50%;top:50%;
-      transform:translate(-50%,-50%);
-      border-radius:50%;opacity:.11;
+      content:"";position:fixed;inset:0;z-index:99989;pointer-events:none;
+      opacity:.2;
       background:
-        conic-gradient(from 0deg,transparent 0deg,rgba(255,80,95,.28) 18deg,transparent 42deg),
-        radial-gradient(circle,transparent 0 24.5%,rgba(255,90,105,.55) 24.8% 25%,transparent 25.3% 49.5%,rgba(255,90,105,.48) 49.8% 50%,transparent 50.3% 74.5%,rgba(255,90,105,.38) 74.8% 75%,transparent 75.3%),
-        linear-gradient(90deg,transparent calc(50% - .5px),rgba(255,90,105,.35) 50%,transparent calc(50% + .5px)),
-        linear-gradient(0deg,transparent calc(50% - .5px),rgba(255,90,105,.35) 50%,transparent calc(50% + .5px));
-      animation:arcade-virus-radar 14s linear infinite;
+        repeating-linear-gradient(0deg,rgba(255,70,86,.28) 0 1px,transparent 1px 7px);
+      background-size:100% 28px;
+      animation:arcade-virus-horizontal-lines 2.8s linear infinite;
     }
-    @keyframes arcade-virus-radar { from{rotate:0deg} to{rotate:360deg} }
+    @keyframes arcade-virus-horizontal-lines {
+      from { background-position:0 0; }
+      to { background-position:0 28px; }
+    }
     /* Keep the Explore action distinct and readable against the red text. */
     html.arcade-virus-active body a.hero-button {
       background:linear-gradient(145deg,#ffe4e6,#ffc2c8) !important;
@@ -139,12 +138,17 @@
     html.arcade-virus-active body a.hero-button:hover {
       background:linear-gradient(145deg,#fff0f1,#ffd0d4) !important;
     }
+    /* A soft, brighter horizontal sweep passes down the screen. */
     html.arcade-virus-active body::after {
-      content:"";position:fixed;inset:0;z-index:99990;pointer-events:none;opacity:.018;
-      background:repeating-linear-gradient(0deg,transparent 0 8px,rgba(0,0,0,.25) 9px,transparent 10px 17px);
-      animation:arcade-virus-scan 4s linear infinite;
+      content:"";position:fixed;left:0;right:0;top:-18vh;height:18vh;
+      z-index:99990;pointer-events:none;opacity:.16;
+      background:linear-gradient(180deg,transparent,rgba(255,70,86,.22),transparent);
+      animation:arcade-virus-sweep 5.5s linear infinite;
     }
-    @keyframes arcade-virus-scan { from{transform:translateY(-6px)} to{transform:translateY(6px)} }
+    @keyframes arcade-virus-sweep {
+      from { transform:translateY(0); }
+      to { transform:translateY(125vh); }
+    }
     @media(prefers-reduced-motion:reduce) {
       html.arcade-virus-active body :is(h1,h2,h3,h4,h5,h6,p,a,button,label,span,li,td,th,strong,em,small,summary,legend,figcaption,blockquote,dt,dd),
       html.arcade-virus-active body :is(input,textarea,select),
