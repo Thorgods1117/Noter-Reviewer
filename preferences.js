@@ -156,8 +156,47 @@
       html.arcade-virus-active body::after { animation:none; }
     }
   `;
-  document.head.append(virusStyle);
-  function setVirusActive(active) { document.documentElement.classList.toggle("arcade-virus-active",!!active); }
+  /* Cipher-like visual noise: decorative only, not actual encryption or data processing. */
+  const virusCodeLayer = document.createElement("div");
+  virusCodeLayer.id = "arcade-virus-code-layer";
+  virusCodeLayer.setAttribute("aria-hidden", "true");
+  virusCodeLayer.innerHTML = Array.from({length: 12}, (_, i) => {
+    const chars = "01ABCDEF#$%&@<>/\\\\";
+    const code = Array.from({length: 34 + (i % 5) * 7}, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    return '<span class="arcade-virus-code-row">' + code + '</span>';
+  }).join("");
+  const virusExtraStyle = document.createElement("style");
+  virusExtraStyle.textContent = `
+    #arcade-virus-code-layer { position:fixed; inset:0; z-index:99988; overflow:hidden; pointer-events:none; opacity:0; visibility:hidden; mix-blend-mode:screen; }
+    html.arcade-virus-active #arcade-virus-code-layer { opacity:.52; visibility:visible; }
+    .arcade-virus-code-row { position:absolute; left:0; white-space:nowrap; color:#ff5965; font:600 10px/1.4 ui-monospace,monospace; letter-spacing:3px; text-shadow:0 0 7px #ff263d; opacity:0; animation:arcade-virus-code-drift 7s linear infinite; }
+    .arcade-virus-code-row:nth-child(1){top:8%;animation-delay:-1s}.arcade-virus-code-row:nth-child(2){top:17%;animation-delay:-5s}.arcade-virus-code-row:nth-child(3){top:26%;animation-delay:-2.5s}.arcade-virus-code-row:nth-child(4){top:35%;animation-delay:-6s}.arcade-virus-code-row:nth-child(5){top:44%;animation-delay:-3s}.arcade-virus-code-row:nth-child(6){top:53%;animation-delay:-1.8s}.arcade-virus-code-row:nth-child(7){top:62%;animation-delay:-4.4s}.arcade-virus-code-row:nth-child(8){top:71%;animation-delay:-2s}.arcade-virus-code-row:nth-child(9){top:80%;animation-delay:-5.5s}.arcade-virus-code-row:nth-child(10){top:89%;animation-delay:-3.6s}.arcade-virus-code-row:nth-child(11){top:95%;animation-delay:-.8s}.arcade-virus-code-row:nth-child(12){top:4%;animation-delay:-4.9s}
+    @keyframes arcade-virus-code-drift { 0%{transform:translateX(-18%);opacity:0} 12%{opacity:.75} 88%{opacity:.5} 100%{transform:translateX(18%);opacity:0} }
+    html.arcade-virus-active body :is(.robot-character,.robot-character *) { transition:filter .2s ease; }
+    html.arcade-virus-active body .robot-character { filter:hue-rotate(-18deg) saturate(1.8); }
+    html.arcade-virus-active body .robot-character::before { content:"☣"; position:absolute; inset:5px 0 auto; z-index:8; display:grid; place-items:center; color:#ff4657; font:900 43px/1 ui-monospace,monospace; text-shadow:0 0 7px #ff1f38,0 0 18px #b90020; pointer-events:none; }
+    html.arcade-virus-active body .robot-character .robot-face,
+    html.arcade-virus-active body .robot-character .robot-antenna { opacity:.12 !important; }
+    html.arcade-virus-active body .robot-character .robot-name-tag { font-size:0 !important; }
+    html.arcade-virus-active body .robot-character .robot-name-tag::after { content:"VIRUS"; font-size:10px; }
+    @media(prefers-reduced-motion:reduce) { .arcade-virus-code-row { animation:none; opacity:.35; } }
+  `;
+  document.head.append(virusStyle, virusExtraStyle);
+  document.body.append(virusCodeLayer);
+  function updateVirusGuideLabels() {
+    if (!document.documentElement.classList.contains("arcade-virus-active")) return;
+    document.querySelectorAll(".robot-character").forEach(robot => {
+      robot.setAttribute("aria-label", "The Virus");
+      const tag = robot.querySelector(".robot-name-tag");
+      if (tag && tag.textContent !== "VIRUS") tag.textContent = "VIRUS";
+    });
+  }
+  const virusGuideObserver = new MutationObserver(updateVirusGuideLabels);
+  virusGuideObserver.observe(document.body, {childList:true,subtree:true});
+  function setVirusActive(active) {
+    document.documentElement.classList.toggle("arcade-virus-active",!!active);
+    updateVirusGuideLabels();
+  }
   async function loadVirusState(client,session) {
     if(!session?.user){setVirusActive(false);return;}
     try { const {data,error}=await client.from("arcade_virus_effects").select("enabled").eq("user_id",session.user.id).maybeSingle(); if(!error)setVirusActive(data?.enabled===true); } catch(_){}
