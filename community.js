@@ -707,7 +707,7 @@
     const box = $("global-chat-messages"); if (!box || !message) return;
     const row = document.createElement("article"); row.className = "chat-message";
     row.dataset.globalMessage = message.id;
-    const avatar = document.createElement("img"); avatar.className = "chat-avatar"; avatar.alt = ""; avatar.dataset.arcadeAvatarUser = profile.id; avatar.src = avatarUrl(profile);
+    const avatar = document.createElement("img"); avatar.className = "chat-avatar"; avatar.alt = ""; avatar.dataset.arcadeAvatarUser = profile.id; avatar.dataset.arcadeAvatarOriginal = profile.avatar_url || defaultAvatar(); avatar.src = avatarUrl(profile);
     const main = document.createElement("div"); main.className = "chat-message-main";
     const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const name = document.createElement("button"); name.type="button"; name.className="chat-profile-link"; name.textContent = profile.username || "ARCADE Player"; applyRoleStyle(name, profile.role); name.addEventListener("click",()=>openPublicProfile(message.sender_id));
