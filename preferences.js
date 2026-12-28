@@ -179,6 +179,9 @@
     html.arcade-virus-active body .robot-character .robot-antenna { opacity:.12 !important; }
     html.arcade-virus-active body .robot-character .robot-name-tag { font-size:0 !important; }
     html.arcade-virus-active body .robot-character .robot-name-tag::after { content:"VIRUS"; font-size:10px; }
+    html.arcade-virus-active body .alfred-static-avatar-art svg { display:none !important; }
+    html.arcade-virus-active body .alfred-static-avatar-art { position:relative; }
+    html.arcade-virus-active body .alfred-static-avatar-art::after { content:"☣"; display:grid; place-items:center; width:100%; height:100%; color:#ff4657; font:900 1.8em/1 ui-monospace,monospace; text-shadow:0 0 7px #ff1f38,0 0 18px #b90020; }
     @media(prefers-reduced-motion:reduce) { .arcade-virus-code-row { animation:none; opacity:.35; } }
   `;
   document.head.append(virusStyle, virusExtraStyle);
@@ -195,6 +198,12 @@
         const name = active ? "VIRUS" : tag.dataset.originalName;
         if (tag.textContent !== name) tag.textContent = name;
       }
+    });
+    document.querySelectorAll(".alfred-chat-heading h2, #alfred-auth-gate h2").forEach(heading => {
+      if (!heading.dataset.originalText) heading.dataset.originalText = heading.textContent;
+      let replacement = heading.dataset.originalText;
+      if (active) replacement = replacement.replace(/Alfred/gi, "the Virus").replace(/^the Virus$/i, "Virus");
+      if (heading.textContent !== replacement) heading.textContent = replacement;
     });
   }
   const virusGuideObserver = new MutationObserver(updateVirusGuideLabels);
