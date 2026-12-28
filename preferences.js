@@ -225,7 +225,7 @@
       if(!virusTextOriginals.has(node))virusTextOriginals.set(node,node.nodeValue);
       const original=virusTextOriginals.get(node);if(!original)continue;
       const chars=Array.from(original);
-      const scrambled=chars.map(ch=>/[\\s.,:;!?]/.test(ch)?ch:(Math.random()<.38?virusGlyphs[Math.floor(Math.random()*virusGlyphs.length)]:ch)).join("");
+      const scrambled=chars.map(ch=>/[\s.,:;!?]/.test(ch)?ch:(Math.random()<.38?virusGlyphs[Math.floor(Math.random()*virusGlyphs.length)]:ch)).join("");
       const extra=Math.random()<.5?virusGlyphs.slice(0,1+Math.floor(Math.random()*5)):"";
       node.nodeValue=scrambled+extra;
       setTimeout(()=>{if(node.isConnected&&virusTextOriginals.has(node))node.nodeValue=virusTextOriginals.get(node);},180+Math.floor(Math.random()*220));
