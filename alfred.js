@@ -11,6 +11,41 @@
   const sendButton = $("alfred-send-button");
   const deleteButton = $("alfred-delete-chat");
   const ALFRED_API_URL = String(window.ARCADE_ALFRED_API_URL || "").trim().replace(/\/$/, "");
+  const isVirusIdentity = () => document.documentElement.classList.contains("arcade-virus-active");
+  const assistantName = () => isVirusIdentity() ? "Virus" : "Alfred";
+  function createAssistantCharacter() {
+    if (!isVirusIdentity()) return createAlfredCharacter();
+    const virus = document.createElement("span");
+    virus.className = "alfred-static-avatar-art alfred-chat-virus-avatar";
+    virus.setAttribute("aria-hidden", "true");
+    virus.innerHTML = '<span class="arcade-guide-virus-core"><span class="arcade-guide-virus-symbol">:)</span></span>';
+    return virus;
+  }
+  function syncAssistantIdentity() {
+    const name = assistantName();
+    document.title = name + " AI — ARCADE";
+    document.querySelectorAll(".alfred-intro h1").forEach(el => { el.innerHTML = 'Talk with <span>' + name + '.</span>'; });
+    document.querySelectorAll(".alfred-intro p:not(.eyebrow)").forEach(el => { el.textContent = "Ask questions and get help with games using " + name + "’s cloud-powered AI assistant."; });
+    const authTitle = document.querySelector("#alfred-auth-gate h2");
+    if (authTitle) authTitle.textContent = "Sign in to talk with " + name;
+    document.querySelectorAll(".alfred-chat-heading h2").forEach(el => { el.textContent = name; });
+    document.querySelectorAll(".alfred-welcome h3").forEach(el => { el.textContent = "Hey! I'm " + name + "."; });
+    document.querySelectorAll(".alfred-tour-style-avatar").forEach(el => {
+      if (isVirusIdentity()) { el.replaceChildren(createAssistantCharacter()); el.classList.add("alfred-chat-virus-avatar-wrap"); }
+    });
+    document.querySelectorAll(".alfred-message-assistant .alfred-message-name").forEach(el => { el.textContent = name; });
+    document.querySelectorAll(".alfred-message-assistant .alfred-message-avatar").forEach(el => {
+      if (isVirusIdentity() && !el.querySelector(".alfred-chat-virus-avatar")) el.replaceChildren(createAssistantCharacter());
+      if (!isVirusIdentity() && el.querySelector(".alfred-chat-virus-avatar")) el.replaceChildren(createAlfredCharacter());
+    });
+    const composer = $("alfred-input");
+    if (composer) { composer.placeholder = "Message " + name + "..."; composer.setAttribute("aria-label", "Message " + name); }
+    const disclaimer = document.querySelector(".alfred-disclaimer");
+    if (disclaimer) disclaimer.textContent = name + " is an AI and can make mistakes. Don't rely on it for emergencies or share sensitive personal information.";
+  }
+  const identityObserver = new MutationObserver(syncAssistantIdentity);
+  identityObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
 
   if (!window.supabase || !cfg.url || !cfg.anonKey) {
     authGate.classList.remove("hidden");
@@ -98,12 +133,12 @@
     row.className = "alfred-message alfred-message-" + (message.role === "assistant" ? "assistant" : "user");
     const avatar = document.createElement("div");
     avatar.className = "alfred-message-avatar";
-    if (message.role === "assistant") { avatar.classList.add("alfred-assistant-avatar"); avatar.append(createAlfredCharacter()); } else { avatar.textContent = (user?.user_metadata?.username || "Y").slice(0, 1).toUpperCase(); }
+    if (message.role === "assistant") { avatar.classList.add("alfred-assistant-avatar"); avatar.append(createAssistantCharacter()); } else { avatar.textContent = (user?.user_metadata?.username || "Y").slice(0, 1).toUpperCase(); }
     const body = document.createElement("div");
     body.className = "alfred-message-body";
     const name = document.createElement("strong");
     name.className = "alfred-message-name";
-    name.textContent = message.role === "assistant" ? "Alfred" : "You";
+    name.textContent = message.role === "assistant" ? assistantName() : "You";
     const content = document.createElement("div");
     content.className = "alfred-message-text";
     content.textContent = message.content || "";
@@ -455,5 +490,6 @@
       initialize();
     }
   });
+  syncAssistantIdentity();
   initialize();
 })();
