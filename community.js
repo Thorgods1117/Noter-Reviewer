@@ -154,7 +154,7 @@
     }
     data.forEach(profile => {
       const button = document.createElement("button"); button.type = "button"; button.className = "community-user-result";
-      const avatar = document.createElement("img"); avatar.alt = ""; avatar.dataset.arcadeAvatarUser = profile.id; avatar.src = avatarUrl(profile);
+      const avatar = document.createElement("img"); avatar.alt = ""; avatar.dataset.arcadeAvatarUser = profile.id; avatar.dataset.arcadeAvatarOriginal = profile.avatar_url || defaultAvatar(); avatar.src = avatarUrl(profile);
       const name = document.createElement("span"); name.textContent = profile.username || "ARCADE Player";
       button.append(avatar, name);
       button.addEventListener("click", () => {
@@ -186,7 +186,7 @@
     }
     (data||[]).filter(p=>p.id!==currentUser.id).forEach(profile=>{
       const b=document.createElement("button");b.type="button";b.className="community-user-result";
-      const img=document.createElement("img");img.alt="";img.dataset.arcadeAvatarUser=profile.id;img.src=avatarUrl(profile);
+      const img=document.createElement("img");img.alt="";img.dataset.arcadeAvatarUser=profile.id;img.dataset.arcadeAvatarOriginal=profile.avatar_url||defaultAvatar();img.src=avatarUrl(profile);
       const name=document.createElement("span");name.textContent=profile.username||"ARCADE Player";
       b.append(img,name);b.addEventListener("click",()=>openPublicProfile(profile.id));results.append(b);
     });
@@ -271,7 +271,7 @@
       const displayName = conversation.is_group ? conversation.name : (otherNames[0] || "Direct chat");
       conversationCache.set(conversation.id, { ...conversation, displayName, otherProfile });
       const button = makeButton("", "conversation-item" + (conversation.id === (selectId || activeConversationId) ? " is-active" : ""),()=>openConversation(conversation.id));
-      const picture=document.createElement("img");picture.className="conversation-avatar";picture.alt="";picture.src=conversation.is_group?(conversation.avatar_url||defaultAvatar()):avatarUrl(otherProfile); if(!conversation.is_group&&otherProfile?.id)picture.dataset.arcadeAvatarUser=otherProfile.id;
+      const picture=document.createElement("img");picture.className="conversation-avatar";picture.alt="";picture.src=conversation.is_group?(conversation.avatar_url||defaultAvatar()):avatarUrl(otherProfile); if(!conversation.is_group&&otherProfile?.id){picture.dataset.arcadeAvatarUser=otherProfile.id;picture.dataset.arcadeAvatarOriginal=otherProfile.avatar_url||defaultAvatar();}
       const textWrap=document.createElement("span");textWrap.className="conversation-item-text";
       const title=document.createElement("strong");title.textContent=displayName;
       const sub=document.createElement("small");sub.textContent=conversation.is_group?"GROUP CHAT":"DIRECT MESSAGE";
@@ -298,7 +298,7 @@
     $("invite-group-button")?.classList.toggle("hidden",!conversation.is_group||conversation.created_by!==currentUser.id);
     $("group-avatar-button")?.classList.toggle("hidden",!conversation.is_group||conversation.created_by!==currentUser.id);
     $("leave-group-button").classList.toggle("hidden",!conversation.is_group);
-    $("active-chat-avatar").src=conversation.is_group?(conversation.avatar_url||defaultAvatar()):(conversation.otherProfile?.avatar_url||defaultAvatar());
+    const activeAvatar=$("active-chat-avatar"); activeAvatar.src=conversation.is_group?(conversation.avatar_url||defaultAvatar()):avatarUrl(conversation.otherProfile); if(!conversation.is_group&&conversation.otherProfile?.id){activeAvatar.dataset.arcadeAvatarUser=conversation.otherProfile.id;activeAvatar.dataset.arcadeAvatarOriginal=conversation.otherProfile.avatar_url||defaultAvatar();}else{delete activeAvatar.dataset.arcadeAvatarUser;delete activeAvatar.dataset.arcadeAvatarOriginal;}
     $("active-chat-avatar").classList.remove("hidden");selectedReply=null;clearReplyComposer();
     [...$("conversation-list").querySelectorAll(".conversation-item")].forEach(button => {
       button.classList.toggle("is-active", button.closest(".conversation-row")?.dataset?.conversationId === id);
@@ -392,7 +392,7 @@
     seenMessages.add(message.id);
     const row = document.createElement("article"); row.className = "chat-message"; row.dataset.messageId=message.id;
     const avatar = document.createElement("img"); avatar.className = "chat-avatar";
-    avatar.alt = ""; avatar.dataset.arcadeAvatarUser = message.sender_id; avatar.src = avatarUrl({...profile,id:message.sender_id,avatar_url:profile.avatar_url||avatarCache.get(message.sender_id)});
+    avatar.alt = ""; avatar.dataset.arcadeAvatarUser = message.sender_id; avatar.dataset.arcadeAvatarOriginal = profile.avatar_url || avatarCache.get(message.sender_id) || defaultAvatar(); avatar.src = avatarUrl({...profile,id:message.sender_id,avatar_url:avatar.dataset.arcadeAvatarOriginal});
     const main = document.createElement("div"); main.className = "chat-message-main";
     const meta = document.createElement("div"); meta.className = "chat-message-meta";
     const name = document.createElement("button"); name.type="button"; name.className="chat-profile-link"; name.textContent = username || "ARCADE Player"; applyRoleStyle(name, role); name.addEventListener("click",()=>openPublicProfile(message.sender_id));
@@ -546,7 +546,7 @@
     let friendRequest=requestRows?.[0]||null;
     const dialog = document.createElement("dialog"); dialog.className="profile-view-dialog";
     const card=document.createElement("div"); card.className="profile-view-card";
-    const avatar=document.createElement("img"); avatar.className="profile-view-avatar"; avatar.alt=""; avatar.dataset.arcadeAvatarUser=profile.id;avatar.src=avatarUrl(profile);
+    const avatar=document.createElement("img"); avatar.className="profile-view-avatar"; avatar.alt=""; avatar.dataset.arcadeAvatarUser=profile.id;avatar.dataset.arcadeAvatarOriginal=profile.avatar_url||defaultAvatar();avatar.src=avatarUrl(profile);
     const usernameRow=document.createElement("div"); usernameRow.className="profile-view-username-row";
     const heading=document.createElement("h3"); heading.textContent=profile.username;
     const copyUsernameButton=document.createElement("button");
