@@ -1469,19 +1469,19 @@ function buildRainWorld(){
  // Keep trees off the road and stable as the world origin moves.
  const gx=Math.floor((anchorX-240)/22),gz=Math.floor((anchorZ-240)/22);
  for(let ix=gx;ix<gx+23;ix++)for(let iz=gz;iz<gz+23;iz++){
-  const seed=ix*133+iz*71;if(hash(seed)<.43)continue;
+  const seed=ix*133+iz*71;if(hash(seed)<.75)continue;
   const x=ix*22+hash(seed+1)*12,z=iz*22+hash(seed+2)*12;
   if(roadPoints.some(p=>Math.hypot(p[0]-x,p[1]-z)<13))continue;
   tree(x-anchorX,z-anchorZ,1.5+hash(seed+3)*1.5,seed);
  }
  drawRainVirusHouses(roadPoints);
  if(weather==='rain'){
-  for(let i=3;i<roadPoints.length;i+=7){
+  for(let i=3;i<roadPoints.length;i+=14){
    const p=roadPoints[i];addPuddle(p[0],p[1],1.4+hash(i)*1.7,.65+hash(i+2)*.55,.058,i+31);
   }
   for(let ix=-10;ix<=10;ix++)for(let iz=-10;iz<=10;iz++){
    const x=anchorX+ix*25+hash(ix*97+iz*31)*10,z=anchorZ+iz*25+hash(ix*53+iz*113)*10;
-   if(!roadPoints.some(p=>Math.hypot(p[0]-x,p[1]-z)<10))
+   if(hash(ix*41+iz*67)>.5&&!roadPoints.some(p=>Math.hypot(p[0]-x,p[1]-z)<10))
     addPuddle(x,z,1.5+hash(ix+iz*3)*2,1+hash(ix*5+iz)*1.2,.002,ix*19+iz*7);
   }
  }
@@ -1500,8 +1500,7 @@ function buildWorld(){
    const p=lightPose([gx,gz],i).p;registerPole(p[0],p[1],.22);
   }
   if(weather==='rain'){
-   addPuddle(gx+2.5,gz-3,2.2,1.05,.058,gx*3+gz);
-   addPuddle(gx+GRID*.5,gz+GRID*.5,1.8,1.2,.002,gx+gz*5);
+   if(hash(gx*7+gz*11)>.5)addPuddle(gx+2.5,gz-3,2.2,1.05,.058,gx*3+gz);
   }
   groundFace(x,z,2*w,2*w,.045,roadColor(m.road));
   for(const axis of [0,1]){
