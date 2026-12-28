@@ -93,25 +93,25 @@
   const virusStyle = document.createElement("style");
   virusStyle.id = "arcade-virus-effect-style";
   virusStyle.textContent = `
-    /* Red virus text with longer two-tone red channel glitches. */
+    /* Blue/pink virus text glitches with intermittent character corruption. */
     html.arcade-virus-active body :is(h1,h2,h3,h4,h5,h6,p,a,button,label,span,li,td,th,strong,em,small,summary,legend,figcaption,blockquote,dt,dd) {
-      color:#dc2626 !important;
+      color:#d82b75 !important;
       text-shadow:none;
       animation:arcade-virus-text-glitch 2.6s steps(1,end) infinite;
     }
     html.arcade-virus-active body :is(input,textarea,select) {
-      color:#dc2626 !important;
-      caret-color:#dc2626;
+      color:#d82b75 !important;
+      caret-color:#d82b75;
       text-shadow:none;
       animation:arcade-virus-text-glitch 2.6s steps(1,end) infinite;
     }
     @keyframes arcade-virus-text-glitch {
       0%,48%,76%,100% { transform:translate(0,0) skew(0deg); text-shadow:none; }
-      49% { transform:translate(-1px,-.5px) skew(-1deg); text-shadow:-2px 1px #ff354f,2px -1px #ff9aa2; }
-      52% { transform:translate(1px,.5px) skew(1deg); text-shadow:2px -1px #ff354f,-2px 1px #ff9aa2; }
-      55% { transform:translate(-.5px,1px) skew(-1.5deg); text-shadow:-2px 1px #ff6675,2px -1px #ffb4ba; }
-      59% { transform:translate(1px,-.5px) skew(1deg); text-shadow:2px -1px #ff354f,-2px 1px #ff9aa2; }
-      63% { transform:translate(-.5px,.5px) skew(-.5deg); text-shadow:-1px 1px #ff8290,1px -1px #ffd0d4; }
+      49% { transform:translate(-1px,-.5px) skew(-1deg); text-shadow:-2px 1px #42bfff,2px -1px #ff5ca8; }
+      52% { transform:translate(1px,.5px) skew(1deg); text-shadow:2px -1px #ff5ca8,-2px 1px #42bfff; }
+      55% { transform:translate(-.5px,1px) skew(-1.5deg); text-shadow:-2px 1px #ff77bd,2px -1px #69caff; }
+      59% { transform:translate(1px,-.5px) skew(1deg); text-shadow:2px -1px #ff5ca8,-2px 1px #42bfff; }
+      63% { transform:translate(-.5px,.5px) skew(-.5deg); text-shadow:-1px 1px #ff9bd0,1px -1px #a5e3ff; }
       68%,75% { transform:translate(0,0) skew(0deg); text-shadow:none; }
     }
     /* Full-width horizontal red scanlines, like the reference site's sweeping interface lines. */
@@ -119,7 +119,7 @@
       content:"";position:fixed;inset:0;z-index:99989;pointer-events:none;
       opacity:.2;
       background:
-        repeating-linear-gradient(0deg,rgba(255,70,86,.28) 0 1px,transparent 1px 7px);
+        repeating-linear-gradient(0deg,rgba(70,178,255,.28) 0 1px,transparent 1px 7px);
       background-size:100% 28px;
       animation:arcade-virus-horizontal-lines 2.8s linear infinite;
     }
@@ -142,7 +142,7 @@
     html.arcade-virus-active body::after {
       content:"";position:fixed;left:0;right:0;top:-18vh;height:18vh;
       z-index:99990;pointer-events:none;opacity:.16;
-      background:linear-gradient(180deg,transparent,rgba(255,70,86,.22),transparent);
+      background:linear-gradient(180deg,transparent,rgba(255,82,170,.22),transparent);
       animation:arcade-virus-sweep 5.5s linear infinite;
     }
     @keyframes arcade-virus-sweep {
@@ -169,19 +169,19 @@
   virusExtraStyle.textContent = `
     #arcade-virus-code-layer { position:fixed; inset:0; z-index:99988; overflow:hidden; pointer-events:none; opacity:0; visibility:hidden; mix-blend-mode:screen; }
     html.arcade-virus-active #arcade-virus-code-layer { opacity:.52; visibility:visible; }
-    .arcade-virus-code-row { position:absolute; left:0; white-space:nowrap; color:#ff5965; font:600 10px/1.4 ui-monospace,monospace; letter-spacing:3px; text-shadow:0 0 7px #ff263d; opacity:0; animation:arcade-virus-code-drift 7s linear infinite; }
+    .arcade-virus-code-row { position:absolute; left:0; white-space:nowrap; color:#4bbcff; font:600 10px/1.4 ui-monospace,monospace; letter-spacing:3px; text-shadow:0 0 7px #ff4fa3; opacity:0; animation:arcade-virus-code-drift 7s linear infinite; }
     .arcade-virus-code-row:nth-child(1){top:8%;animation-delay:-1s}.arcade-virus-code-row:nth-child(2){top:17%;animation-delay:-5s}.arcade-virus-code-row:nth-child(3){top:26%;animation-delay:-2.5s}.arcade-virus-code-row:nth-child(4){top:35%;animation-delay:-6s}.arcade-virus-code-row:nth-child(5){top:44%;animation-delay:-3s}.arcade-virus-code-row:nth-child(6){top:53%;animation-delay:-1.8s}.arcade-virus-code-row:nth-child(7){top:62%;animation-delay:-4.4s}.arcade-virus-code-row:nth-child(8){top:71%;animation-delay:-2s}.arcade-virus-code-row:nth-child(9){top:80%;animation-delay:-5.5s}.arcade-virus-code-row:nth-child(10){top:89%;animation-delay:-3.6s}.arcade-virus-code-row:nth-child(11){top:95%;animation-delay:-.8s}.arcade-virus-code-row:nth-child(12){top:4%;animation-delay:-4.9s}
     @keyframes arcade-virus-code-drift { 0%{transform:translateX(-18%);opacity:0} 12%{opacity:.75} 88%{opacity:.5} 100%{transform:translateX(18%);opacity:0} }
     html.arcade-virus-active body :is(.robot-character,.robot-character *) { transition:filter .2s ease; }
-    html.arcade-virus-active body .robot-character { filter:hue-rotate(-18deg) saturate(1.8); }
-    html.arcade-virus-active body .robot-character::before { content:"☣"; position:absolute; inset:5px 0 auto; z-index:8; display:grid; place-items:center; color:#ff4657; font:900 43px/1 ui-monospace,monospace; text-shadow:0 0 7px #ff1f38,0 0 18px #b90020; pointer-events:none; }
+    html.arcade-virus-active body .robot-character { filter:hue-rotate(12deg) saturate(1.8); }
+    html.arcade-virus-active body .robot-character::before { content:"☣"; position:absolute; inset:5px 0 auto; z-index:8; display:grid; place-items:center; color:#ff5ca8; font:900 43px/1 ui-monospace,monospace; text-shadow:0 0 7px #ff4fa3,0 0 18px #238dff; pointer-events:none; }
     html.arcade-virus-active body .robot-character .robot-face,
     html.arcade-virus-active body .robot-character .robot-antenna { opacity:.12 !important; }
     html.arcade-virus-active body .robot-character .robot-name-tag { font-size:0 !important; }
     html.arcade-virus-active body .robot-character .robot-name-tag::after { content:"VIRUS"; font-size:10px; }
     html.arcade-virus-active body .alfred-static-avatar-art svg { display:none !important; }
     html.arcade-virus-active body .alfred-static-avatar-art { position:relative; }
-    html.arcade-virus-active body .alfred-static-avatar-art::after { content:"☣"; display:grid; place-items:center; width:100%; height:100%; color:#ff4657; font:900 1.8em/1 ui-monospace,monospace; text-shadow:0 0 7px #ff1f38,0 0 18px #b90020; }
+    html.arcade-virus-active body .alfred-static-avatar-art::after { content:"☣"; display:grid; place-items:center; width:100%; height:100%; color:#ff5ca8; font:900 1.8em/1 ui-monospace,monospace; text-shadow:0 0 7px #ff4fa3,0 0 18px #238dff; }
     @media(prefers-reduced-motion:reduce) { .arcade-virus-code-row { animation:none; opacity:.35; } }
   `;
   document.head.append(virusStyle, virusExtraStyle);
@@ -206,10 +206,43 @@
       if (heading.textContent !== replacement) heading.textContent = replacement;
     });
   }
+
+  const virusTextOriginals=new WeakMap();
+  const virusGlyphs="▓▒░╳╱╲<>!?$%#01ABCDEFЖЯШ";
+  let virusScrambleTimer=null;
+  function scrambleVirusText(){
+    if(!document.documentElement.classList.contains("arcade-virus-active"))return;
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(node){
+      const parent=node.parentElement;if(!parent||!node.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+      if(parent.closest("script,style,textarea,input,select,code,pre,[contenteditable='true'],[aria-hidden='true']"))return NodeFilter.FILTER_REJECT;
+      if(node.nodeValue.trim().length<3)return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }});
+    const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);if(!nodes.length)return;
+    const count=Math.min(nodes.length,2+Math.floor(Math.random()*5));
+    for(let n=0;n<count;n++){
+      const node=nodes[Math.floor(Math.random()*nodes.length)];
+      if(!virusTextOriginals.has(node))virusTextOriginals.set(node,node.nodeValue);
+      const original=virusTextOriginals.get(node);if(!original)continue;
+      const chars=Array.from(original);
+      const scrambled=chars.map(ch=>/[\\s.,:;!?]/.test(ch)?ch:(Math.random()<.38?virusGlyphs[Math.floor(Math.random()*virusGlyphs.length)]:ch)).join("");
+      const extra=Math.random()<.5?virusGlyphs.slice(0,1+Math.floor(Math.random()*5)):"";
+      node.nodeValue=scrambled+extra;
+      setTimeout(()=>{if(node.isConnected&&virusTextOriginals.has(node))node.nodeValue=virusTextOriginals.get(node);},180+Math.floor(Math.random()*220));
+    }
+  }
+  function startVirusTextScramble(){if(!virusScrambleTimer)virusScrambleTimer=setInterval(scrambleVirusText,360);}
+  function stopVirusTextScramble(){
+    if(virusScrambleTimer)clearInterval(virusScrambleTimer);virusScrambleTimer=null;
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()){const node=walker.currentNode;if(virusTextOriginals.has(node))node.nodeValue=virusTextOriginals.get(node);}
+  }
+
   const virusGuideObserver = new MutationObserver(updateVirusGuideLabels);
   virusGuideObserver.observe(document.body, {childList:true,subtree:true});
   function setVirusActive(active) {
     document.documentElement.classList.toggle("arcade-virus-active",!!active);
+    if(active)startVirusTextScramble();else stopVirusTextScramble();
     updateVirusGuideLabels();
   }
   async function loadVirusState(client,session) {
