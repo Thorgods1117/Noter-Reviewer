@@ -1812,3 +1812,50 @@ html.arcade-virus-active body .genre-tag {
   background:rgba(220,38,58,.08) !important;
   border-color:rgba(220,38,58,.22) !important;
 }
+
+
+/* Mobile-friendly Virus Effect staff removal request cards. */
+#virus-request-queue .visited-game-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;
+  gap:10px;
+}
+#virus-request-queue .visited-game-row strong{
+  min-width:0;
+  overflow-wrap:anywhere;
+  white-space:normal;
+}
+#virus-request-queue .visited-game-row small{
+  grid-column:1;
+  min-width:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.5;
+}
+#virus-request-queue .visited-game-row button{
+  min-width:118px;
+  max-width:100%;
+  min-height:42px;
+  padding:10px 12px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.35;
+}
+@media(max-width:700px){
+  #virus-request-queue .visited-game-row{
+    grid-template-columns:minmax(0,1fr);
+    align-items:stretch;
+    gap:9px;
+    padding:14px;
+  }
+  #virus-request-queue .visited-game-row strong,
+  #virus-request-queue .visited-game-row small{
+    grid-column:1;
+  }
+  #virus-request-queue .visited-game-row button{
+    width:100%;
+    min-width:0;
+    min-height:44px;
+  }
+}
