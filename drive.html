@@ -87,17 +87,22 @@ body.drive-mobile-fullscreen #exitMobileFull{display:block}
 .virus-arena:before{content:"";position:absolute;inset:0;opacity:.22;background:repeating-linear-gradient(0deg,transparent 0 13px,#9bb5d422 14px),linear-gradient(90deg,transparent 49.8%,#b9d0e522 50%,transparent 50.2%);pointer-events:none}
 .virus-fighter{position:relative;z-index:2;width:92px;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;filter:drop-shadow(0 0 12px #4acfff55)}
 .virus-fighter strong{font:900 11px ui-monospace,monospace;letter-spacing:2px;color:#fff}
-.virus-fighter-face{position:relative;width:72px;height:66px;border:3px solid #9beaff;border-radius:18px 18px 22px 22px;background:linear-gradient(145deg,#5d9dbb,#1b354c);box-shadow:inset 0 0 0 4px #13283b,0 0 20px #40cfff66}
-.virus-fighter-face i{position:absolute;top:21px;width:9px;height:9px;border-radius:50%;background:#a9f4ff;box-shadow:0 0 9px #65eaff}.virus-fighter-face i:first-child{left:17px}.virus-fighter-face i:nth-child(2){right:17px}
-.virus-fighter-face b{position:absolute;left:25px;bottom:13px;width:17px;height:3px;border-radius:5px;background:#ffd28c}
+.virus-fighter-alfred .robot-character{width:82px;height:82px;min-width:82px;min-height:82px;transform-origin:center;pointer-events:none}
+.virus-fighter-alfred .robot-name-tag{display:none}
 .virus-fighter-enemy{filter:drop-shadow(0 0 15px #ff304c88)}
-.virus-symbol{width:76px;height:76px;display:grid;place-items:center;border:2px solid #ff6c7a;border-radius:23px;background:radial-gradient(circle,#7e1f36,#241522 72%);color:#ff6374;font:900 54px/1 sans-serif;text-shadow:0 0 10px #ff1c42,0 0 25px #ff1c42;box-shadow:0 0 24px #ff244755,inset 0 0 18px #ff334455}
-.virus-code-packet{position:absolute;z-index:5;left:24%;top:13px;width:190px;min-height:52px;padding:7px 9px;border:1px solid #65d9ff;border-radius:7px;background:#071725ed;box-shadow:0 0 15px #20cfff88;opacity:0;transform:scale(.7);pointer-events:none}
+.virus-core{position:relative;width:92px;height:92px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#ff233d 0 20%,#c5092d 38%,#641024 62%,#240d1b 73%);box-shadow:0 0 14px #ff1b3c,0 0 32px #e00035,0 0 54px #8e002a,inset 0 0 18px #ff6b72;animation:virus-core-pulse 1.5s ease-in-out infinite}
+.virus-core:before,.virus-core:after{content:"";position:absolute;inset:-8px;border:2px solid #ff3b52;border-radius:50%;opacity:.55;animation:virus-core-ring 2s linear infinite}
+.virus-core:after{inset:-15px;animation-delay:-1s;opacity:.28}
+.virus-symbol{position:relative;z-index:1;color:#ffe7eb;font:900 42px/1 ui-monospace,monospace;letter-spacing:-7px;padding-right:7px;text-shadow:0 0 8px #fff,0 0 16px #ff173c;transform:rotate(90deg)}
+@keyframes virus-core-pulse{50%{transform:scale(1.09);filter:brightness(1.3)}}
+@keyframes virus-core-ring{to{transform:rotate(360deg) scale(1.12);opacity:0}}
+.virus-code-packet{position:absolute;z-index:5;left:20%;top:5px;width:min(250px,58%);min-height:86px;max-height:112px;overflow:hidden;padding:8px 10px;border:1px solid #65d9ff;border-radius:7px;background:#071725f5;box-shadow:0 0 15px #20cfff88;opacity:0;transform:scale(.7);pointer-events:none}
 .virus-code-packet small{display:block;color:#8beaff;font:800 9px ui-monospace,monospace;letter-spacing:1px}
-.virus-code-packet code{display:block;margin-top:4px;color:#d5fbff;font:10px/1.35 ui-monospace,monospace;overflow-wrap:anywhere}
+.virus-code-packet code{display:block;margin-top:5px;color:#d5fbff;font:9px/1.35 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .virus-code-packet.is-typing{opacity:1;transform:scale(1);animation:virus-code-materialize .28s ease-out}
 .virus-code-packet.is-flying{opacity:1;transform:scale(1);animation:virus-code-throw .72s cubic-bezier(.2,.8,.2,1) forwards}
 .virus-fighter-alfred.is-casting{animation:virus-alfred-cast .72s ease-in-out}
+.virus-fighter-alfred.is-casting .robot-character{animation:alfred-talk-bob .16s ease-in-out infinite alternate}
 .virus-fighter-enemy.is-hit{animation:virus-enemy-hit .58s ease-out}
 .virus-fighter-enemy.is-attacking{animation:virus-enemy-lunge .62s ease-in-out}
 .virus-fighter-alfred.is-hit{animation:virus-alfred-hit .58s ease-out}
@@ -111,7 +116,8 @@ body.drive-mobile-fullscreen #exitMobileFull{display:block}
 @keyframes virus-alfred-hit{0%,100%{transform:translateX(0);filter:brightness(1)}25%{transform:translateX(-14px) rotate(-9deg);filter:brightness(1.8)}60%{transform:translateX(7px) rotate(5deg)}}
 @keyframes virus-impact-flash{0%{opacity:1;transform:translate(-50%,-50%) scale(.2);box-shadow:0 0 0 0 #aaf4ff}100%{opacity:0;transform:translate(-50%,-50%) scale(8);box-shadow:0 0 0 12px #aaf4ff00}}
 @media(prefers-reduced-motion:reduce){.virus-code-packet,.virus-fighter{animation-duration:.01ms!important;animation-iteration-count:1!important}}
-@media(max-width:440px){.virus-battle-card{padding:16px}.virus-script-choices{grid-template-columns:1fr}.virus-fighters{gap:9px}}
+.virus-glitch-slice{position:absolute;z-index:3;pointer-events:none;height:3px;opacity:.72;filter:drop-shadow(0 0 5px currentColor)}
+@media(max-width:440px){.virus-battle-card{padding:16px}.virus-script-choices{grid-template-columns:1fr}.virus-fighters{gap:9px}.virus-code-packet{width:58%;font-size:8px}}
 
 </style>
 <style id="arcade-original-comments-css">
@@ -179,11 +185,11 @@ body.drive-mobile-fullscreen #exitMobileFull{display:block}
 <div id="virusBattle" class="virus-battle" hidden role="dialog" aria-modal="true" aria-labelledby="virusBattleTitle">
  <div class="virus-battle-card">
   <p class="eyebrow">ROADLINE 3D · ENCOUNTER</p><h2 id="virusBattleTitle">Alfred vs. the Virus</h2>
-  <p id="virusBattleIntro">A strange house appeared beside the road. A simulated virus challenge has begun.</p>
+  <p id="virusBattleIntro">You have made contact with an infected house. A virus is attempting to take over your ARCADE account. Alfred is stepping in to stop it.</p>
   <div class="virus-arena" id="virusArena" aria-label="Animated Alfred versus Virus battle">
-   <div class="virus-fighter virus-fighter-alfred" id="virusAlfredFighter"><div class="virus-fighter-glow"></div><div class="virus-fighter-face"><i></i><i></i><b></b></div><strong>ALFRED</strong></div>
+   <div class="virus-fighter virus-fighter-alfred" id="virusAlfredFighter"><div class="robot-character is-talking" aria-label="Alfred the game guide"><span class="robot-antenna"></span><span class="robot-face" aria-hidden="true"><span class="robot-eyes"><i></i><i></i></span><span class="robot-mouth"></span></span></div><strong>ALFRED</strong></div>
    <div class="virus-code-packet" id="virusCodePacket"><small id="virusCodeLabel">SCAN SCRIPT</small><code id="virusCodeText"></code></div>
-   <div class="virus-fighter virus-fighter-enemy" id="virusEnemyFighter"><div class="virus-fighter-glow"></div><div class="virus-symbol">☣</div><strong>VIRUS</strong></div>
+   <div class="virus-fighter virus-fighter-enemy" id="virusEnemyFighter"><div class="virus-core"><div class="virus-symbol">:)</div></div><strong>VIRUS</strong></div>
    <div class="virus-arena-flash" id="virusArenaFlash"></div>
   </div>
   <div class="virus-fighters">
@@ -1269,6 +1275,11 @@ function drawVirusHouse(x,z,key){
  box(lx,1.0,lz+4.31,1.35,2,.12,0x49342e);
  box(lx-2.7,1.8,lz+4.34,1.25,1.1,.1,0x8bd0df);
  box(lx+2.7,1.8,lz+4.34,1.25,1.1,.1,0x8bd0df);
+ // Displaced scan fragments give the infected house a corrupted appearance.
+ box(lx-4.92,2.42,lz+4.39,1.55,.075,.055,0xff304c);
+ box(lx+4.91,1.56,lz+4.38,1.12,.065,.055,0x48eaff);
+ box(lx+2.15,2.83,lz-3.98,1.35,.055,.06,0xff304c);
+ box(lx-3.05,2.86,lz-4.02,.82,.055,.06,0x48eaff);
  virusHouses.push({x,z,key});
 }
 function distanceToRoadSegment(p,a,b){
@@ -1278,9 +1289,9 @@ function distanceToRoadSegment(p,a,b){
 }
 function drawRainVirusHouses(roadPoints){
  const used=new Set();
- for(let i=9;i<roadPoints.length;i+=13){
+ for(let i=15;i<roadPoints.length;i+=29){
   const p=roadPoints[i],seed=Math.floor(p[0]*7+p[1]*13);
-  if(hash(seed+911)<.62)continue;
+  if(hash(seed+911)<.90)continue;
   const a=roadPoints[Math.max(0,i-1)],b=roadPoints[Math.min(roadPoints.length-1,i+1)];
   const d=dir(a,b),side=hash(seed+912)>.5?1:-1,r=right(d);
   const pos=plus(p,r,side*(width()+18+hash(seed+913)*14));
@@ -1291,6 +1302,7 @@ function drawRainVirusHouses(roadPoints){
   if(nearestRoad<width()+12.5)continue;
   const key="r:"+Math.round(pos[0]/4)+":"+Math.round(pos[1]/4);
   if(used.has(key)||Math.hypot(pos[0]-anchorX,pos[1]-anchorZ)<24)continue;
+  if([...virusHouses].some(h=>Math.hypot(pos[0]-h.x,pos[1]-h.z)<72))continue;
   used.add(key);drawVirusHouse(pos[0],pos[1],key);
  }
 }
@@ -1307,15 +1319,15 @@ async function playVirusScriptAnimation(script){
  const packet=$("virusCodePacket"),alfred=$("virusAlfredFighter"),enemy=$("virusEnemyFighter");
  const flash=$("virusArenaFlash"),label=$("virusCodeLabel"),code=$("virusCodeText");
  const samples={
-  scan:["SCAN SCRIPT","const target = detectVirus();","if(target) markWeakPoint();"],
-  clean:["CLEAN SCRIPT","sanitize(target);","removeThreat(target);"],
-  repair:["REPAIR SCRIPT","restore(alfred.health);","verifySystem();"],
-  firewall:["FIREWALL SCRIPT","firewall.enable();","blockIncomingThreat();"]
- }[script]||["SCRIPT","runProtocol();","return success;"];
+  scan:["THREAT SCAN / ANALYSIS","const network = await inspectConnection();","const infectedNode = network.find(node => node.status === 'INFECTED');","const signature = await analyze(infectedNode);","reportThreat(signature);","return { risk: 'CONFIRMED', target: infectedNode.id };"],
+  clean:["MALWARE CLEANUP / ISOLATION","const process = locateSuspiciousProcess();","const verified = await validateSignature(process);","if (verified.isMalicious) {","  await quarantine(process);","  await removePersistence(process);","}","return verifyCleanState();"],
+  repair:["SYSTEM RECOVERY / RESTORE","const checkpoint = await loadSafeCheckpoint();","const damaged = compareSystemState(checkpoint);","for (const item of damaged) {","  await restoreComponent(item);","  await validateComponent(item);","}","return runIntegrityCheck();"],
+  firewall:["FIREWALL / CONNECTION DEFENSE","const policy = createSecurityPolicy();","policy.blockUnknownProcesses = true;","policy.rejectUntrustedConnections = true;","await applyFirewallRules(policy);","await monitorIncomingRequests();","return confirmProtection();"]
+ }[script]||["SECURITY SCRIPT","const threat = await inspect();","await isolate(threat);","return confirmProtection();"];
  packet.className="virus-code-packet is-typing";label.textContent=samples[0];code.textContent="";
  alfred.classList.add("is-casting");
- const full=samples.slice(1).join("\n"); 
- for(let i=1;i<=full.length;i+=3){code.textContent=full.slice(0,i);await virusWait(24);}
+ const full=samples.slice(1).join("\n");
+ for(let i=1;i<=full.length;i+=2){code.textContent=full.slice(0,i);await virusWait(13);}
  await virusWait(140);
  packet.classList.remove("is-typing");packet.classList.add("is-flying");
  await virusWait(720);
@@ -1335,10 +1347,10 @@ function endVirusBattle(won){
  s.finished=true;
  $("virusScriptChoices").hidden=true;
  $("virusBattleContinue").hidden=false;
- if(won){$("virusBattleLog").textContent="Alfred won. The simulated virus was cleared; your account will not receive the Virus Effect.";$("virusBattleIntro").textContent="The house is safe again.";}
+ if(won){$("virusBattleLog").textContent="Alfred contained the infection. The malicious process was isolated before it could affect your account.";$("virusBattleIntro").textContent="Threat contained. Your ARCADE account is safe.";}
  else{
-  $("virusBattleLog").textContent="The Virus won. Applying the account-wide cosmetic Virus Effect...";
-  $("virusBattleIntro").textContent="Alfred ran out of health.";
+  $("virusBattleLog").textContent="Alfred could not contain the infection. The Virus breached the simulated defense and is attempting to spread the account-wide Virus Effect.";
+  $("virusBattleIntro").textContent="ACCOUNT INFECTION WARNING · The Virus has taken control of this encounter.";
   const apply=window.ArcadeVirus?.applyFromDriveBattle;
   if(typeof apply==="function")apply().then(result=>{
    $("virusBattleLog").textContent=result?.ok?"The Virus Effect is now active on your ARCADE account.":"The battle was lost, but the effect could not be saved: "+(result?.reason||"Please sign in and try again.");
@@ -1375,8 +1387,8 @@ function openVirusBattle(house){
  $("virusCodePacket").className="virus-code-packet";$("virusCodeText").textContent="";
  $("virusAlfredFighter").className="virus-fighter virus-fighter-alfred";
  $("virusEnemyFighter").className="virus-fighter virus-fighter-enemy";
- $("virusBattleIntro").textContent="You found a house beside the road. A simulated virus has challenged Alfred.";
- $("virusBattleLog").textContent="Pick a script. Alfred will compile it into a glowing code packet and throw it at the Virus. These are visual game effects only.";
+ $("virusBattleIntro").textContent="You have made contact with an infected house. A virus is trying to take over your ARCADE account. Alfred has intercepted the infection and needs your help.";
+ $("virusBattleLog").textContent="SECURITY ALERT · Choose a script category to help Alfred isolate the threat. The code shown is a visual game animation; it does not run on your device.";
  renderVirusBattle();
 }
 
@@ -1521,15 +1533,7 @@ function buildWorld(){
   // Place buildings in the middle of each block, away from the streets.
   for(const ox of [26,54])for(const oz of [26,54]){
    const seed=gx*13+gz*7+ox*3+oz;
-   const houseX=gx+ox,houseZ=gz+oz;
-   // City streets run on the GRID axes. Keep the entire house footprint
-   // outside the road corridor, including the extra width at intersections.
-   const roadClearance=width()+7.5;
-   const distToGridLineX=Math.abs(houseX-Math.round(houseX/GRID)*GRID);
-   const distToGridLineZ=Math.abs(houseZ-Math.round(houseZ/GRID)*GRID);
-   const safeHouseLot=distToGridLineX>roadClearance&&distToGridLineZ>roadClearance;
-   if(safeHouseLot&&hash(seed+771)>.94){drawVirusHouse(houseX,houseZ,"g:"+Math.round(houseX/4)+":"+Math.round(houseZ/4));}
-   else if(m.kind===0||m.kind===1&&hash(seed)>.72){
+   if(m.kind===0||m.kind===1&&hash(seed)>.72){
     if(m.kind===0&&hash(seed)>.68)tree(x+ox,z+oz,1.7+hash(seed+1),seed);
     else if(m.kind===1)tree(x+ox,z+oz,1.3,seed);
    }else building(x+ox,z+oz,m.kind,seed);
