@@ -173,12 +173,63 @@
     .arcade-virus-code-row:nth-child(1){top:8%;animation-delay:-1s}.arcade-virus-code-row:nth-child(2){top:17%;animation-delay:-5s}.arcade-virus-code-row:nth-child(3){top:26%;animation-delay:-2.5s}.arcade-virus-code-row:nth-child(4){top:35%;animation-delay:-6s}.arcade-virus-code-row:nth-child(5){top:44%;animation-delay:-3s}.arcade-virus-code-row:nth-child(6){top:53%;animation-delay:-1.8s}.arcade-virus-code-row:nth-child(7){top:62%;animation-delay:-4.4s}.arcade-virus-code-row:nth-child(8){top:71%;animation-delay:-2s}.arcade-virus-code-row:nth-child(9){top:80%;animation-delay:-5.5s}.arcade-virus-code-row:nth-child(10){top:89%;animation-delay:-3.6s}.arcade-virus-code-row:nth-child(11){top:95%;animation-delay:-.8s}.arcade-virus-code-row:nth-child(12){top:4%;animation-delay:-4.9s}
     @keyframes arcade-virus-code-drift { 0%{transform:translateX(-18%);opacity:0} 12%{opacity:.75} 88%{opacity:.5} 100%{transform:translateX(18%);opacity:0} }
   `;
-  document.head.append(virusStyle, virusExtraStyle);
+  const virusGuideStyle = document.createElement("style");
+  virusGuideStyle.textContent = `
+    .robot-character.arcade-guide-virus-form { position:relative; display:grid!important; place-items:center; overflow:visible; background:transparent!important; border:0!important; box-shadow:none!important; animation:arcade-guide-virus-flicker .24s steps(2,end) infinite!important; }
+    .arcade-guide-virus-core { position:relative; width:78%; height:78%; display:grid; place-items:center; border-radius:50%; background:radial-gradient(circle,#ff233d 0 20%,#c5092d 38%,#641024 62%,#240d1b 73%); box-shadow:0 0 14px #ff1b3c,0 0 32px #e00035,0 0 54px #8e002a,inset 0 0 18px #ff6b72; animation:arcade-guide-virus-pulse 1s ease-in-out infinite; }
+    .arcade-guide-virus-core:before,.arcade-guide-virus-core:after { content:"";position:absolute;inset:-7px;border:2px solid #ff3b52;border-radius:50%;opacity:.55;animation:arcade-guide-virus-ring 1.2s linear infinite; }
+    .arcade-guide-virus-core:after { inset:-13px;animation-delay:-.6s;opacity:.28; }
+    .arcade-guide-virus-symbol { color:#fff!important;font:900 27px/1 ui-monospace,monospace!important;text-shadow:0 0 8px #fff,0 0 16px #ff233d!important; }
+    @keyframes arcade-guide-virus-pulse { 50%{transform:scale(1.09);filter:brightness(1.3)} }
+    @keyframes arcade-guide-virus-ring { to{transform:rotate(360deg) scale(1.12);opacity:0} }
+    @keyframes arcade-guide-virus-flicker { 0%,100%{opacity:1;filter:none} 50%{opacity:.78;filter:hue-rotate(18deg)} }
+  `;
+  document.head.append(virusStyle, virusExtraStyle, virusGuideStyle);
   document.body.append(virusCodeLayer);
-  // Alfred remains Alfred while the account-wide Virus Effect is active.
-  // The effect changes the site visuals only; it never renames or replaces the guide.
-  function updateVirusGuideLabels() {}
-
+  // During the account-wide effect, Alfred briefly flickers into the same
+  // red-core Virus design used by the Roadline boss encounter, then returns.
+  const virusGuideOriginals = new WeakMap();
+  let virusGuideTimer = null;
+  let virusGuideCycle = 0;
+  function setGuideVirusLook(character, infected) {
+    if (!character || character.closest(".virus-battle-card,.virus-battle-overlay,.virus-battle-modal")) return;
+    if (!virusGuideOriginals.has(character)) virusGuideOriginals.set(character, character.innerHTML);
+    if (infected) {
+      character.classList.add("arcade-guide-virus-form");
+      character.innerHTML = '<span class="arcade-guide-virus-core"><span class="arcade-guide-virus-symbol">:)</span></span>';
+      character.setAttribute("aria-label", "The Virus");
+    } else {
+      character.classList.remove("arcade-guide-virus-form");
+      character.innerHTML = virusGuideOriginals.get(character);
+      character.setAttribute("aria-label", "Alfred the game guide");
+    }
+  }
+  function updateVirusGuideLabels() {
+    const active = document.documentElement.classList.contains("arcade-virus-active");
+    const guides = document.querySelectorAll(".robot-character");
+    guides.forEach(character => {
+      if (character.closest(".virus-battle-card,.virus-battle-overlay,.virus-battle-modal")) return;
+      if (!active) setGuideVirusLook(character, false);
+      else if (!virusGuideOriginals.has(character)) virusGuideOriginals.set(character, character.innerHTML);
+    });
+    if (!active && virusGuideTimer) { clearInterval(virusGuideTimer); virusGuideTimer = null; virusGuideCycle = 0; }
+    if (active && !virusGuideTimer) {
+      virusGuideCycle = 0;
+      let phase = 0;
+      virusGuideTimer = setInterval(() => {
+        if (!document.documentElement.classList.contains("arcade-virus-active")) return;
+        const current = document.querySelectorAll(".robot-character");
+        // Four quick transformations per burst, with a clear return to Alfred.
+        const infected = phase % 2 === 0 && phase < 8;
+        current.forEach(character => setGuideVirusLook(character, infected));
+        phase++;
+        if (phase >= 9) {
+          current.forEach(character => setGuideVirusLook(character, false));
+          phase = 0;
+        }
+      }, 520);
+    }
+  }
 
   const virusTextOriginals=new WeakMap();
   const virusGlyphs="▓▒░╳╱╲<>!?$%#01ABCDEFЖЯШ";
