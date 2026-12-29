@@ -44,21 +44,46 @@
     if(error){setStatus("virus-staff-status",error.message,true);return;}
     if(!data?.length){const p=document.createElement("p");p.className="settings-help";p.textContent="No matching players found.";box.append(p);setStatus("virus-staff-status","");return;}
     const ids=data.map(p=>p.id);
-    const {data:effects,error:effectError}=await client.from("arcade_virus_effects").select("user_id,enabled").in("user_id",ids);
+    const {data:effects,error:effectError}=await client.from("arcade_virus_effects").select("user_id,enabled,fight_requested_at").in("user_id",ids);
     if(effectError){setStatus("virus-staff-status",effectError.message,true);return;}
-    const active=new Map((effects||[]).map(e=>[e.user_id,e.enabled]));
+    const active=new Map((effects||[]).map(e=>[e.user_id,e]));
     data.forEach(profile=>{
-      const isOn=active.get(profile.id)===true;
-      const item=row(profile.username||"Player",(profile.role||"member")+" · Virus Effect "+(isOn?"ACTIVE":"OFF"));
-      item.append(button(isOn?"TURN OFF":"TURN ON",async()=>{
-        const control=item.querySelector("button");control.disabled=true;
-        try{
-          const {error}=await client.from("arcade_virus_effects").upsert({user_id:profile.id,enabled:!isOn,source:"staff",updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-          if(error)throw error;
-          setStatus("virus-staff-status",(profile.username||"Player")+"'s Virus Effect turned "+(!isOn?"on.":"off."));
-          await searchPlayers();
-        }catch(err){setStatus("virus-staff-status",err.message||"Could not update this player.",true);control.disabled=false;}
-      }));
+      const effect=active.get(profile.id),isOn=effect?.enabled===true,pending=!!effect?.fight_requested_at;
+      const item=row(profile.username||"Player",(profile.role||"member")+" · Virus Effect "+(isOn?"ACTIVE":"OFF")+(pending?" · FIGHT REQUESTED":""));
+      if(isOn){
+        item.append(button("TURN OFF",async()=>{
+          const control=item.querySelector("button");control.disabled=true;
+          try{
+            const {error}=await client.from("arcade_virus_effects").upsert({user_id:profile.id,enabled:false,fight_requested_at:null,source:"staff",updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+            if(error)throw error;
+            setStatus("virus-staff-status",(profile.username||"Player")+"'s Virus Effect turned off.");
+            await searchPlayers();
+          }catch(err){setStatus("virus-staff-status",err.message||"Could not update this player.",true);control.disabled=false;}
+        }));
+        const fight=button(pending?"FIGHT REQUESTED":"FIGHT AGAIN",async()=>{
+          const control=fight;control.disabled=true;
+          try{
+            const {data:updated,error}=await client.from("arcade_virus_effects")
+              .update({fight_requested_at:new Date().toISOString(),source:"staff",updated_by:user.id,updated_at:new Date().toISOString()})
+              .eq("user_id",profile.id).eq("enabled",true).select("user_id").maybeSingle();
+            if(error)throw error;
+            if(!updated)throw new Error("The active Virus Effect could not be found. Refresh the search and try again.");
+            setStatus("virus-staff-status","A new Virus fight has been sent to "+(profile.username||"Player")+". It will appear on their homepage.");
+            await searchPlayers();
+          }catch(err){setStatus("virus-staff-status",err.message||"Could not request the fight.",true);control.disabled=false;}
+        });
+        fight.disabled=pending;item.append(fight);
+      }else{
+        item.append(button("TURN ON",async()=>{
+          const control=item.querySelector("button");control.disabled=true;
+          try{
+            const {error}=await client.from("arcade_virus_effects").upsert({user_id:profile.id,enabled:true,fight_requested_at:null,source:"staff",updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+            if(error)throw error;
+            setStatus("virus-staff-status",(profile.username||"Player")+"'s Virus Effect turned on.");
+            await searchPlayers();
+          }catch(err){setStatus("virus-staff-status",err.message||"Could not update this player.",true);control.disabled=false;}
+        }));
+      }
       box.append(item);
     });
     setStatus("virus-staff-status",data.length+" matching player(s).");
