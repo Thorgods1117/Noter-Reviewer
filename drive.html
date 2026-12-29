@@ -649,6 +649,8 @@ let virusBattleState=null,virusBattleInfected=false;
 let redRunUntil=0,redRunNode=null,cinematic=null;
 let poles=[],poleKeys=new Set(),poleImpact=null,poleCool=0;
 let railGrid=new Map();
+const railDamage=new Map();
+const RAIL_BREAK_HITS=4;
 const keys=new Set();
 const width=()=>modes[mode].lanes*3.6;
 const directions=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -792,7 +794,8 @@ function sweepPoles(from,to,f){
 // The rendered rail segments and their collision shapes share endpoints.
 function registerRail(a,b){
  if(Math.hypot(...sub(b,a))<.001)return;
- const rail={a,b},size=24,pad=3.4;
+ const key=[a,b].map(p=>p.map(v=>Math.round(v*10)/10).join(',')).join('|');
+ const rail={a,b,key,damage:railDamage.get(key)||0},size=24,pad=3.4;
  for(let x=Math.floor((Math.min(a[0],b[0])-pad)/size);x<=Math.floor((Math.max(a[0],b[0])+pad)/size);x++)
   for(let z=Math.floor((Math.min(a[1],b[1])-pad)/size);z<=Math.floor((Math.max(a[1],b[1])+pad)/size);z++){
    const key=x+','+z;if(!railGrid.has(key))railGrid.set(key,[]);
@@ -803,6 +806,7 @@ function railContact(p,f){
  const key=Math.floor(p[0]/24)+','+Math.floor(p[1]/24),rails=railGrid.get(key)||[];
  const r=right(f);let best=null;
  for(const rail of rails){
+  if(rail.damage>=RAIL_BREAK_HITS)continue;
   const a=sub(rail.a,p),b=sub(rail.b,p),t=dir(rail.a,rail.b),n=right(t);
   let depth=Infinity,normal=null,separated=false;
   for(const axis of [f,r,n]){
@@ -1253,11 +1257,14 @@ function rainRoad(points,accept,railAllowed){
    const x=side*(w+.55);
    face([edge(i,side*(w-.13),.05),edge(i,side*w,.05),edge(i+1,side*w,.05),edge(i+1,side*(w-.13),.05)],0xc1c4bb);
    if(railAllowed(z)){
-    registerRail(worldEdge(i,x),worldEdge(i+1,x));
-    face([edge(i,x,.62),edge(i+1,x,.62),edge(i+1,x,.84),edge(i,x,.84)],0x89939e);
-    face([edge(i,x-.09,.84),edge(i+1,x-.09,.84),edge(i+1,x+.09,.84),edge(i,x+.09,.84)],0xa1aab2);
-    face([edge(i,x+side*.09,.62),edge(i+1,x+side*.09,.62),
-     edge(i+1,x+side*.09,.84),edge(i,x+side*.09,.84)],0x89939e);
+    const rail=registerRail(worldEdge(i,x),worldEdge(i+1,x));
+    if(rail.damage<RAIL_BREAK_HITS){
+     const railColor=rail.damage>=2?0xb45b52:rail.damage===1?0x9b8b82:0x89939e;
+     face([edge(i,x,.62),edge(i+1,x,.62),edge(i+1,x,.84),edge(i,x,.84)],railColor);
+     face([edge(i,x-.09,.84),edge(i+1,x-.09,.84),edge(i+1,x+.09,.84),edge(i,x+.09,.84)],rail.damage>=2?0xe0a16e:0xa1aab2);
+     face([edge(i,x+side*.09,.62),edge(i+1,x+side*.09,.62),
+      edge(i+1,x+side*.09,.84),edge(i,x+side*.09,.84)],railColor);
+    }
     if(a.s-lastPost>8){
      const p=edge(i,x,0);box(p[0],0,p[2],.14,.72,.14,0x6d7882);
     }
@@ -1723,7 +1730,10 @@ function update(dt){
   if(rail.hit){
    const n=rail.hit.normal,impact=Math.abs(speed)*Math.max(0,-dot(moveDir,n));
    if(cool===0&&impact>1){
-    const a=rail.hit.rail.a,b=rail.hit.rail.b,ab=sub(b,a);
+    const struckRail=rail.hit.rail;
+    struckRail.damage=Math.min(RAIL_BREAK_HITS,struckRail.damage+1);
+    railDamage.set(struckRail.key,struckRail.damage);
+    const a=struckRail.a,b=struckRail.b,ab=sub(b,a);
     const t=clamp(dot(sub(old,a),ab)/(dot(ab,ab)||1),0,1),source=plus(a,ab,t);
     if(impact>5&&damage(impact*.13,'Guardrail impact damaged the car.',
      impactLocation({p:old,d:f},n,source)))return;
