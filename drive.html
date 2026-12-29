@@ -139,7 +139,7 @@ body.drive-mobile-fullscreen #exitMobileFull{display:block}
   </div>
 </header>
 <main data-game-slug="drive">
-<header><div><h1>ROADLINE 3D</h1><small>Browser driving simulator · Game version 2.8.1</small></div><button id="pause">Pause</button></header>
+<header><div><h1>ROADLINE 3D</h1><small>Browser driving simulator · Game version 2.8.2</small></div><button id="pause">Pause</button></header>
 <section class="environment" aria-label="Driving environment">
 <b>Driving environment</b>
 <div class="bar">
@@ -650,6 +650,8 @@ let redRunUntil=0,redRunNode=null,cinematic=null;
 let poles=[],poleKeys=new Set(),poleImpact=null,poleCool=0;
 let railGrid=new Map();
 const railBends=new Map();
+const railHitCounts=new Map();
+const brokenRails=new Set();
 const keys=new Set();
 const width=()=>modes[mode].lanes*3.6;
 const directions=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -797,6 +799,8 @@ function registerRail(a,b){
  const baseA=a.slice(),baseB=b.slice(),ka=railVertexKey(baseA),kb=railVertexKey(baseB);
  const oa=railBends.get(ka)||[0,0],ob=railBends.get(kb)||[0,0];
  const key=[baseA,baseB].map(p=>railVertexKey(p)).join('|');
+ // A broken section stays absent when the road mesh is rebuilt.
+ if(brokenRails.has(key))return null;
  const rail={a:[baseA[0]+oa[0],baseA[1]+oa[1]],b:[baseB[0]+ob[0],baseB[1]+ob[1]],baseA,baseB,ka,kb,key},size=24,pad=3.4;
  for(let x=Math.floor((Math.min(a[0],b[0])-pad)/size);x<=Math.floor((Math.max(a[0],b[0])+pad)/size);x++)
   for(let z=Math.floor((Math.min(a[1],b[1])-pad)/size);z<=Math.floor((Math.max(a[1],b[1])+pad)/size);z++){
@@ -1753,11 +1757,19 @@ function update(dt){
     const struckRail=rail.hit.rail;
     const a=struckRail.a,b=struckRail.b,ab=sub(b,a);
     const t=clamp(dot(sub(old,a),ab)/(dot(ab,ab)||1),0,1),source=plus(a,ab,t);
-    bendRail(struckRail,n,clamp(impact*.035,.28,.95));
-    // Rebuild the road mesh so the guardrail's accumulated deformation is visible.
-    // railBends is retained across rebuildWorld(), so repeated hits keep adding damage.
+    const railHits=(railHitCounts.get(struckRail.key)||0)+1;
+    railHitCounts.set(struckRail.key,railHits);
+    const railBroke=railHits>=3;
+    if(railBroke){
+     brokenRails.add(struckRail.key);
+     railHitCounts.delete(struckRail.key);
+    }else{
+     bendRail(struckRail,n,clamp(impact*.035,.28,.95));
+    }
+    // Rebuild the road mesh: broken sections disappear from both rendering and collision.
+    // Damage state is retained across rebuilds so the same section stays broken.
     buildWorld();
-    if(impact>5&&damage(impact*.13,'Guardrail impact damaged the car.',
+    if(impact>5&&damage(impact*.13,railBroke?'Repeated impact broke this guardrail section.':'Guardrail impact damaged the car.',
      impactLocation({p:old,d:f},n,source)))return;
     speed*=.72;cool=.85;
    }
