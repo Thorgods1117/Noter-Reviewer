@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+<defs>
+ <radialGradient id="core"><stop stop-color="#fff"/><stop offset=".18" stop-color="#c8a6ff"/><stop offset=".42" stop-color="#7200ff"/><stop offset=".72" stop-color="#171020"/><stop offset="1" stop-color="#050409"/></radialGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".28" stop-color="#aeb3c2"/><stop offset=".55" stop-color="#252632"/><stop offset=".78" stop-color="#f5f6ff"/><stop offset="1" stop-color="#686b7c"/></linearGradient>
+ <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4d9ff"/><stop offset=".35" stop-color="#a600ff"/><stop offset=".7" stop-color="#4b00b8"/><stop offset="1" stop-color="#17002f"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="150" cy="150" r="145" fill="#6c00ff" opacity=".18" filter="url(#glow)"/>
+<g transform="translate(150 150)">
+ <g id="blade">
+  <path d="M-24 -30 L-58 -119 L-26 -101 L-5 -145 L21 -110 L58 -126 L45 -75 L79 -48 L42 -31 L31 4 L0 -18 L-28 9 Z" fill="url(#silver)" stroke="#08070d" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M-21 -43 L-48 -106 L-23 -88 L-4 -128 L16 -91 L43 -107 L31 -66 L60 -48 L28 -36 L13 -4 L-3 -27 Z" fill="url(#violet)" stroke="#d8aaff" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M-5 -33 L-12 -91 L4 -66 L20 -93 L15 -42 L30 -23 L5 -15 Z" fill="#090711" stroke="#c9a0ff" stroke-width="2"/>
+ </g>
+ <use href="#blade" transform="rotate(45)"/><use href="#blade" transform="rotate(90)"/><use href="#blade" transform="rotate(135)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(225)"/><use href="#blade" transform="rotate(270)"/><use href="#blade" transform="rotate(315)"/>
+ <circle r="67" fill="#0a0712" stroke="url(#silver)" stroke-width="12"/><circle r="53" fill="url(#core)" stroke="#a94cff" stroke-width="5"/>
+ <path d="M0 -43 L12 -15 L42 -12 L20 8 L26 39 L0 23 L-26 39 L-20 8 L-42 -12 L-12 -15 Z" fill="url(#violet)" stroke="#f1d8ff" stroke-width="3" stroke-linejoin="round" filter="url(#glow)"/>
+ <circle r="12" fill="#fff" stroke="#9c40ff" stroke-width="5"/>
+</g></svg>
