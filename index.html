@@ -15,6 +15,7 @@
   <script defer src="preferences.js?v=20.25.10-virus-chip-glitch-border"></script>
   <script defer src="app.js?v=20.26.3"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
+  <script defer src="virus-controls.js?v=20.25.10-home-request-form"></script>
 
   <style>
     #staff-analytics-link[hidden]{display:none!important}
@@ -165,6 +166,33 @@
       </div>
     </section>
 
+
+
+    <section class="settings-card" id="virus-effect-panel" aria-labelledby="virus-effect-title">
+      <div class="settings-card-heading"><div><p class="eyebrow">ARCADE STATUS</p><h2 id="virus-effect-title">Virus Effect</h2></div><span class="settings-pill" id="virus-effect-state">CHECKING...</span></div>
+      <div id="virus-player-panel" class="hidden">
+        <p class="settings-help" id="virus-player-explanation">Your account has the Virus Effect. You can request staff removal here.</p>
+        <form id="virus-removal-form" class="settings-form">
+          <label for="virus-removal-message">Removal request (optional explanation)</label>
+          <textarea id="virus-removal-message" maxlength="500" rows="3" placeholder="Explain why you'd like the effect removed..."></textarea>
+          <button class="secondary-button" type="submit">REQUEST REMOVAL</button>
+        </form>
+        <p id="virus-player-status" class="settings-status" role="status" aria-live="polite"></p>
+        <div id="virus-player-requests"></div>
+      </div>
+      <div id="virus-staff-panel" class="hidden">
+        <p class="settings-help">Owners and admins can apply or remove the cosmetic effect for individual accounts and review removal requests.</p>
+        <div class="settings-inline">
+          <input id="virus-user-search" type="search" maxlength="20" placeholder="Search username...">
+          <button id="virus-user-search-button" class="secondary-button" type="button">SEARCH PLAYERS</button>
+        </div>
+        <div id="virus-user-results" class="visited-games"><p class="settings-help">Search for a player to manage their effect.</p></div>
+        <h3>Removal requests</h3>
+        <div id="virus-request-queue" class="visited-games"><p class="settings-help">Loading requests...</p></div>
+        <p id="virus-staff-status" class="settings-status" role="status" aria-live="polite"></p>
+      </div>
+      <div id="virus-inactive-panel" class="hidden"><p class="settings-help">Your account does not currently have the Virus Effect. Sign in and an active effect will show the removal form here.</p></div>
+    </section>
 
     <section id="activity-section" class="feature-section arcade-activity-section" aria-labelledby="activity-title">
       <div class="section-heading"><div><p class="eyebrow">YOUR ARCADE STATS</p><h2 id="activity-title">Your activity <span class="count">✦</span></h2></div><p class="academic-description">Your personal daily streak and monthly recap.</p></div>
