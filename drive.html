@@ -801,6 +801,7 @@ function registerRail(a,b){
    const key=x+','+z;if(!railGrid.has(key))railGrid.set(key,[]);
    railGrid.get(key).push(rail);
   }
+ return rail;
 }
 function railContact(p,f){
  const key=Math.floor(p[0]/24)+','+Math.floor(p[1]/24),rails=railGrid.get(key)||[];
