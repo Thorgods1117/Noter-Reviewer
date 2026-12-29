@@ -117,10 +117,11 @@
     /* Full-width horizontal red scanlines, like the reference site's sweeping interface lines. */
     html.arcade-virus-active body::before {
       content:"";position:fixed;inset:0;z-index:99989;pointer-events:none;
-      opacity:.2;
+      opacity:.42;
       background:
-        repeating-linear-gradient(0deg,rgba(70,178,255,.28) 0 1px,transparent 1px 7px);
-      background-size:100% 28px;
+        repeating-linear-gradient(0deg,rgba(255,38,65,.52) 0 1px,transparent 1px 6px),
+        repeating-linear-gradient(0deg,rgba(70,205,255,.42) 0 1px,transparent 1px 12px);
+      background-size:100% 28px,100% 28px;
       animation:arcade-virus-horizontal-lines 2.8s linear infinite;
     }
     @keyframes arcade-virus-horizontal-lines {
