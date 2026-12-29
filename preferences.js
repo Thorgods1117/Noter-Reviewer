@@ -295,4 +295,12 @@
     playNotificationSound, playUiSound,
     isAlfredEnabled: () => getPreferences().alfredEnabled !== false
   };
+
+  // Load staff-requested Virus fights on every page that uses shared preferences.
+  // The homepage already includes it directly, so avoid loading a duplicate instance.
+  if (!document.querySelector('script[src*="virus-home-battle.js"]')) {
+    const fightScript = document.createElement("script");
+    fightScript.src = "virus-home-battle.js?v=20.25.10-any-page-fight";
+    document.head.append(fightScript);
+  }
 })();
