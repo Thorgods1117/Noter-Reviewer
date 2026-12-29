@@ -196,6 +196,8 @@
       svg.innerHTML = '<defs><radialGradient id="' + uid + '-coin" cx="30%" cy="22%" r="78%"><stop stop-color="#fff0a8"/><stop offset=".45" stop-color="#f4c65e"/><stop offset="1" stop-color="#a66a20"/></radialGradient><filter id="' + uid + '-shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter></defs><ellipse cx="81" cy="139" rx="48" ry="8" fill="#000" opacity=".4" filter="url(#' + uid + '-shadow)"/><circle cx="80" cy="78" r="60" fill="#a66a20" stroke="#ffe7a0" stroke-width="3"/><circle cx="80" cy="75" r="53" fill="url(#' + uid + '-coin)" stroke="#fff0b8" stroke-width="2"/><circle cx="80" cy="75" r="43" fill="none" stroke="#b17b2e" stroke-width="2"/><text x="80" y="96" text-anchor="middle" font-family="Georgia,serif" font-size="61" font-weight="700" fill="#9a641e">¢</text></svg>';
     } else if (kind === "drive") {
       svg.innerHTML = '<defs><linearGradient id="' + uid + '-road" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#53677e"/><stop offset="1" stop-color="#182638"/></linearGradient><filter id="' + uid + '-shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs><ellipse cx="80" cy="137" rx="55" ry="8" fill="#000" opacity=".38" filter="url(#' + uid + '-shadow)"/><path d="M80 18 20 138h120Z" fill="url(#' + uid + '-road)" stroke="#8fa8c1" stroke-width="2"/><path d="M80 30v20m0 15v20m0 15v20" stroke="#f4d77b" stroke-width="5" stroke-linecap="round"/><path d="M42 99h76l10 24H32Z" fill="#36b8e8" stroke="#d9f5ff" stroke-width="3"/><path d="m54 99 9-19h34l9 19" fill="#b9e9f8" stroke="#d9f5ff" stroke-width="3"/><circle cx="49" cy="124" r="8" fill="#101822" stroke="#cbd5e1" stroke-width="3"/><circle cx="111" cy="124" r="8" fill="#101822" stroke="#cbd5e1" stroke-width="3"/></svg>';
+    } else if (kind === "beyblade") {
+      svg.innerHTML = '<defs><radialGradient id="' + uid + '-metal"><stop stop-color="#fff"/><stop offset=".45" stop-color="#aab7c8"/><stop offset="1" stop-color="#334155"/></radialGradient><filter id="' + uid + '-glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="80" cy="80" r="58" fill="#172232" stroke="#f45a70" stroke-width="5"/><path d="M80 16 96 52 135 45 111 78 137 109 97 105 80 144 62 105 23 109 49 78 25 45 64 52Z" fill="url(#' + uid + '-metal)" stroke="#f8d8df" stroke-width="3" filter="url(#' + uid + '-glow)"/><circle cx="80" cy="80" r="19" fill="#111827" stroke="#ff647d" stroke-width="5"/><circle cx="80" cy="80" r="7" fill="#fff"/>';
     } else {
       svg.innerHTML = '<defs><radialGradient id="' + uid + '-ball" cx="30%" cy="22%" r="78%"><stop stop-color="#667386"/><stop offset=".3" stop-color="#202b3c"/><stop offset=".72" stop-color="#070b12"/><stop offset="1" stop-color="#000"/></radialGradient><radialGradient id="' + uid + '-gloss"><stop stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="' + uid + '-shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter></defs><ellipse cx="82" cy="139" rx="48" ry="8" fill="#03060b" opacity=".6" filter="url(#' + uid + '-shadow)"/><circle cx="80" cy="76" r="59" fill="url(#' + uid + '-ball)" stroke="#9aa8b9" stroke-width="2"/><ellipse cx="58" cy="45" rx="35" ry="24" fill="url(#' + uid + '-gloss)" transform="rotate(-28 58 45)"/><circle cx="80" cy="78" r="25" fill="#f4f5f7" stroke="#cbd2dc" stroke-width="2"/><text x="80" y="91" text-anchor="middle" font-family="Arial,sans-serif" font-size="39" font-weight="900" fill="#080b11">8</text><path d="M36 112c15 15 41 23 66 12" fill="none" stroke="#6b7788" stroke-width="2" opacity=".45"/></svg>';
     }
@@ -305,7 +307,8 @@
       {slug:"chess",name:"Chess",href:"chess.html",artwork:"pawn",genre:"STRATEGY · MULTIPLAYER"},
       {slug:"dice",name:"Dice",href:"dice.html",artwork:"dice",genre:"CHANCE · DICE ROLLER"},
       {slug:"coin-flip",name:"Coin Flip",href:"coin-flip.html",artwork:"coin",genre:"COIN TOSS · HEADS OR TAILS"},
-      {slug:"drive",name:"Drive",displayName:"Roadline 3D",href:"drive.html",artwork:"drive",genre:"3D DRIVING · SIMULATOR"}
+      {slug:"drive",name:"Drive",displayName:"Roadline 3D",href:"drive.html",artwork:"drive",genre:"3D DRIVING · SIMULATOR"},
+      {slug:"beyblade",name:"Beyblade",href:"beyblade.html",artwork:"beyblade",genre:"BATTLE · MULTIPLAYER"}
     ];
     originals.forEach(original => {
       const count = counts.get("original:" + original.slug)?.size || 0;
@@ -403,7 +406,8 @@
       {name:"Pool",href:"poker.html",artwork:"eight-ball",genre:"BILLIARDS · PLAY NOW"},
       {name:"Dice",href:"dice.html",artwork:"dice",genre:"CHANCE · DICE ROLLER"},
       {name:"Coin Flip",href:"coin-flip.html",artwork:"coin",genre:"COIN TOSS · HEADS OR TAILS"},
-      {name:"Drive",displayName:"Roadline 3D",href:"drive.html",artwork:"drive",genre:"3D DRIVING · SIMULATOR"}
+      {name:"Drive",displayName:"Roadline 3D",href:"drive.html",artwork:"drive",genre:"3D DRIVING · SIMULATOR"},
+      {name:"Beyblade",href:"beyblade.html",artwork:"beyblade",genre:"BATTLE · MULTIPLAYER"}
     ];
     originals.forEach((original, index) => {
       const matchesName = original.name.toLowerCase().includes(term);
