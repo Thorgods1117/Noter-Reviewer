@@ -38,7 +38,7 @@
     <div class="avf-card">
       <div class="avf-kicker">ARCADE SECURITY ENCOUNTER · STAFF RESTART</div>
       <h2 id="avf-title">Alfred vs. the Virus</h2>
-      <p>The Virus has returned with <strong>200 health</strong>. Help Alfred contain it. Winning removes the Virus Effect; losing leaves it active.</p>
+      <p>The Virus has returned with <strong>150 health</strong>. Help Alfred contain it. Winning removes the Virus Effect; losing leaves it active.</p>
       <div class="avf-health">
         <div><strong>ALFRED</strong><div class="avf-track"><span id="avf-alfred-bar"></span></div><small id="avf-alfred-text">100 / 100</small></div>
         <div><strong>VIRUS</strong><div class="avf-track"><span id="avf-virus-bar"></span></div><small id="avf-virus-text">200 / 200</small></div>
@@ -57,9 +57,9 @@
   function render() {
     if (!battle) return;
     $("avf-alfred-bar").style.width = battle.alfred + "%";
-    $("avf-virus-bar").style.width = (battle.virus / 2) + "%";
+    $("avf-virus-bar").style.width = (battle.virus / 1.5) + "%";
     $("avf-alfred-text").textContent = battle.alfred + " / 100";
-    $("avf-virus-text").textContent = battle.virus + " / 200";
+    $("avf-virus-text").textContent = battle.virus + " / 150";
   }
   function lockButtons(value) {
     modal.querySelectorAll("[data-avf]").forEach(button => button.disabled = value);
@@ -148,7 +148,7 @@
   function startFight(timestamp) {
     if (modal.hidden === false || activeRequest === timestamp) return;
     activeRequest = timestamp;
-    battle = { alfred: 100, virus: 200, scanned: false, firewall: false, repairs: 0, cleanUses: 0, finished: false };
+    battle = { alfred: 100, virus: 150, scanned: false, firewall: false, repairs: 0, cleanUses: 0, finished: false };
     $("avf-actions").innerHTML = '<button type="button" data-avf="scan">SCAN SCRIPT</button><button type="button" data-avf="clean">CLEAN SCRIPT</button><button type="button" data-avf="repair">REPAIR SCRIPT</button><button type="button" data-avf="firewall">FIREWALL SCRIPT</button>';
     $("avf-log").textContent = "A staff member has restarted the encounter. Choose a script category.";
     render(); lockButtons(false); modal.hidden = false;
