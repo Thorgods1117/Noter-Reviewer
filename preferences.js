@@ -179,7 +179,7 @@
   virusChipLayer.setAttribute("aria-hidden","true");
   virusChipLayer.innerHTML=Array.from({length:5},(_,i)=>{
     const left=5+Math.random()*82,top=7+Math.random()*78;
-    const width=7+Math.random()*10,height=5+Math.random()*8;
+    const width=12+Math.random()*13,height=9+Math.random()*10;
     const duration=24+Math.random()*18,delay=-(Math.random()*duration);
     return '<i class="arcade-virus-chip" style="left:'+left+'%;top:'+top+'%;width:'+width+'vw;height:'+height+'vh;animation-duration:'+duration+'s;animation-delay:'+delay+'s"></i>';
   }).join("");
@@ -187,7 +187,7 @@
   virusChipStyle.textContent=`
     #arcade-virus-chip-layer{position:fixed;inset:0;z-index:99991;pointer-events:none;overflow:hidden;visibility:hidden}
     html.arcade-virus-active #arcade-virus-chip-layer{visibility:visible}
-    .arcade-virus-chip{position:absolute;display:block;opacity:0;background:rgba(5,7,10,.94);clip-path:polygon(0 8%,72% 0,100% 28%,87% 61%,96% 100%,25% 88%,8% 100%);filter:drop-shadow(1px 0 #ff304f) drop-shadow(-1px 0 #42bfff) drop-shadow(0 0 4px rgba(255,45,70,.9));animation-name:arcade-virus-chip-drop;animation-timing-function:steps(1,end);animation-iteration-count:infinite}
+    .arcade-virus-chip{position:absolute;display:block;opacity:0;background:rgba(5,7,10,.94);clip-path:polygon(0 8%,72% 0,100% 28%,87% 61%,96% 100%,25% 88%,8% 100%);filter:drop-shadow(2px 0 #ff173d) drop-shadow(-2px 0 #20cfff) drop-shadow(0 0 3px #ff173d) drop-shadow(0 0 9px rgba(255,23,61,.98)) drop-shadow(0 0 14px rgba(32,207,255,.72));animation-name:arcade-virus-chip-drop;animation-timing-function:steps(1,end);animation-iteration-count:infinite}
     @keyframes arcade-virus-chip-drop{0%,.7%,100%{opacity:0;transform:translate(0,0)}.25%,.55%{opacity:.96;transform:translate(2px,-1px)}}
     @media(prefers-reduced-motion:reduce){.arcade-virus-chip{animation:none!important;opacity:0!important}}
   `;
