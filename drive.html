@@ -1985,6 +1985,7 @@ function drawVirusHouseGlitches(cam){
  }
 }
 function draw(){
+ if(document.documentElement.classList.contains("arcade-virus-active")&&virusHouses.length)buildWorld();
  const here=playerPos,ax=Math.round(here[0]/GRID)*GRID,az=Math.round(here[1]/GRID)*GRID;
  if(ax!==anchorX||az!==anchorZ){anchorX=ax;anchorZ=az;buildWorld()}
  const cam=camera(),theme=environmentTheme(),fog=rgb(theme.fog);
