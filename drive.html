@@ -195,7 +195,7 @@ body.drive-mobile-fullscreen #exitMobileFull{display:block}
   </div>
   <div class="virus-fighters">
    <div><strong>ALFRED</strong><div class="virus-hp"><span id="alfredHpBar"></span></div><small id="alfredHpText">100 / 100</small></div>
-   <div><strong>VIRUS</strong><div class="virus-hp virus-hp-enemy"><span id="virusHpBar"></span></div><small id="virusHpText">100 / 100</small></div>
+   <div><strong>VIRUS</strong><div class="virus-hp virus-hp-enemy"><span id="virusHpBar"></span></div><small id="virusHpText">200 / 200</small></div>
   </div>
   <p id="virusBattleLog" aria-live="polite">Choose a script category for Alfred.</p>
   <div id="virusScriptChoices" class="virus-script-choices">
@@ -1314,6 +1314,7 @@ function distanceToRoadSegment(p,a,b){
  return Math.hypot(p[0]-(a[0]+dx*t),p[1]-(a[1]+dz*t));
 }
 function drawRainVirusHouses(roadPoints){
+ if(document.documentElement.classList.contains("arcade-virus-active"))return;
  const used=new Set();
  for(let i=15;i<roadPoints.length;i+=29){
   const p=roadPoints[i],seed=Math.floor(p[0]*7+p[1]*13);
@@ -1333,13 +1334,14 @@ function drawRainVirusHouses(roadPoints){
  }
 }
 function virusHouseAt(p){
+ if(document.documentElement.classList.contains("arcade-virus-active"))return null;
  // Trigger only when the car reaches the house footprint.
  return virusHouses.find(h=>!visitedVirusHouses.has(h.key)&&Math.hypot(p[0]-h.x,p[1]-h.z)<8.0);
 }
 function renderVirusBattle(){
  const s=virusBattleState;if(!s)return;
- $("alfredHpBar").style.width=s.alfred+"%";$("virusHpBar").style.width=s.virus+"%";
- $("alfredHpText").textContent=s.alfred+" / 100";$("virusHpText").textContent=s.virus+" / 100";
+ $("alfredHpBar").style.width=s.alfred+"%";$("virusHpBar").style.width=(s.virus/2)+"%";
+ $("alfredHpText").textContent=s.alfred+" / 100";$("virusHpText").textContent=s.virus+" / 200";
 }
 const virusWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function playVirusScriptAnimation(script){
@@ -1399,10 +1401,10 @@ async function virusTurn(script){
  s.busy=true;
  const choices=[...$("virusScriptChoices").querySelectorAll("button")];choices.forEach(b=>b.disabled=true);
  let message="";
- if(script==="scan"){s.virus=Math.max(0,s.virus-9);s.scan=true;message="Scan Script found a weakness and marked the Virus for the next Clean Script.";}
- else if(script==="clean"){const damage=s.scan?38:25;s.virus=Math.max(0,s.virus-damage);s.scan=false;message="Clean Script removed "+damage+" points of simulated virus health.";}
+ if(script==="scan"){s.virus=Math.max(0,s.virus-12);s.scan=true;message="Scan Script found a weakness and marked the Virus for the next Clean Script.";}
+ else if(script==="clean"){s.cleanUses++;const base=Math.max(7,Math.round(40*Math.pow(.78,s.cleanUses-1))),damage=s.scan?Math.round(base*1.35):base;s.virus=Math.max(0,s.virus-damage);s.scan=false;message="Clean Script removed "+damage+" points of simulated virus health. Its damage decreases with each use.";}
  else if(script==="repair"){const before=s.alfred;s.alfred=Math.min(100,s.alfred+23);s.repairUses++;message="Repair Script restored "+(s.alfred-before)+" points of Alfred health.";}
- else if(script==="firewall"){s.firewall=true;s.virus=Math.max(0,s.virus-7);message="Firewall Script weakened the Virus and prepared a protective barrier.";}
+ else if(script==="firewall"){s.firewall=true;s.virus=Math.max(0,s.virus-9);message="Firewall Script weakened the Virus and prepared a protective barrier.";}
  await playVirusScriptAnimation(script);
  renderVirusBattle();
  if(s.virus<=0){$("virusBattleLog").textContent=message+" Alfred cleared the Virus.";s.busy=false;endVirusBattle(true);return;}
@@ -1417,7 +1419,7 @@ async function virusTurn(script){
 function openVirusBattle(house){
  if(!house||virusBattleState)return;
  visitedVirusHouses.add(house.key);running=false;keys.clear();releaseLook();
- virusBattleState={alfred:100,virus:100,scan:false,firewall:false,repairUses:0,finished:false,busy:false};
+ virusBattleState={alfred:100,virus:200,scan:false,firewall:false,repairUses:0,cleanUses:0,finished:false,busy:false};
  $("virusBattle").hidden=false;$("virusScriptChoices").hidden=false;$("virusBattleContinue").hidden=true;
  $("virusCodePacket").className="virus-code-packet";$("virusCodeText").textContent="";$("virusAttackPacket").className="virus-attack-packet";$("virusAttackCode").textContent="";virusBattleInfected=false;
  $("virusAlfredFighter").className="virus-fighter virus-fighter-alfred";
