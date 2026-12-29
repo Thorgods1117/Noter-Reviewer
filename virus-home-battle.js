@@ -41,7 +41,7 @@
       <p>The Virus has returned with <strong>150 health</strong>. Help Alfred contain it. Winning removes the Virus Effect; losing leaves it active.</p>
       <div class="avf-health">
         <div><strong>ALFRED</strong><div class="avf-track"><span id="avf-alfred-bar"></span></div><small id="avf-alfred-text">100 / 100</small></div>
-        <div><strong>VIRUS</strong><div class="avf-track"><span id="avf-virus-bar"></span></div><small id="avf-virus-text">200 / 200</small></div>
+        <div><strong>VIRUS</strong><div class="avf-track"><span id="avf-virus-bar"></span></div><small id="avf-virus-text">150 / 150</small></div>
       </div>
       <p id="avf-log" aria-live="polite">Choose a script to begin the fight.</p>
       <div class="avf-actions" id="avf-actions">
