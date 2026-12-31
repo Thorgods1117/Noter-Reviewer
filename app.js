@@ -877,16 +877,23 @@
 
   async function maybeShowMonthlyRecap(client,session) {
     const now=new Date(),tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
-    if(tomorrow.getMonth()===now.getMonth())return;
+    const monthEnded=tomorrow.getMonth()!==now.getMonth();
+    const {data:profile}=await client.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+    const isOwner=profile?.role==="owner";
+    const button=$("monthly-recap-open");
+    if(button && (monthEnded||isOwner)){
+      button.classList.remove("hidden");
+      button.textContent=isOwner&&!monthEnded?"PREVIEW CURRENT WRAPPED ↗":"VIEW MY MONTHLY RECAP ↗";
+      button.onclick=()=>openMonthlyRecap(client,session,now.getFullYear(),now.getMonth()+1,"arcade-wrapped-seen-"+now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"),{preview:isOwner&&!monthEnded});
+    }
+    if(!monthEnded||!button)return;
     const monthKey="arcade-wrapped-seen-"+now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
     let seen=false;try{seen=localStorage.getItem(monthKey)==="yes";}catch(_){}
-    const button=$("monthly-recap-open");
-    if(button){button.classList.remove("hidden");button.onclick=()=>openMonthlyRecap(client,session,now.getFullYear(),now.getMonth()+1,monthKey);}
     if(seen)return;
     await openMonthlyRecap(client,session,now.getFullYear(),now.getMonth()+1,monthKey);
   }
 
-  async function openMonthlyRecap(client,session,year,month,monthKey) {
+  async function openMonthlyRecap(client,session,year,month,monthKey,options={}) {
     if(document.getElementById("arcade-wrapped-backdrop"))return;
     const {data,error}=await client.rpc("get_my_arcade_monthly_recap",{p_year:year,p_month:month});
     if(error){console.warn("Monthly recap unavailable:",error.message);return;}
@@ -894,6 +901,11 @@
     if(!stats)return;
     const minutes=Math.floor((Number(stats.play_seconds)||0)/60);
     const hours=Math.floor(minutes/60),remaining=minutes%60;
+    const {data:profile}=await client.from("profiles").select("username,avatar_url").eq("id",session.user.id).maybeSingle();
+    const monthStart=new Date(year,month-1,1).toISOString(),monthEnd=new Date(year,month,1).toISOString();
+    const {data:quotes,error:quotesError}=await client.from("chat_messages").select("content,created_at").eq("sender_id",session.user.id).gte("created_at",monthStart).lt("created_at",monthEnd).order("created_at",{ascending:false}).limit(3);
+    if(quotesError)console.warn("Could not load your Wrapped message highlights:",quotesError.message);
+    const gameImages=(games||[]).map(row=>({name:getName(row),url:String(field(row,["Game Preview","Game Preview URL","Preview Image","Preview URL","game_preview","preview_url"])||"").trim()})).filter(item=>item.url).slice(0,3);
     const slides=[
       {label:"YOUR ARCADE RECAP",title:"YOUR MONTH.<br>YOUR HIGHLIGHTS.",value:"✦",caption:"Here’s what you got up to on ARCADE in "+new Date(year,month-1,1).toLocaleString(undefined,{month:"long",year:"numeric"})+"."},
       {label:"TIME PLAYED",title:"YOU SPENT",value:hours?hours+"h "+remaining+"m":minutes+"m",caption:"of active game time. Only time with a game page visible is counted."},
@@ -901,13 +913,16 @@
       {label:"GAMES STARTED",title:"YOU PRESSED PLAY",value:Number(stats.games_started)||0,caption:"tracked game sessions started this month."},
       {label:"LONGEST SESSION",title:"YOUR LONGEST RUN",value:formatActivityTime(stats.longest_session_seconds),caption:"was your longest continuous active game session."},
       {label:"DAILY STREAK",title:"CONSISTENCY COUNTS",value:(Number(stats.best_streak)||0)+" days",caption:"was your longest streak during the month."},
-      {label:"COMMUNITY",title:"YOU HAD A VOICE",value:Number(stats.messages_sent)||0,caption:"community messages sent this month. Thanks for being part of ARCADE."}
+      {label:"COMMUNITY",title:"YOU HAD A VOICE",value:Number(stats.messages_sent)||0,caption:"community messages sent this month. Thanks for being part of ARCADE."},
+      {label:"YOUR PROFILE",title:(profile?.username||"PLAYER").toUpperCase(),value:"",caption:"Your ARCADE profile picture and the games that were part of your month.",profileImage:profile?.avatar_url||""},
+      ...gameImages.map(item=>({label:"FROM THE GAME LIBRARY",title:item.name,value:"",caption:"A game from the ARCADE collection.",image:item.url})),
+      ...(quotes||[]).filter(item=>String(item.content||"").trim()).map(item=>({label:"YOU SAID",title:"A COMMUNITY MOMENT",value:"",caption:"“"+String(item.content).trim().slice(0,180)+"”"}))
     ];
     let current=0;
     const backdrop=document.createElement("div");backdrop.id="arcade-wrapped-backdrop";backdrop.className="arcade-wrapped-backdrop";
-    backdrop.innerHTML='<section class="arcade-wrapped-card" role="dialog" aria-modal="true" aria-label="Your monthly Arcade recap"><div><div class="arcade-wrapped-kicker" id="wrapped-label"></div><div class="arcade-wrapped-progress"><span id="wrapped-progress"></span></div><h2 id="wrapped-title"></h2><div class="arcade-wrapped-value" id="wrapped-value"></div><p class="arcade-wrapped-caption" id="wrapped-caption"></p></div><div class="arcade-wrapped-actions"><button type="button" class="secondary-button" id="wrapped-close">CLOSE</button><button type="button" class="hero-button" id="wrapped-next">PLAY RECAP →</button></div></section>';
+    backdrop.innerHTML='<section class="arcade-wrapped-card" role="dialog" aria-modal="true" aria-label="Your monthly Arcade recap"><div><div class="arcade-wrapped-kicker" id="wrapped-label"></div><div class="arcade-wrapped-progress"><span id="wrapped-progress"></span></div><h2 id="wrapped-title"></h2><div class="arcade-wrapped-value" id="wrapped-value"></div><div class="wrapped-visuals" id="wrapped-visuals"></div><p class="arcade-wrapped-caption" id="wrapped-caption"></p></div><div class="arcade-wrapped-actions"><button type="button" class="secondary-button" id="wrapped-close">CLOSE</button><button type="button" class="hero-button" id="wrapped-next">PLAY RECAP →</button></div></section>';
     document.body.append(backdrop);
-    const show=()=>{const slide=slides[current];$("wrapped-label").textContent=slide.label;$("wrapped-title").innerHTML=slide.title;$("wrapped-value").textContent=slide.value;$("wrapped-caption").textContent=slide.caption;$("wrapped-progress").style.width=((current+1)/slides.length*100)+"%";$("wrapped-next").textContent=current===slides.length-1?"FINISH ↗":"NEXT →";};
+    const show=()=>{const slide=slides[current];$("wrapped-label").textContent=slide.label;$("wrapped-title").innerHTML=slide.title;$("wrapped-value").textContent=slide.value;$("wrapped-caption").textContent=slide.caption;const visuals=$("wrapped-visuals");visuals.replaceChildren();const addImage=(src,alt,cls)=>{if(!src)return;const img=document.createElement("img");img.src=src;img.alt=alt;img.className=cls;img.loading="lazy";img.onerror=()=>img.remove();visuals.append(img);};if(slide.profileImage)addImage(slide.profileImage,"Your profile picture","wrapped-profile-image");if(slide.image)addImage(slide.image,slide.title,"wrapped-game-image");if(slide.label==="YOUR PROFILE")gameImages.forEach(item=>addImage(item.url,item.name,"wrapped-game-thumb"));$("wrapped-progress").style.width=((current+1)/slides.length*100)+"%";$("wrapped-next").textContent=current===slides.length-1?"FINISH ↗":"NEXT →";};
     const close=()=>{try{localStorage.setItem(monthKey,"yes");}catch(_){}backdrop.remove();};
     $("wrapped-close").addEventListener("click",close);
     $("wrapped-next").addEventListener("click",()=>{if(current<slides.length-1){current++;show();}else close();});
