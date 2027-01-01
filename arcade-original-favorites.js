@@ -3,8 +3,8 @@
   const main = document.querySelector("[data-game-slug]");
   const slug = main?.dataset.gameSlug;
   if (!slug) return;
-  const intro = main.querySelector(".chess-intro,.random-game-intro,.bey-head") || main.querySelector("section");
-  const heading = intro?.querySelector("h1");
+  const heading = main.querySelector("h1");
+  const intro = heading?.closest(".chess-intro,.random-game-intro,.bey-head") || heading?.parentElement;
   if (!intro || !heading) return;
 
   const style = document.createElement("style");
