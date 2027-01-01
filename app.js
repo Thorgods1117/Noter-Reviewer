@@ -246,8 +246,27 @@
     const uniqueGames = new Map(games.map(row => [String(row.id), row]));
     const rows = [...ids].map(id => uniqueGames.get(id)).filter(Boolean);
     rows.forEach((row, index) => favoritesGrid.append(makeCard(row, index)));
+    const originalResult = await supabaseClient.from("arcade_original_favorites")
+      .select("game_slug").eq("user_id", user.id);
+    if (originalResult.error) {
+      console.warn("Could not load Arcade Original favorites:", originalResult.error.message);
+    } else if (renderSequence === favoritesRenderSequence) {
+      const originalCatalog = [
+        {slug:"chess",name:"Chess",href:"chess.html",artwork:"pawn",genre:"STRATEGY · MULTIPLAYER"},
+        {slug:"pool",name:"Pool",href:"poker.html",artwork:"pool",genre:"CUE SPORTS · MULTIPLAYER"},
+        {slug:"dice",name:"Dice",href:"dice.html",artwork:"dice",genre:"CHANCE · DICE ROLLER"},
+        {slug:"coin-flip",name:"Coin Flip",href:"coin-flip.html",artwork:"coin",genre:"COIN TOSS · HEADS OR TAILS"},
+        {slug:"drive",name:"Drive",displayName:"Roadline 3D",href:"drive.html",artwork:"drive",genre:"3D DRIVING · SIMULATOR"},
+        {slug:"beyblade",name:"Beyblade",href:"beyblade.html",artwork:"beyblade",genre:"BATTLE · MULTIPLAYER"}
+      ];
+      const originalsBySlug = new Map(originalCatalog.map(item => [item.slug,item]));
+      (originalResult.data || []).forEach(item => {
+        const original = originalsBySlug.get(item.game_slug);
+        if (original) favoritesGrid.append(makeOriginalPopularCard(original));
+      });
+    }
     const emptyFavorites = $("favorites-empty");
-    if (emptyFavorites) emptyFavorites.classList.toggle("hidden", rows.length > 0);
+    if (emptyFavorites) emptyFavorites.classList.toggle("hidden", favoritesGrid.children.length > 0);
   }
 
   function makeOriginalPopularCard(original) {
