@@ -253,7 +253,7 @@
     } else if (renderSequence === favoritesRenderSequence) {
       const originalCatalog = [
         {slug:"chess",name:"Chess",href:"chess.html",artwork:"pawn",genre:"STRATEGY · MULTIPLAYER"},
-        {slug:"pool",name:"Pool",href:"poker.html",artwork:"pool",genre:"CUE SPORTS · MULTIPLAYER"},
+        {slug:"pool",name:"Pool",href:"poker.html",artwork:"eight-ball",genre:"CUE SPORTS · MULTIPLAYER"},
         {slug:"dice",name:"Dice",href:"dice.html",artwork:"dice",genre:"CHANCE · DICE ROLLER"},
         {slug:"coin-flip",name:"Coin Flip",href:"coin-flip.html",artwork:"coin",genre:"COIN TOSS · HEADS OR TAILS"},
         {slug:"drive",name:"Drive",displayName:"Roadline 3D",href:"drive.html",artwork:"drive",genre:"3D DRIVING · SIMULATOR"},
