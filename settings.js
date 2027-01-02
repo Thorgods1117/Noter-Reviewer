@@ -123,7 +123,7 @@
       }
       $("account-email").textContent = currentUser.email || "Email unavailable";
       $("recovery-email").value = currentUser.email || "";
-      const { data, error } = await client.from("profiles").select("username,avatar_url,role,created_at,is_profile_public,profile_description,show_play_activity,allow_friend_requests").eq("id", currentUser.id).maybeSingle();
+      const { data, error } = await client.from("profiles").select("username,avatar_url,role,created_at,is_profile_public,profile_description,show_play_activity,allow_friend_requests,seasonal_effects_enabled,birthday_month,birthday_day,birthday_celebration_public").eq("id", currentUser.id).maybeSingle();
       if (error) status(accountStatus, "Could not load your profile: " + error.message, true);
       else {
         currentProfileData = data || {};
@@ -136,6 +136,10 @@
         $("profile-description").value = data?.profile_description || "";
         $("show-play-activity").checked = data?.show_play_activity === true;
         $("allow-friend-requests").checked = data?.allow_friend_requests !== false;
+        $("seasonal-effects-enabled").checked = data?.seasonal_effects_enabled !== false;
+        $("birthday-month").value = data?.birthday_month ? String(data.birthday_month) : "";
+        $("birthday-day").value = data?.birthday_day ? String(data.birthday_day) : "";
+        $("birthday-public").checked = data?.birthday_celebration_public === true;
       }
       const {data:streakPrefs,error:streakPrefsError}=await client.from("arcade_streak_progress").select("black_hole").eq("user_id",currentUser.id).maybeSingle();
       const holeSelect=$("streak-hole-theme");
@@ -252,6 +256,36 @@
         status(accountStatus,toggle.checked?"Other players can send you friend requests.":"New friend requests are now turned off.");
       }catch(error){toggle.checked=!toggle.checked;status(accountStatus,error.message||"Could not update friend request setting.",true);}
       finally{toggle.disabled=false;}
+    });
+
+    $("seasonal-effects-enabled").addEventListener("change",async event=>{
+      if(!currentUser) return;
+      const toggle=event.target; toggle.disabled=true;
+      try{
+        const {error}=await client.from("profiles").update({seasonal_effects_enabled:toggle.checked}).eq("id",currentUser.id);
+        if(error) throw error;
+        if(currentProfileData) currentProfileData.seasonal_effects_enabled=toggle.checked;
+        status(accountStatus,toggle.checked?"Seasonal and event effects are enabled.":"Seasonal and event effects are turned off.");
+      }catch(error){toggle.checked=!toggle.checked;status(accountStatus,error.message||"Could not update event effects.",true);}
+      finally{toggle.disabled=false;}
+    });
+    $("save-birthday-settings").addEventListener("click",async()=>{
+      if(!currentUser) return status(accountStatus,"Sign in to save your birthday.",true);
+      const month=$("birthday-month").value?Number($("birthday-month").value):null;
+      const day=$("birthday-day").value?Number($("birthday-day").value):null;
+      if((month===null)!==(day===null)) return status(accountStatus,"Choose both a month and day, or clear both.",true);
+      if(month!==null){
+        const max=new Date(Date.UTC(2024,month,0)).getUTCDate();
+        if(day<1||day>max) return status(accountStatus,"That date is not valid.",true);
+      }
+      const button=$("save-birthday-settings");button.disabled=true;
+      try{
+        const {error}=await client.from("profiles").update({birthday_month:month,birthday_day:day,birthday_celebration_public:$("birthday-public").checked}).eq("id",currentUser.id);
+        if(error) throw error;
+        if(currentProfileData) Object.assign(currentProfileData,{birthday_month:month,birthday_day:day,birthday_celebration_public:$("birthday-public").checked});
+        status(accountStatus,month===null?"Birthday details cleared.":$("birthday-public").checked?"Birthday saved. Your homepage celebration will be visible to everyone.":"Birthday saved privately; no public celebration will appear.");
+      }catch(error){status(accountStatus,error.message||"Could not save birthday settings.",true);}
+      finally{button.disabled=false;}
     });
     $("profile-visibility").addEventListener("change",async event=>{
       if(!currentUser) return;
