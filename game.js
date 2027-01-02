@@ -555,10 +555,16 @@
       return;
     }
 
-    // Link-based games
+    // Link-backed HTML games are fetched and rendered inline in the new tab.
     if (currentGame.url && currentGame.url.trim()) {
-      const gameUrl = new URL(currentGame.url);
-
+      let gameUrl;
+      try {
+        gameUrl = new URL(currentGame.url);
+      } catch (_) {
+        newTab.close();
+        alert("This game link is invalid.");
+        return;
+      }
       if (!["http:", "https:"].includes(gameUrl.protocol)) {
         newTab.close();
         alert("This game link is not supported.");
@@ -566,39 +572,19 @@
       }
 
       newTab.document.open();
-      newTab.document.write(`
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <title>${currentGame.name || "Arcade Game"}</title>
-          <meta name="viewport" content="width=device-width, initial-scale=1">
-          <style>
-            html, body {
-              margin: 0;
-              padding: 0;
-              width: 100%;
-              height: 100%;
-              overflow: hidden;
-            }
-
-            iframe {
-              display: block;
-              width: 100%;
-              height: 100%;
-              border: none;
-            }
-          </style>
-        </head>
-        <body>
-          <iframe
-            src="${gameUrl.href}"
-            allow="fullscreen; gamepad"
-            allowfullscreen>
-          </iframe>
-        </body>
-        </html>
-      `);
+      newTab.document.write("<!doctype html><title>Loading game...</title><p style='font:16px system-ui;padding:24px'>Loading game...</p>");
       newTab.document.close();
+      try {
+        const response = await fetch(gameUrl.href);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const source = await response.text();
+        newTab.document.open();
+        newTab.document.write(prepareHtml(source));
+        newTab.document.close();
+      } catch (error) {
+        console.error("Could not fetch game HTML:", error);
+        newTab.document.body.textContent = "This game could not be loaded into the page. The host may block cross-origin requests.";
+      }
     }
   }
   function loadGame(row) {
@@ -688,7 +674,17 @@
 
       currentGame.url = parsed.href;
       frame.removeAttribute("sandbox");
-      frame.src = parsed.href;
+      loading.classList.remove("hidden");
+      try {
+        const response = await fetch(parsed.href);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const source = await response.text();
+        currentGame.html = source;
+        frame.srcdoc = prepareHtml(source);
+      } catch (error) {
+        console.error("Could not fetch game HTML for inline playback:", error);
+        showError("This game host did not allow its HTML to be fetched for inline playback. The game may need to be stored directly in Supabase or hosted somewhere that allows cross-origin requests.");
+      }
       return;
     }
 
