@@ -84,7 +84,7 @@
       `;
       document.head.append(style);
     }
-    const selectors=".game-card,.arcade-original-card,.chess-home-card,.coming-soon-card,.random-game-panel,.hero-button,.theme-toggle,.topbar,.toolbar button,.toolbar .search-box,.toolbar .select-wrap,button:not(.arcade-snow-piled):not(#school-notes-toggle):not(.school-notes-close)";
+    const selectors=".game-card,.arcade-original-card,.chess-home-card,.coming-soon-card";
     const apply=()=>document.querySelectorAll(selectors).forEach(el=>{
       if(el.closest("#arcade-event-canvas")||el.closest(".arcade-event-banner")||el.closest("#school-notes-overlay")||el.matches("#school-notes-toggle,.arcade-snow-piled"))return;
       el.classList.add("arcade-snow-piled");
