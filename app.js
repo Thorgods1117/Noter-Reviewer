@@ -999,22 +999,11 @@
 
       if (error) throw error;
 
-      // OvO 2 (ID 38) is a private experiment visible only to tester accounts.
-      const { data: homeSessionData } = await client.auth.getSession();
-      const homeUser = homeSessionData?.session?.user;
-      let isTester = false;
-      if (homeUser) {
-        const { data: homeProfile } = await client.from("profiles")
-          .select("role").eq("id", homeUser.id).maybeSingle();
-        isTester = homeProfile?.role === "tester";
-      }
-
       // Academic rows belong in the Academic section when academic = Yes.
       // They should not disappear just because "On Home Page?" is blank/No.
       // Regular games still require the existing home-page visibility flag.
       games = (data || []).filter((row) =>
-        (isVisible(row) || isAcademic(row)) &&
-        (String(row.id) !== "38" || isTester)
+        (isVisible(row) || isAcademic(row))
       );
 
       // Rebuild the genre options using only visible games.
