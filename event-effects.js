@@ -1,0 +1,58 @@
+(() => {
+  "use strict";
+  if (window.__arcadeEventEffectsLoaded) return;
+  window.__arcadeEventEffectsLoaded = true;
+  const cfg = window.SUPABASE_CONFIG || {};
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const dateParts = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York",month:"numeric",day:"numeric",year:"numeric"}).formatToParts(new Date()).reduce((out,p)=>{if(p.type!=="literal")out[p.type]=Number(p.value);return out;},{});
+  const month=dateParts.month,day=dateParts.day,year=dateParts.year;
+  function easterDate(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return[Math.floor(n/31),n%31+1];}
+  function thanksgiving(y){const first=new Date(Date.UTC(y,10,1)).getUTCDay();return 1+((4-first+7)%7)+21;}
+  const easter=easterDate(year);
+  const events=[
+    {key:"new-year",name:"New Year's Day",match:month===1&&day===1,kind:"sparkle",density:44},
+    {key:"valentine",name:"Valentine's Day",match:month===2&&day===14,kind:"hearts",density:30},
+    {key:"st-patrick",name:"St. Patrick's Day",match:month===3&&day===17,kind:"shamrocks",density:34},
+    {key:"easter",name:"Easter",match:month===easter[0]&&day===easter[1],kind:"petals",density:34},
+    {key:"earth-day",name:"Earth Day",match:month===4&&day===22,kind:"leaves",density:24},
+    {key:"memorial",name:"Memorial Day",match:month===5&&day===31-((new Date(Date.UTC(year,4,31)).getUTCDay()+6)%7),kind:"stars",density:24},
+    {key:"juneteenth",name:"Juneteenth",match:month===6&&day===19,kind:"sparkle",density:22},
+    {key:"independence",name:"Fourth of July",match:month===7&&day===4,kind:"fireworks",density:42},
+    {key:"back-to-school",name:"Back to School Season",match:(month===8&&day>=15)||(month===9&&day<=7),kind:"stars",density:12},
+    {key:"halloween",name:"Halloween",match:month===10&&day===31,kind:"bats",density:34},
+    {key:"thanksgiving",name:"Thanksgiving",match:month===11&&day===thanksgiving(year),kind:"leaves",density:34},
+    {key:"christmas",name:"Christmas Season",match:month===12||(month===1&&day<=2),kind:"snow",density:120}
+  ];
+  const spring=(month===3&&day>=20)||month===4||month===5||(month===6&&day<21);
+  const summer=(month===6&&day>=21)||month===7||month===8||(month===9&&day<22);
+  const fall=(month===9&&day>=22)||month===10||month===11||(month===12&&day<21);
+  const season=spring?"Spring":summer?"Summer":fall?"Fall":"Winter";
+  const active=events.find(e=>e.match)||({Spring:{name:"Spring",kind:"petals",density:10},Summer:{name:"Summer",kind:"sparkle",density:8},Fall:{name:"Fall",kind:"leaves",density:10},Winter:{name:"Winter",kind:"snow",density:18}}[season]);
+  const canvas=document.createElement("canvas");canvas.id="arcade-event-canvas";canvas.setAttribute("aria-hidden","true");
+  Object.assign(canvas.style,{position:"fixed",inset:"0",width:"100%",height:"100%",pointerEvents:"none",zIndex:"9998"});document.body.append(canvas);
+  const ctx=canvas.getContext("2d");let width=0,height=0,particles=[],raf=0;
+  function spawn(initial){return{x:Math.random()*width,y:initial?Math.random()*height:-15-Math.random()*80,size:active.kind==="snow"?2+Math.random()*4:5+Math.random()*7,speed:active.kind==="snow"?0.7+Math.random()*1.9:0.45+Math.random()*1.25,drift:(Math.random()-.5)*1.1,phase:Math.random()*6.28,alpha:.35+Math.random()*.55};}
+  function resize(){const dpr=Math.min(window.devicePixelRatio||1,2);width=window.innerWidth;height=window.innerHeight;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:Math.min(active.density,reducedMotion?8:120)},()=>spawn(true));}
+  function draw(p){ctx.globalAlpha=p.alpha;if(active.kind==="snow"){ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();ctx.fillStyle="#d9efff";ctx.beginPath();ctx.arc(p.x-p.size*.25,p.y-p.size*.25,p.size*.38,0,Math.PI*2);ctx.fill();}else{const glyph={hearts:"♥",shamrocks:"☘",petals:"✿",leaves:"✦",stars:"✧",bats:"✦",sparkle:"✧",fireworks:"✦"}[active.kind]||"✧";ctx.font=(p.size*2)+"px system-ui";ctx.textAlign="center";ctx.fillStyle=({hearts:"#ff6f9c",shamrocks:"#55c879",petals:"#f4a7c8",leaves:"#d69a45",stars:"#f6d56c",bats:"#9b91b8",sparkle:"#f6d56c",fireworks:"#ffdb77"})[active.kind]||"#fff";ctx.fillText(glyph,p.x,p.y);}ctx.globalAlpha=1;}
+  function animate(){ctx.clearRect(0,0,width,height);for(const p of particles){draw(p);if(!reducedMotion){p.y+=p.speed;p.x+=p.drift+Math.sin(p.phase+=.012)*.25;}if(p.y>height+20||p.x<-20||p.x>width+20)Object.assign(p,spawn(false));}if(!reducedMotion)raf=requestAnimationFrame(animate);}
+  function start(){resize();cancelAnimationFrame(raf);animate();}
+  window.addEventListener("resize",resize,{passive:true});
+  const banner=document.createElement("div");banner.className="arcade-event-banner";banner.textContent=active.key==="christmas"?"❄ "+active.name+" ❄":active.name+" celebrations";
+  Object.assign(banner.style,{position:"fixed",top:"76px",left:"50%",transform:"translateX(-50%)",zIndex:"9997",padding:"8px 14px",borderRadius:"999px",border:"1px solid #ffffff40",background:"rgba(13,20,35,.78)",color:"#fff",font:"700 11px/1.2 system-ui,sans-serif",letterSpacing:".04em",pointerEvents:"none",backdropFilter:"blur(8px)",whiteSpace:"nowrap",boxShadow:"0 4px 22px #0003"});document.body.append(banner);
+  async function init(){
+    if(!window.supabase||!cfg.url||!cfg.anonKey){start();return;}
+    const client=window.supabase.createClient(cfg.url,cfg.anonKey);let enabled=true;
+    try{const {data:{session}}=await client.auth.getSession();if(session?.user){const {data}=await client.from("profiles").select("seasonal_effects_enabled").eq("id",session.user.id).maybeSingle();enabled=data?.seasonal_effects_enabled!==false;}}catch(_){}
+    if(!enabled){canvas.remove();banner.remove();return;}
+    start();
+    try{const {data,error}=await client.rpc("get_public_birthday_celebrations");if(error||!Array.isArray(data))return;
+      const names=data.filter(p=>Number(p.birthday_month)===month&&Number(p.birthday_day)===day).map(p=>String(p.username||"Player")).filter(Boolean);if(!names.length)return;
+      const birthday=document.createElement("div");birthday.className="arcade-birthday-banner";const title=document.createElement("strong");
+      title.textContent=names.length===1?"Happy Birthday, "+names[0]+"!":"Happy Birthday to "+names.length+" players!";
+      const detail=document.createElement("span");detail.textContent=names.length>1?names.join(", "):"The ARCADE community is celebrating with you.";birthday.append(title,detail);
+      Object.assign(birthday.style,{position:"fixed",top:"116px",left:"50%",transform:"translateX(-50%)",zIndex:"9997",display:"grid",gap:"4px",maxWidth:"min(92vw,520px)",padding:"12px 18px",borderRadius:"12px",border:"1px solid #f6c96a88",background:"rgba(28,20,42,.92)",color:"#fff",textAlign:"center",font:"13px system-ui,sans-serif",boxShadow:"0 8px 28px #0004",pointerEvents:"none"});
+      detail.style.fontSize="11px";detail.style.opacity=".8";document.body.append(birthday);
+    }catch(_){}
+  }
+  init();
+})();
