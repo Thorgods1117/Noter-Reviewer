@@ -675,17 +675,27 @@
       currentGame.url = parsed.href;
       frame.removeAttribute("sandbox");
       loading.classList.remove("hidden");
+
+      // Start the original embedded-player route immediately. This preserves
+      // existing games even if a cross-origin source request is slow or blocked.
+      frame.src = parsed.href;
+
+      // Where permitted, replace the remote navigation with the actual HTML
+      // source in srcdoc. Abort promptly if the host does not answer.
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 7000);
       try {
-        const response = await fetch(parsed.href);
+        const response = await fetch(parsed.href, { signal: controller.signal });
         if (!response.ok) throw new Error("HTTP " + response.status);
         const source = await response.text();
-        currentGame.html = source;
-        frame.srcdoc = prepareHtml(source);
+        if (source.trim()) {
+          currentGame.html = source;
+          frame.srcdoc = prepareHtml(source);
+        }
       } catch (error) {
-        console.warn("Could not fetch game HTML for inline playback; falling back to embedded URL:", error);
-        // Keep existing URL-backed games playable when the host blocks fetch via CORS.
-        // This remains inside the ARCADE player and does not open a separate tab.
-        frame.src = parsed.href;
+        console.warn("Using embedded game URL because HTML source fetch was unavailable:", error);
+      } finally {
+        window.clearTimeout(timeout);
       }
       return;
     }
