@@ -956,6 +956,81 @@
     startMusic();
   }
 
+  function setupRandomNotes() {
+    if (document.getElementById("arcade-notes-toggle")) return;
+
+    const notes = [
+      { section: "GAME LIBRARY", text: "Use the search bar to find a game by name, or choose a genre to narrow the collection." },
+      { section: "YOUR FAVORITES", text: "Signed-in players can save games with the favorite button and find them later in Your Favorites." },
+      { section: "MOST POPULAR", text: "Popular games are ranked using play activity, so the list can change as people discover new games." },
+      { section: "ACADEMIC", text: "Educational games are grouped in their own section, separate from the regular game library." },
+      { section: "ARCADE ORIGINALS", text: "Chess, Pool, Dice, Coin Flip, Roadline 3D, and Beyblade are made as Arcade Originals." },
+      { section: "COMMUNITY", text: "Create an account to access community features, including chats and your player profile." },
+      { section: "SETTINGS", text: "The Settings page includes options for personalizing parts of the Arcade experience." },
+      { section: "SUBMIT A GAME", text: "You can send a game suggestion through Submit Game for the staff team to review." },
+      { section: "ARCADE NEWS", text: "Check News for release notes covering new features, changes, and fixes." },
+      { section: "ALFRED AI", text: "Alfred AI is available from the navigation menu if you want help with the website." }
+    ];
+
+    const style = document.createElement("style");
+    style.id = "arcade-random-notes-style";
+    style.textContent = `
+      #arcade-notes-toggle{position:fixed;right:18px;bottom:18px;z-index:12000;min-width:58px;min-height:48px;padding:11px 15px;border:1px solid var(--cyan,#64e7e0);border-radius:999px;background:var(--panel,#111827);color:var(--text,#fff);font:800 12px/1 var(--mono,monospace);letter-spacing:.7px;box-shadow:0 8px 28px #0006;cursor:pointer}
+      #arcade-notes-toggle:hover{transform:translateY(-2px);box-shadow:0 11px 32px #0008}
+      #arcade-notes-panel{position:fixed;right:18px;bottom:78px;z-index:11999;width:min(340px,calc(100vw - 28px));max-height:min(62vh,520px);overflow:auto;padding:17px;border:1px solid var(--line,#ffffff30);border-radius:13px;background:var(--panel,#111827);color:var(--text,#fff);box-shadow:0 18px 55px #0009}
+      #arcade-notes-panel[hidden]{display:none}
+      #arcade-notes-panel h2{margin:0 0 5px;font-size:17px}
+      #arcade-notes-panel .arcade-notes-subtitle{margin:0 0 13px;color:var(--muted,#aab4c5);font-size:11px}
+      #arcade-notes-panel .arcade-note{padding:11px;margin-top:8px;border:1px solid var(--line,#ffffff24);border-radius:8px;background:var(--panel2,#ffffff08)}
+      #arcade-notes-panel .arcade-note strong{display:block;margin-bottom:5px;color:var(--cyan,#64e7e0);font:800 10px var(--mono,monospace);letter-spacing:.7px}
+      #arcade-notes-panel .arcade-note p{margin:0;font-size:12px;line-height:1.5;color:var(--text,#fff)}
+      @media(max-width:520px){#arcade-notes-toggle{right:12px;bottom:12px}#arcade-notes-panel{right:12px;bottom:68px}}
+    `;
+    document.head.append(style);
+
+    const panel = document.createElement("aside");
+    panel.id = "arcade-notes-panel";
+    panel.hidden = true;
+    panel.setAttribute("aria-label", "Random notes about Arcade sections");
+    const heading = document.createElement("h2");
+    heading.textContent = "ARCADE NOTES";
+    const subtitle = document.createElement("p");
+    subtitle.className = "arcade-notes-subtitle";
+    subtitle.textContent = "A few things to know about different sections";
+    const list = document.createElement("div");
+    list.id = "arcade-notes-list";
+    panel.append(heading, subtitle, list);
+
+    const button = document.createElement("button");
+    button.id = "arcade-notes-toggle";
+    button.type = "button";
+    button.textContent = "NOTES";
+    button.setAttribute("aria-controls", panel.id);
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", () => {
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      button.setAttribute("aria-expanded", String(opening));
+      button.textContent = opening ? "HIDE NOTES" : "NOTES";
+      if (opening) {
+        const shuffled = [...notes].sort(() => Math.random() - 0.5);
+        list.replaceChildren();
+        shuffled.slice(0, 4).forEach((note) => {
+          const item = document.createElement("section");
+          item.className = "arcade-note";
+          const label = document.createElement("strong");
+          label.textContent = note.section;
+          const body = document.createElement("p");
+          body.textContent = note.text;
+          item.append(label, body);
+          list.append(item);
+        });
+      }
+    });
+
+    document.body.append(panel, button);
+  }
+
   async function init() {
     const cfg = window.SUPABASE_CONFIG || {};
 
@@ -1123,40 +1198,12 @@
 
     const clearHighlights = () => document.querySelectorAll(".alfred-tour-highlight").forEach(el => el.classList.remove("alfred-tour-highlight"));
 
-    const finishAtExplore = (message, persistSkip) => {
-      dialog.remove();
-      if (persistSkip) { try { localStorage.setItem(SKIP_KEY, "yes"); } catch (_) {} }
-      hasExplored = true;
-      grid?.classList.remove("games-locked");
-      academicGrid?.classList.remove("games-locked");
-      document.body.classList.remove("alfred-scroll-locked");
-      const robot = makeAlfred(message, "ALFRED SAYS...");
-      robot.classList.add("alfred-tour-visible");
-      const startLeft = Math.max(12, window.innerWidth - 106);
-      const startTop = Math.max(12, window.innerHeight - 106);
-      robot.style.left = `${startLeft}px`;
-      robot.style.top = `${startTop}px`;
-      robot.classList.remove("alfred-home-flying-out");
-      window.setTimeout(() => {
-        const rect = exploreButton.getBoundingClientRect();
-        const x = Math.max(165, Math.min(window.innerWidth - 165, rect.left + rect.width / 2));
-        const y = Math.max(100, Math.min(window.innerHeight - 100, rect.top + rect.height / 2));
-        robot.style.left = `${x - 41}px`;
-        robot.style.top = `${y - 41}px`;
-        window.setTimeout(() => {
-          exploreButton.click();
-          clearHighlights();
-          window.setTimeout(() => {
-            robot.classList.add("alfred-home-flying-out");
-            window.setTimeout(() => robot.remove(), 1000);
-          }, 650);
-        }, 1350);
-      }, 1800);
-    };
-
     dialog.querySelector("#alfred-tour-no").addEventListener("click", () => {
       const skip = dialog.querySelector("#alfred-tour-skip").checked;
-      finishAtExplore("Have a good day!", skip);
+      if (skip) { try { localStorage.setItem(SKIP_KEY, "yes"); } catch (_) {} }
+      dialog.remove();
+      // Declining the tour only closes the prompt; Alfred does not move or
+      // activate the Explore Games button.
     });
 
     dialog.querySelector("#alfred-tour-yes").addEventListener("click", () => {
@@ -1252,6 +1299,7 @@
     });
   }
 
+  setupRandomNotes();
   init();
   launchAlfredTour();
 })();
