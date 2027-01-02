@@ -993,7 +993,9 @@
 
       const { data, error } = await client
         .from(cfg.table || "Games")
-        .select("*")
+        // Keep large game source HTML out of the home-page request. The
+        // game page loads source from GitHub when a game is opened.
+        .select('id, "Name of Game", "Genre", "On Home Page?", "Game Preview", academic')
         .order("id", { ascending: true });
 
       if (error) throw error;
