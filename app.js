@@ -1299,7 +1299,6 @@
     });
   }
 
-  setupRandomNotes();
   init();
   launchAlfredTour();
 })();
