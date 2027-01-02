@@ -140,6 +140,12 @@
         $("birthday-month").value = data?.birthday_month ? String(data.birthday_month) : "";
         $("birthday-day").value = data?.birthday_day ? String(data.birthday_day) : "";
         $("birthday-public").checked = data?.birthday_celebration_public === true;
+        const dateTestingControls=$("event-date-testing-controls");
+        const canTestEventDates=["owner","tester"].includes(String(data?.role||"").toLowerCase());
+        if(dateTestingControls) dateTestingControls.classList.toggle("hidden",!canTestEventDates);
+        if(canTestEventDates){
+          try{$("event-test-date").value=localStorage.getItem("arcade-event-test-date")||"";}catch(_){$("event-test-date").value="";}
+        }
       }
       const {data:streakPrefs,error:streakPrefsError}=await client.from("arcade_streak_progress").select("black_hole").eq("user_id",currentUser.id).maybeSingle();
       const holeSelect=$("streak-hole-theme");
@@ -286,6 +292,19 @@
         status(accountStatus,month===null?"Birthday details cleared.":$("birthday-public").checked?"Birthday saved. Your homepage celebration will be visible to everyone.":"Birthday saved privately; no public celebration will appear.");
       }catch(error){status(accountStatus,error.message||"Could not save birthday settings.",true);}
       finally{button.disabled=false;}
+    });
+
+    $("save-event-test-date")?.addEventListener("click",()=>{
+      if(!["owner","tester"].includes(String(currentProfileData?.role||"").toLowerCase())) return status($("event-test-date-status"),"Only owners and testers can change the event preview date.",true);
+      const value=$("event-test-date").value;
+      if(!value) return status($("event-test-date-status"),"Choose a date first, or use Clear Date Override.",true);
+      try{localStorage.setItem("arcade-event-test-date",value);status($("event-test-date-status"),"Preview date saved for this browser. Refresh the homepage to preview that day's celebrations.");}
+      catch(error){status($("event-test-date-status"),"Could not save the preview date.",true);}
+    });
+    $("clear-event-test-date")?.addEventListener("click",()=>{
+      if(!["owner","tester"].includes(String(currentProfileData?.role||"").toLowerCase())) return status($("event-test-date-status"),"Only owners and testers can change the event preview date.",true);
+      try{localStorage.removeItem("arcade-event-test-date");$("event-test-date").value="";status($("event-test-date-status"),"Date override cleared. The homepage will use today's date after refresh.");}
+      catch(error){status($("event-test-date-status"),"Could not clear the preview date.",true);}
     });
     $("profile-visibility").addEventListener("change",async event=>{
       if(!currentUser) return;
