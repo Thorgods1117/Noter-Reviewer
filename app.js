@@ -98,25 +98,6 @@
     const link = document.createElement("a");
     link.className = "game-card";
     link.href = `game.html?id=${encodeURIComponent(row.id)}`;
-    if (String(row.id) === "38") {
-      // OvO 2 is a tester-only experiment that opens directly in a blank tab.
-      link.addEventListener("click", (event) => {
-        event.preventDefault();
-        const tab = window.open("about:blank", "_blank");
-        if (!tab) {
-          window.alert("Pop-up blocked. Please allow pop-ups for this website.");
-          return;
-        }
-        tab.document.title = "OvO 2";
-        const gameFrame = tab.document.createElement("iframe");
-        gameFrame.title = "OvO 2";
-        gameFrame.src = "https://raw.githubusercontent.com/Thorgods1117/Noter-Reviewer/main/games-offline/ovo2.html";
-        gameFrame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
-        tab.document.body.style.cssText = "margin:0;overflow:hidden;background:#000";
-        tab.document.body.append(gameFrame);
-      });
-    }
-
     const art = document.createElement("div");
     art.className = `game-art ${colors[index % colors.length]}`;
 
