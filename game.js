@@ -587,28 +587,58 @@
       }
     }
   }
-  async function loadGame(row) {
-    const rawCode = field(row, [
-      "Game Code HTML",
-      "Game Code",
-      "Game Code JSON",
-      "Game URL",
-      "URL",
-      "game_code_html",
-      "game_code",
-      "gameCode",
-      "code",
-      "html",
-      "url"
-    ]);
+  // These library entries use GitHub as the source of their game HTML.
+  // Supabase continues to provide the game metadata, preview image, and Alfred messages.
+  const GITHUB_GAME_FILES = {
+    "36": "games-offline/elasticface.htm",
+    "37": "games-offline/bitplanes.htm",
+    "38": "games-offline/ovo2.html",
+    "39": "games-offline/drawclimber.html",
+    "40": "games-offline/idlebreakout.html",
+    "41": "games-offline/johnnytrigger.html",
+    "42": "games-offline/territorialio.html",
+    "43": "games-offline/minesweeper.html",
+    "44": "games-offline/Indev.html",
+    "45": "games-offline/getontop.html",
+    "46": "games-offline/wheeliebike.html",
+    "47": "games-offline/pixelspeedrun.html"
+  };
 
-    const payload = extractGamePayload(rawCode);
-    const html = payload.html || payload.htmlCode || payload.gameHtml || payload.content || "";
-    const url = payload.url || payload.src || payload.gameUrl || payload.iframeUrl || "";
-    const swf = field(row, ["game_swf_url", "Game SWF URL", "SWF URL", "swf_url"]) ||
-      payload.swf || payload.swfUrl || payload.swf_url ||
-      (isSwfUrl(url) ? url : "") ||
-      (isSwfUrl(rawCode) ? rawCode : "");
+  async function loadGame(row) {
+    const githubPath = GITHUB_GAME_FILES[String(row.id)];
+    let html = "";
+    let url = "";
+    let swf = "";
+
+    if (githubPath) {
+      const githubUrl = "https://raw.githubusercontent.com/Thorgods1117/Noter-Reviewer/main/" +
+        githubPath.split("/").map(encodeURIComponent).join("/");
+      try {
+        const response = await fetch(githubUrl, { cache: "no-store" });
+        if (!response.ok) throw new Error("GitHub returned HTTP " + response.status);
+        html = await response.text();
+        if (!html.trim()) throw new Error("The GitHub game file is empty.");
+      } catch (error) {
+        console.error("Could not load game source from GitHub:", error);
+        showError("This game's HTML could not be loaded from GitHub. Please try again later.");
+        if (openTabButton) openTabButton.disabled = true;
+        return;
+      }
+    } else {
+      // Keep existing non-mapped game entries working until their GitHub
+      // source files are assigned in the repository.
+      const rawCode = field(row, [
+        "Game Code HTML", "Game Code", "Game Code JSON", "Game URL", "URL",
+        "game_code_html", "game_code", "gameCode", "code", "html", "url"
+      ]);
+      const payload = extractGamePayload(rawCode);
+      html = payload.html || payload.htmlCode || payload.gameHtml || payload.content || "";
+      url = payload.url || payload.src || payload.gameUrl || payload.iframeUrl || "";
+      swf = field(row, ["game_swf_url", "Game SWF URL", "SWF URL", "swf_url"]) ||
+        payload.swf || payload.swfUrl || payload.swf_url ||
+        (isSwfUrl(url) ? url : "") ||
+        (isSwfUrl(rawCode) ? rawCode : "");
+    }
 
     currentGame = {
       html: typeof html === "string" ? html : "",
@@ -634,11 +664,11 @@
       try {
         swfUrl = new URL(currentGame.swf, location.href);
       } catch (_) {
-        showError("The SWF file URL in Supabase is invalid.");
+        showError("The SWF source URL is invalid.");
         if (openTabButton) openTabButton.disabled = true;
         return;
       }
-      if (!["http:", "https:"].includes(swfUrl.protocol) || !/\.swf$/i.test(swfUrl.pathname)) {
+      if (!["http:", "https:"].includes(swfUrl.protocol) || !/\\.swf$/i.test(swfUrl.pathname)) {
         showError("The SWF source must be a valid HTTP or HTTPS URL ending in .swf.");
         if (openTabButton) openTabButton.disabled = true;
         return;
@@ -657,50 +687,25 @@
 
     if (currentGame.url.trim()) {
       let parsed;
-
       try {
         parsed = new URL(currentGame.url.trim());
       } catch (_) {
-        showError("The game URL in Supabase is invalid.");
+        showError("The game URL is invalid.");
         if (openTabButton) openTabButton.disabled = true;
         return;
       }
-
       if (!["http:", "https:"].includes(parsed.protocol)) {
         showError("Only HTTP and HTTPS game links are supported.");
         if (openTabButton) openTabButton.disabled = true;
         return;
       }
-
       currentGame.url = parsed.href;
       frame.removeAttribute("sandbox");
-      loading.classList.remove("hidden");
-
-      // Start the original embedded-player route immediately. This preserves
-      // existing games even if a cross-origin source request is slow or blocked.
       frame.src = parsed.href;
-
-      // Where permitted, replace the remote navigation with the actual HTML
-      // source in srcdoc. Abort promptly if the host does not answer.
-      const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 7000);
-      try {
-        const response = await fetch(parsed.href, { signal: controller.signal });
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        const source = await response.text();
-        if (source.trim()) {
-          currentGame.html = source;
-          frame.srcdoc = prepareHtml(source);
-        }
-      } catch (error) {
-        console.warn("Using embedded game URL because HTML source fetch was unavailable:", error);
-      } finally {
-        window.clearTimeout(timeout);
-      }
       return;
     }
 
-    showError('No game HTML, game URL, or SWF file URL was found. Add a public SWF URL to the game_swf_url column in Supabase.');
+    showError("No game source was found for this game.");
     if (openTabButton) openTabButton.disabled = true;
   }
 
