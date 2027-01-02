@@ -116,7 +116,7 @@
     #school-notes-overlay{position:fixed;inset:0;z-index:12999;display:flex;flex-direction:column;background:var(--bg,#080d18);color:var(--text,#fff);font-family:inherit}
     #school-notes-overlay[hidden]{display:none}
     .school-notes-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px 22px;border-bottom:1px solid var(--line,#ffffff24);background:var(--panel,#111827)}
-    .school-notes-head h2{margin:0;font-size:20px}.school-notes-grade{display:flex;align-items:center;gap:8px;color:var(--muted,#aab4c5);font-size:12px}.school-notes-grade select{padding:8px 10px;border:1px solid var(--line,#ffffff35);border-radius:7px;background:var(--bg,#080d18);color:var(--text,#fff);font:700 12px inherit}.school-notes-head p{margin:4px 0 0;color:var(--muted,#aab4c5);font-size:12px}
+    .school-notes-head h2{margin:0;font-size:20px}.school-notes-grade{display:flex;align-items:center;gap:8px;color:var(--muted,#aab4c5);font-size:12px}.school-notes-grade select{padding:8px 10px;border:1px solid var(--line,#ffffff35);border-radius:7px;background:var(--bg,#080d18);color:var(--text,#fff);font:700 12px var(--mono,monospace)}.school-notes-head p{margin:4px 0 0;color:var(--muted,#aab4c5);font-size:12px}
     #school-notes-close{border:1px solid var(--line,#ffffff35);border-radius:8px;background:transparent;color:inherit;padding:9px 13px;font:700 12px var(--mono,monospace);cursor:pointer}
     .school-notes-layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:0;flex:1}
     .school-notes-nav{overflow-y:auto;padding:18px 12px;border-right:1px solid var(--line,#ffffff24);background:var(--panel,#111827)}
@@ -203,7 +203,7 @@
       history:'<path d="M12 48H108" stroke="#7dd3fc" stroke-width="4"/><path d="M25 48V25m35 23V12m35 23v13" stroke="#7dd3fc" stroke-width="3"/><circle cx="25" cy="48" r="7" fill="#fbbf24"/><circle cx="60" cy="48" r="7" fill="#a78bfa"/><circle cx="95" cy="48" r="7" fill="#34d399"/>',
       "study-skills":'<rect x="27" y="10" width="66" height="72" rx="7" fill="#7dd3fc" fill-opacity=".16" stroke="#7dd3fc" stroke-width="3"/><path d="M40 31l6 6 10-12M40 52l6 6 10-12M40 70h38M67 28h13M67 49h13" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
     };
-    art.innerHTML = artShapes[subject.id] || "";
+    art.innerHTML = artShapes[subject.id] || '<circle cx="60" cy="45" r="31" fill="#7dd3fc" fill-opacity=".16" stroke="#7dd3fc" stroke-width="3"/><path d="M38 47l14 14 31-34" fill="none" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
     const visualText = document.createElement("p");
     const visualStrong = document.createElement("strong");
     visualStrong.textContent = subject.title+" visual guide";
