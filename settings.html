@@ -11,7 +11,7 @@
   <script defer src="config.js"></script>
   <script defer src="presence.js?v=20.1.1"></script>
   <script defer src="preferences.js?v=20.25.4-virus-morph-burst"></script>
-  <script defer src="settings.js?v=20.19.3-delete-toggle"></script>
+  <script defer src="settings.js?v=20.27.0-events-birthday"></script>
   <script defer src="virus-controls.js?v=20.25.10-forced-fight"></script>
   <script defer src="community-notifications.js?v=20261219-friends"></script>
 </head>
@@ -51,6 +51,20 @@
         </div>
         <label class="settings-check profile-visibility-setting"><input id="show-play-activity" type="checkbox"><span><strong>Show what I play</strong><small>Allow people who can view your profile to see games you've played for at least 30 seconds.</small></span></label>
         <label class="settings-check profile-visibility-setting"><input id="allow-friend-requests" type="checkbox" checked><span><strong>Allow friend requests</strong><small>When turned off, other players cannot send you new friend requests. Existing requests are not removed.</small></span></label>
+
+        <div class="settings-control">
+          <label for="seasonal-effects-enabled">Seasonal celebrations</label>
+          <label class="settings-check"><input id="seasonal-effects-enabled" type="checkbox" checked><span><strong>Show seasonal and event effects</strong><small>Turn off falling snow, fireworks, holiday decorations, and other homepage celebrations. This setting follows your account.</small></span></label>
+        </div>
+        <div class="settings-control">
+          <label>Birthday celebration</label>
+          <div class="settings-inline">
+            <select id="birthday-month" aria-label="Birthday month"><option value="">Month</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+            <select id="birthday-day" aria-label="Birthday day"><option value="">Day</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option></select>
+          </div>
+          <label class="settings-check"><input id="birthday-public" type="checkbox"><span><strong>Show my birthday celebration publicly</strong><small>When enabled, your username appears on the homepage on your birthday, even to visitors who are signed out. Only the month and day are stored; no birth year is requested.</small></span></label>
+          <button id="save-birthday-settings" class="secondary-button" type="button">SAVE BIRTHDAY</button>
+        </div>
         <form id="username-form" class="settings-form">
           <label for="new-username">Change username</label>
           <div class="settings-inline"><input id="new-username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" required><button class="secondary-button" type="submit">SAVE USERNAME</button></div>
