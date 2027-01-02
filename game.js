@@ -743,23 +743,6 @@
         return;
       }
 
-      // Direct links to the OvO 2 experiment are restricted to tester accounts.
-      if (String(id) === "38") {
-        const { data: sessionData } = await client.auth.getSession();
-        const user = sessionData?.session?.user;
-        let role = "";
-        if (user) {
-          const { data: profile } = await client.from("profiles")
-            .select("role").eq("id", user.id).maybeSingle();
-          role = profile?.role || "";
-        }
-        if (role !== "tester") {
-          showError("OvO 2 is currently available to tester accounts only.");
-          if (openTabButton) openTabButton.disabled = true;
-          return;
-        }
-      }
-
       const name = field(data, ["Name of Game", "name", "Name", "title", "game_name"]) || "Untitled game";
       const genre = field(data, ["Genre", "genre", "category"]) || "Other";
 
