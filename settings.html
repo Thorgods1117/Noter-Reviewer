@@ -56,6 +56,13 @@
           <label for="seasonal-effects-enabled">Seasonal celebrations</label>
           <label class="settings-check"><input id="seasonal-effects-enabled" type="checkbox" checked><span><strong>Show seasonal and event effects</strong><small>Turn off falling snow, fireworks, holiday decorations, and other homepage celebrations. This setting follows your account.</small></span></label>
         </div>
+        <div id="event-date-testing-controls" class="settings-control hidden">
+          <label for="event-test-date">Event date preview (Owner / Tester)</label>
+          <input id="event-test-date" type="date">
+          <small>Preview homepage seasonal effects and birthday celebrations as they would appear on a different date. This only changes your browser and does not change the date for anyone else.</small>
+          <div class="settings-inline"><button id="save-event-test-date" class="secondary-button" type="button">PREVIEW DATE</button><button id="clear-event-test-date" class="secondary-button" type="button">CLEAR DATE OVERRIDE</button></div>
+          <p id="event-test-date-status" class="settings-status" role="status" aria-live="polite"></p>
+        </div>
         <div class="settings-control">
           <label>Birthday celebration</label>
           <div class="settings-inline">
