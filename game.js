@@ -528,7 +528,7 @@
   }
 
   // Opens the game in a new about:blank tab.
-    function openGameInNewTab() {
+    async function openGameInNewTab() {
     if (!currentGame) return;
 
     // Open a blank tab directly from the button click.
@@ -587,7 +587,7 @@
       }
     }
   }
-  function loadGame(row) {
+  async function loadGame(row) {
     const rawCode = field(row, [
       "Game Code HTML",
       "Game Code",
