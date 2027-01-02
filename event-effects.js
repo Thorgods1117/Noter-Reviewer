@@ -7,7 +7,7 @@
   let dateSource = new Date();
   try {
     const override = localStorage.getItem("arcade-event-test-date");
-    if (override && /^\\d{4}-\\d{2}-\\d{2}$/.test(override)) {
+    if (override && /^\d{4}-\d{2}-\d{2}$/.test(override)) {
       const [oy,om,od] = override.split("-").map(Number);
       const candidate = new Date(Date.UTC(oy,om-1,od,17));
       if(candidate.getUTCFullYear()===oy && candidate.getUTCMonth()===om-1 && candidate.getUTCDate()===od) dateSource=candidate;
