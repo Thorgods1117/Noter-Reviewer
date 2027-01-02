@@ -4,7 +4,16 @@
   window.__arcadeEventEffectsLoaded = true;
   const cfg = window.SUPABASE_CONFIG || {};
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const dateParts = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York",month:"numeric",day:"numeric",year:"numeric"}).formatToParts(new Date()).reduce((out,p)=>{if(p.type!=="literal")out[p.type]=Number(p.value);return out;},{});
+  let dateSource = new Date();
+  try {
+    const override = localStorage.getItem("arcade-event-test-date");
+    if (override && /^\\d{4}-\\d{2}-\\d{2}$/.test(override)) {
+      const [oy,om,od] = override.split("-").map(Number);
+      const candidate = new Date(Date.UTC(oy,om-1,od,17));
+      if(candidate.getUTCFullYear()===oy && candidate.getUTCMonth()===om-1 && candidate.getUTCDate()===od) dateSource=candidate;
+    }
+  } catch (_) {}
+  const dateParts = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York",month:"numeric",day:"numeric",year:"numeric"}).formatToParts(dateSource).reduce((out,p)=>{if(p.type!=="literal")out[p.type]=Number(p.value);return out;},{});
   const month=dateParts.month,day=dateParts.day,year=dateParts.year;
   function easterDate(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return[Math.floor(n/31),n%31+1];}
   function thanksgiving(y){const first=new Date(Date.UTC(y,10,1)).getUTCDay();return 1+((4-first+7)%7)+21;}
