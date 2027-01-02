@@ -22,6 +22,7 @@
     await loadOwnRequests();
     const hasRequests=$("virus-player-requests").dataset.hasRequests==="yes";
     $("virus-player-panel").classList.toggle("hidden",!active&&!hasRequests);
+    $("virus-effect-panel").classList.toggle("hidden",!active&&!hasRequests&&!staff());
     $("virus-inactive-panel").classList.toggle("hidden",active||hasRequests||staff());
   }
   async function loadOwnRequests(){
@@ -133,12 +134,13 @@
   });
   client.auth.getSession().then(async({data})=>{
     user=data?.session?.user||null;
-    if(!user){$("virus-effect-state").textContent="SIGN IN";$("virus-inactive-panel").classList.remove("hidden");return;}
+    if(!user){$("virus-effect-panel").classList.add("hidden");return;}
     try{
       const {data:profile,error}=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();
       if(error)throw error;role=profile?.role||"member";
       if(staff()){
         $("virus-staff-panel").classList.remove("hidden");
+        $("virus-effect-panel").classList.remove("hidden");
         $("virus-effect-state").textContent="STAFF";
         await loadQueue();
       }else await loadOwnState();
