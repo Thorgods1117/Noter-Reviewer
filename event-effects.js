@@ -63,7 +63,40 @@
     }
     if(!reducedMotion)raf=requestAnimationFrame(animate);
   }
-  function start(){resize();cancelAnimationFrame(raf);animate();}
+  function addSnowPiles(){
+    if(active.key!=="christmas")return;
+    if(!document.getElementById("arcade-snow-pile-style")){
+      const style=document.createElement("style");style.id="arcade-snow-pile-style";
+      style.textContent=`
+        .arcade-snow-piled{position:relative!important;isolation:isolate}
+        .arcade-snow-piled::after{content:"";position:absolute;z-index:20;pointer-events:none;left:-2px;right:-2px;top:-1px;height:17px;
+          background:
+            radial-gradient(ellipse 22px 10px at 8% 2px,#fff 0 72%,transparent 76%),
+            radial-gradient(ellipse 30px 12px at 28% 1px,#f8fcff 0 72%,transparent 76%),
+            radial-gradient(ellipse 25px 10px at 52% 3px,#fff 0 72%,transparent 76%),
+            radial-gradient(ellipse 32px 12px at 77% 1px,#f8fcff 0 72%,transparent 76%),
+            radial-gradient(ellipse 20px 9px at 96% 3px,#fff 0 72%,transparent 76%),
+            linear-gradient(#f8fcff 0 6px,transparent 7px);
+          filter:drop-shadow(0 2px 2px #9bb8ce88);
+        }
+        .arcade-snow-piled.snow-pile-button::after{height:11px;left:2px;right:2px;background:radial-gradient(ellipse 20px 8px at 15% 1px,#fff 0 70%,transparent 75%),radial-gradient(ellipse 25px 9px at 52% 0,#f8fcff 0 70%,transparent 75%),radial-gradient(ellipse 18px 8px at 88% 1px,#fff 0 70%,transparent 75%),linear-gradient(#f8fcff 0 4px,transparent 5px)}
+        .arcade-snow-piled>*{position:relative}
+      `;
+      document.head.append(style);
+    }
+    const selectors=".game-card,.arcade-original-card,.chess-home-card,.coming-soon-card,.random-game-panel,.hero-button,.theme-toggle,.topbar,.toolbar button,.toolbar .search-box,.toolbar .select-wrap,button:not(.arcade-snow-piled)";
+    const apply=()=>document.querySelectorAll(selectors).forEach(el=>{
+      if(el.closest("#arcade-event-canvas")||el.closest(".arcade-event-banner")||el.matches(".arcade-snow-piled"))return;
+      el.classList.add("arcade-snow-piled");
+      if(el.matches("button,.hero-button,.theme-toggle"))el.classList.add("snow-pile-button");
+    });
+    apply();
+    if(!window.__arcadeSnowPileObserver){
+      window.__arcadeSnowPileObserver=new MutationObserver(()=>apply());
+      window.__arcadeSnowPileObserver.observe(document.body,{childList:true,subtree:true});
+    }
+  }
+  function start(){resize();addSnowPiles();cancelAnimationFrame(raf);animate();}
   window.addEventListener("resize",resize,{passive:true});window.visualViewport?.addEventListener("resize",resize,{passive:true});
   const banner=document.createElement("div");banner.className="arcade-event-banner";banner.textContent=active.key==="christmas"?"❄ "+active.name+" ❄":active.name+" celebration";
   Object.assign(banner.style,{position:"fixed",top:"76px",left:"50%",transform:"translateX(-50%)",zIndex:"9997",padding:"8px 14px",borderRadius:"999px",border:"1px solid #ffffff40",background:"rgba(13,20,35,.78)",color:"#fff",font:"700 11px/1.2 system-ui,sans-serif",letterSpacing:".04em",pointerEvents:"none",backdropFilter:"blur(8px)",whiteSpace:"nowrap",boxShadow:"0 4px 22px #0003"});document.body.append(banner);
