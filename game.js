@@ -682,8 +682,10 @@
         currentGame.html = source;
         frame.srcdoc = prepareHtml(source);
       } catch (error) {
-        console.error("Could not fetch game HTML for inline playback:", error);
-        showError("This game host did not allow its HTML to be fetched for inline playback. The game may need to be stored directly in Supabase or hosted somewhere that allows cross-origin requests.");
+        console.warn("Could not fetch game HTML for inline playback; falling back to embedded URL:", error);
+        // Keep existing URL-backed games playable when the host blocks fetch via CORS.
+        // This remains inside the ARCADE player and does not open a separate tab.
+        frame.src = parsed.href;
       }
       return;
     }
